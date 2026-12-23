@@ -36,14 +36,22 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Unit tests for fact selection / mastery / persistence (Vitest, 52 passing).
 - [x] **Done means:** a 7-year-old can complete ×3 alone on a phone in under 10 minutes. *(Live verified: HTTP 200 + headless playthroughs at phone/tablet sizes, reload persistence, hatch path; real-device touch and audible speech still to be checked by a human on a phone.)*
 
-### M2 — World, collection & juice
+### M2 — World, collection & juice ✅
 *Owner: WebGL Dev + WebGL UI*
 
-- [ ] Cozy island scene: nest, crates, sky, particles; low-poly and cheap to render.
-- [ ] 10 dragons (one per table) + egg variants, procedural or simple GLB models.
-- [ ] Guardería screen: collection grid, locked silhouettes, per-table mastery ring.
-- [ ] Hatch celebration and gentle failure/retry feedback; polish sound design.
-- [ ] **Done means:** hatching feels rewarding and the collection is legible without reading much.
+- [x] Cozy island scene: nest, crates, sky, particles; low-poly and cheap to render.
+- [x] 10 dragons (one per table) + egg variants, procedural or simple GLB models.
+- [x] Guardería screen: collection grid, locked silhouettes, per-table mastery ring (5/3 columns, detail card with 3D viewer and "Ver su tabla").
+- [x] Hatch celebration and gentle failure/retry feedback; polish sound design (staged hatch with confetti, success/retry feedback, audio pass).
+- [x] **Done means:** hatching feels rewarding and the collection is legible without reading much. *(Verified live: new bundle, 70/70 tests, 154/154 headless checks; real-device touch/audio/FPS still to be checked by a human on a phone. Voice upgrade tracked as item 22.)*
+
+### M2.5 — Natural voice & audio personality (owner feedback: device voice is too robotic)
+*Owner: WebGL Dev; direction by WebGL Game Designer*
+
+- [ ] Pre-generate the Spanish voice lines with a neural TTS (Azure OpenAI `gpt-4o-mini-tts` available on this machine via env vars; no keys or secrets in the repo) using a warm, playful es-ES storyteller delivery.
+- [ ] Bundle the clips as small static audio files under `public/voice/es/`, lazy-loaded on demand, so every phone sounds the same and offline works; `speechSynthesis` stays only as a fallback when a clip is missing.
+- [ ] Voice used sparingly for key teaching moments; optional preview in Ajustes so a parent can hear it.
+- [ ] **Done means:** voice sounds warm and playful, not robotic, and the clip scheme extends to the other tables in M3.
 
 ### M3 — Progression, settings & multi-device polish
 *Owner: WebGL UI + WebGL Dev*
