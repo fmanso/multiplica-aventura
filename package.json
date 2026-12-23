@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test": "vitest run",
     "deploy": "npm run build && gh-pages -d dist --dotfiles"
   },
   "dependencies": {
@@ -17,6 +18,7 @@
     "@types/three": "^0.188.0",
     "gh-pages": "^6.3.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
