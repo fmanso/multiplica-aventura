@@ -44,6 +44,8 @@ export interface TableInfo {
   nickname: string;
   eggName: string;
   description: string;
+  /** Su "poder" de carta coleccionable (p. ej. "El dragón que agrupa de 3 en 3."). */
+  power: string;
   palette: DragonPalette;
   feature: DragonFeature;
   eggPattern: EggPattern;
@@ -198,6 +200,7 @@ function buildTableInfo(table: number): TableInfo {
     nickname: copy.nickname,
     eggName: copy.eggName,
     description: copy.description,
+    power: copy.power,
     palette: Object.freeze({ ...palette }),
     feature: FEATURES[table],
     eggPattern: EGG_PATTERNS[table],
