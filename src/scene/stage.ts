@@ -18,8 +18,8 @@ export type StageMood = 'home' | 'play' | 'hatch';
 export type StageBurst = 'success' | 'sparkle' | 'hatch';
 
 export interface StageGroups {
-  /** Huevos que se ven en cada una de las 3 cajas (0..10). */
-  counts: [number, number, number];
+  /** Huevos que se ven en cada caja (0..10); una entrada por caja (hasta 10). */
+  counts: readonly number[];
 }
 
 /** Tiempos (ms) de la secuencia de eclosión; la UI los usa para sincronizar sonido y voz. */
@@ -39,23 +39,31 @@ export interface Stage {
   setHatched(hatched: boolean, options?: { pop?: boolean }): void;
   /** Termina ya la secuencia de eclosión (saltar). */
   finishHatch(): void;
-  /** Sincroniza los huevos de las 3 cajas 3D; null los oculta todos. */
+  /** Sincroniza las cajas 3D (tantas como counts.length, hasta 10); null las oculta todas. */
   setGroups(groups: StageGroups | null): void;
   /** Lanza una ráfaga de partículas de colores. */
   burst(kind?: StageBurst): void;
+  /** Fuerza movimiento reducido (true) o animación normal (false); la UI lo sincroniza con Ajustes. */
+  setReducedMotion(reduced: boolean): void;
   dispose(): void;
 }
 
 // Mismo umbral que la media query landscape de style.css (23/20).
 const LANDSCAPE_ASPECT = 23 / 20;
 const EGG_BASE_Y = 1.04;
-const CRATE_COUNT = 3;
+const CRATE_COUNT_MAX = 10;
 const EGGS_PER_CRATE_MAX = 10;
-const CRATE_X = [-1.34, 0, 1.34] as const;
+const CRATE_X_LEGACY = [-1.34, 0, 1.34] as const;
 const CRATE_Z = 1.5;
 const CRATE_BASE_Y = 0.14;
 const DRAGON_BASE_Y = 0.8;
 const DEFAULT_TABLE = 3;
+/** Escalado de calidad del render (nivel 0 = mejor; baja si la FPS sostenida cae). */
+const QUALITY_DPR_CAPS = [2, 1.5, 1.25, 1] as const;
+const QUALITY_POLLEN = [1, 0.7, 0.5, 0.3] as const;
+const QUALITY_BURST = [1, 0.75, 0.55, 0.4] as const;
+const SLOW_FRAME_SECONDS = 1 / 40;
+const FAST_FRAME_SECONDS = 1 / 55;
 
 interface MoodConfig {
   fitWidth: number;
@@ -389,16 +397,21 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   interface CrateRig {
     group: THREE.Group;
     eggs: THREE.Mesh[];
+    baseX: number;
+    baseZ: number;
+    baseRot: number;
   }
   const crateRigs: CrateRig[] = [];
   const cratesGroup = new THREE.Group();
+  cratesGroup.visible = false;
   island.add(cratesGroup);
 
-  for (let c = 0; c < CRATE_COUNT; c += 1) {
+  for (let c = 0; c < CRATE_COUNT_MAX; c += 1) {
     const crate = new THREE.Group();
-    const lane = c === 0 ? 0.05 : c === 2 ? -0.04 : 0.07;
-    crate.position.set(CRATE_X[c], CRATE_BASE_Y, CRATE_Z + lane);
+    const legacyLane = c === 0 ? 0.05 : c === 2 ? -0.04 : 0.07;
+    crate.position.set(CRATE_X_LEGACY[c] ?? 0, CRATE_BASE_Y, CRATE_Z + legacyLane);
     crate.rotation.y = c === 0 ? 0.16 : c === 2 ? -0.16 : 0;
+    crate.visible = false;
     cratesGroup.add(crate);
 
     const wood = woodMats[c % woodMats.length];
@@ -435,8 +448,53 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       crate.add(eggMesh);
       eggs.push(eggMesh);
     }
-    crateRigs.push({ group: crate, eggs });
+    crateRigs.push({
+      group: crate,
+      eggs,
+      baseX: CRATE_X_LEGACY[c] ?? 0,
+      baseZ: CRATE_Z + legacyLane,
+      baseRot: c === 0 ? 0.16 : c === 2 ? -0.16 : 0,
+    });
   }
+
+  /**
+   * Coloca las cajas visibles según cuántas haya: 1–3 como siempre; 4–5 en una
+   * fila; 6–10 en dos filas compactas delante del nido.
+   */
+  const layoutCrates = (n: number): void => {
+    for (let c = 0; c < CRATE_COUNT_MAX; c += 1) {
+      const rig = crateRigs[c];
+      if (c >= n) {
+        rig.group.scale.setScalar(1);
+        continue;
+      }
+      if (n <= 3) {
+        rig.group.position.set(rig.baseX, CRATE_BASE_Y, rig.baseZ);
+        rig.group.rotation.y = rig.baseRot;
+        rig.group.scale.setScalar(1);
+      } else if (n <= 5) {
+        const spacing = n === 4 ? 1.04 : 0.94;
+        const x = (c - (n - 1) / 2) * spacing;
+        rig.group.position.set(x, CRATE_BASE_Y, CRATE_Z + (c % 2 === 0 ? 0.04 : -0.03));
+        rig.group.rotation.y = c % 2 === 0 ? 0.08 : -0.08;
+        rig.group.scale.setScalar(0.9);
+      } else {
+        const backCount = Math.ceil(n / 2);
+        const frontCount = n - backCount;
+        const spacing = 0.78;
+        const scale = 0.72;
+        if (c < backCount) {
+          rig.group.position.set((c - (backCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.5);
+          rig.group.rotation.y = c % 2 === 0 ? 0.06 : -0.06;
+        } else {
+          const i = c - backCount;
+          rig.group.position.set((i - (frontCount - 1) / 2) * spacing, CRATE_BASE_Y, 2.2);
+          rig.group.rotation.y = i % 2 === 0 ? -0.05 : 0.05;
+        }
+        rig.group.scale.setScalar(scale);
+      }
+    }
+  };
 
   // ----------------------------------------------------------------- nido
   const nestMat = makeStandard({ color: 0xb27c4e, side: THREE.DoubleSide });
@@ -615,6 +673,15 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let viewWidth = 1;
   let viewHeight = 1;
   let lowPower = false;
+  let basePollen = POLLEN_COUNT;
+  let baseBurst = PARTICLE_COUNT;
+  /** 0 = máxima calidad; sube si la FPS sostenida baja de 40. */
+  let qualityLevel = 0;
+  let slowAccum = 0;
+  let fastAccum = 0;
+  let qualityCooldown = 0;
+  let layoutCrateCount = 3;
+  let groupsState: number[] | null = null;
 
   const computeView = (): void => {
     const aspect = viewWidth / Math.max(viewHeight, 1);
@@ -643,18 +710,26 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     camera.lookAt(camOffsetX, camLookY, 0);
   };
 
+  const applyQuality = (): void => {
+    const dprCap = QUALITY_DPR_CAPS[qualityLevel] ?? 2;
+    renderer.setPixelRatio(Math.max(0.75, Math.min(window.devicePixelRatio || 1, dprCap)));
+    pollenActive = Math.max(6, Math.round(basePollen * (QUALITY_POLLEN[qualityLevel] ?? 1)));
+    burstActive = Math.max(12, Math.round(baseBurst * (QUALITY_BURST[qualityLevel] ?? 1)));
+    if (particleCursor >= burstActive) particleCursor = 0;
+    pollenGeo.setDrawRange(0, pollenActive);
+    particleGeo.setDrawRange(0, burstActive);
+    canvas.dataset.quality = String(qualityLevel);
+  };
+
   const resize = (): void => {
     const rect = canvas.getBoundingClientRect();
     viewWidth = Math.max(1, Math.round(rect.width || window.innerWidth));
     viewHeight = Math.max(1, Math.round(rect.height || window.innerHeight));
     // En pantallas pequeñas bajamos la densidad de partículas (sin cambiar el aspecto).
     lowPower = viewWidth < 600 || viewHeight < 460;
-    pollenActive = lowPower ? 18 : POLLEN_COUNT;
-    burstActive = lowPower ? 36 : PARTICLE_COUNT;
-    if (particleCursor >= burstActive) particleCursor = 0;
-    pollenGeo.setDrawRange(0, pollenActive);
-    particleGeo.setDrawRange(0, burstActive);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    basePollen = lowPower ? 18 : POLLEN_COUNT;
+    baseBurst = lowPower ? 36 : PARTICLE_COUNT;
+    applyQuality();
     renderer.setSize(viewWidth, viewHeight, false);
     camera.aspect = viewWidth / viewHeight;
     camera.updateProjectionMatrix();
@@ -668,11 +743,55 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     applyCamera();
   };
 
+  /**
+   * Escalado automático de calidad: si durante ~2 s la FPS sostenida baja de
+   * 40, baja un escalón (DPR y partículas) sin cambiar el tamaño CSS; si luego
+   * se mantiene alta, recupera un escalón con histéresis para no oscilar.
+   */
+  const updatePerf = (realDt: number): void => {
+    if (realDt <= 0 || realDt > 0.5) return;
+    qualityCooldown = Math.max(0, qualityCooldown - realDt);
+    if (realDt > SLOW_FRAME_SECONDS) {
+      slowAccum = Math.min(4, slowAccum + realDt);
+      fastAccum = Math.max(0, fastAccum - realDt * 0.5);
+    } else if (realDt < FAST_FRAME_SECONDS) {
+      fastAccum = Math.min(16, fastAccum + realDt);
+      slowAccum = Math.max(0, slowAccum - realDt * 0.5);
+    } else {
+      slowAccum = Math.max(0, slowAccum - realDt * 0.35);
+      fastAccum = Math.max(0, fastAccum - realDt * 0.35);
+    }
+    if (qualityCooldown > 0) return;
+    if (slowAccum >= 2 && qualityLevel < QUALITY_DPR_CAPS.length - 1) {
+      qualityLevel += 1;
+      applyQuality();
+      slowAccum = 0;
+      fastAccum = 0;
+      qualityCooldown = 12;
+    } else if (fastAccum >= 12 && qualityLevel > 0) {
+      qualityLevel -= 1;
+      applyQuality();
+      slowAccum = 0;
+      fastAccum = 0;
+      qualityCooldown = 18;
+    }
+  };
+
   // ------------------------------------------------------------- animación
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let motionOverride: boolean | null = null;
   let reduceMotion = motionQuery.matches;
+  const snapCameraIfReduced = (): void => {
+    if (!reduceMotion) return;
+    camDist = targetDist;
+    camOffsetX = targetOffsetX;
+    camLookY = targetLookY;
+    applyCamera();
+  };
   const onMotionChange = (event: MediaQueryListEvent): void => {
+    if (motionOverride !== null) return;
     reduceMotion = event.matches;
+    snapCameraIfReduced();
   };
   motionQuery.addEventListener('change', onMotionChange);
 
@@ -861,8 +980,10 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
 
   const frame = (now: number): void => {
     if (!running) return;
-    const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
+    const realDt = (now - lastTime) / 1000;
     lastTime = now;
+    updatePerf(realDt);
+    const dt = Math.min(Math.max(realDt, 0), 0.05);
     elapsed += dt;
     update(dt);
     rafId = window.requestAnimationFrame(frame);
@@ -921,6 +1042,29 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     resizeObserver.observe(canvas);
   }
 
+  const applyGroups = (): void => {
+    const n = groupsState ? Math.min(CRATE_COUNT_MAX, groupsState.length) : 0;
+    if (layoutCrateCount !== n) {
+      layoutCrates(n);
+      layoutCrateCount = n;
+    }
+    cratesGroup.visible = mood !== 'hatch' && n > 0;
+    for (let c = 0; c < CRATE_COUNT_MAX; c += 1) {
+      const rig = crateRigs[c];
+      rig.group.visible = c < n;
+      const rawCount = groupsState?.[c] ?? 0;
+      const count = Math.max(0, Math.min(EGGS_PER_CRATE_MAX, Math.round(rawCount)));
+      for (let i = 0; i < rig.eggs.length; i += 1) {
+        const crateEgg = rig.eggs[i];
+        const shouldShow = c < n && i < count;
+        if (shouldShow && !crateEgg.visible) {
+          crateEgg.userData.popAt = elapsed;
+        }
+        crateEgg.visible = shouldShow;
+      }
+    }
+  };
+
   resize();
   start();
 
@@ -931,13 +1075,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     setMood(next: StageMood): void {
       if (mood === next) return;
       mood = next;
-      cratesGroup.visible = next !== 'hatch';
+      applyGroups();
       computeView();
-      if (reduceMotion) {
-        camDist = targetDist;
-        camOffsetX = targetOffsetX;
-        camLookY = targetLookY;
-      }
+      snapCameraIfReduced();
     },
     setTable(table: number): void {
       const info = getTableInfo(table);
@@ -987,21 +1127,16 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       wiggleAt = elapsed;
     },
     setGroups(groups: StageGroups | null): void {
-      for (let c = 0; c < crateRigs.length; c += 1) {
-        const rig = crateRigs[c];
-        const count = groups ? Math.max(0, Math.min(EGGS_PER_CRATE_MAX, groups.counts[c] ?? 0)) : 0;
-        for (let i = 0; i < rig.eggs.length; i += 1) {
-          const crateEgg = rig.eggs[i];
-          const shouldShow = i < count;
-          if (shouldShow && !crateEgg.visible) {
-            crateEgg.userData.popAt = elapsed;
-          }
-          crateEgg.visible = shouldShow;
-        }
-      }
+      groupsState = groups ? groups.counts.map((count) => Number(count) || 0) : null;
+      applyGroups();
     },
     burst(kind: StageBurst = 'success'): void {
       spawnBurst(kind);
+    },
+    setReducedMotion(reduced: boolean): void {
+      motionOverride = reduced;
+      reduceMotion = reduced;
+      snapCameraIfReduced();
     },
     dispose(): void {
       stop();

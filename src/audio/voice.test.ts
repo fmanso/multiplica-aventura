@@ -164,6 +164,8 @@ describe('catálogo de voz: resolución de claves y textos', () => {
     expect(resolveVoiceLine('question', { a: 11, b: 4 })).toBeNull();
     expect(resolveVoiceLine('hatch', { table: 0 })).toBeNull();
     expect(resolveVoiceLine('hatch', { table: 11 })).toBeNull();
+    // Las pistas habladas por caja existen para las cajas 1–3 (catalogo edge-tts);
+    // las cajas 4–10 usan pista visual y la regla general (build.hintEven).
     expect(resolveVoiceLine('build.hintShort', { crate: 4, n: 1 })).toBeNull();
     expect(resolveVoiceLine('build.hintShort', { crate: 1, n: 11 })).toBeNull();
     expect(resolveVoiceLine('build.hintOver', { crate: 1, n: 6 })).toBeNull();
@@ -340,27 +342,67 @@ describe('manifiesto y URLs', () => {
       expect(raw.voice).toBe('pending');
       return;
     }
-    const catalogEntries: Array<{ key: string; file: string; text: string }> = buildCatalog();
+    // El set completo ×1..×10 (1060 claves) debe estar en el manifiesto, con su texto exacto.
+    const catalogEntries: Array<{ key: string; file: string; text: string }> = buildCatalog({ allTables: true });
     for (const entry of catalogEntries) {
       const clip = manifest?.clips[entry.key];
       expect(clip, `falta ${entry.key}`).toBeDefined();
       expect(clip?.text).toBe(entry.text);
       expect(clip?.file).toBe(entry.file);
     }
+    expect(Object.keys(manifest?.clips ?? {})).toHaveLength(catalogEntries.length);
     let totalBytes = 0;
+    const checkedFiles = new Set<string>();
     for (const [key, clip] of Object.entries(manifest?.clips ?? {})) {
       const path = join(PUBLIC_VOICE_DIR, clip.file);
       expect(existsSync(path), `no existe ${clip.file} (${key})`).toBe(true);
-      const size = statSync(path).size;
-      expect(size, `vacío ${clip.file}`).toBeGreaterThan(0);
-      expect(clip.text.length).toBeGreaterThan(0);
-      totalBytes += size;
+      expect(clip.text.length, `texto vacío ${key}`).toBeGreaterThan(0);
+      if (!checkedFiles.has(clip.file)) {
+        checkedFiles.add(clip.file);
+        const size = statSync(path).size;
+        expect(size, `vacío ${clip.file}`).toBeGreaterThan(0);
+        totalBytes += size;
+      }
     }
-    const hasExtraTables = Object.keys(manifest?.clips ?? {}).some((key) =>
-      /^(question|groups|exclaim|array|build\.instruction|build\.success|build\.hintEven|hint\.(groups|count|solution))\.[0-9]+x/.test(key) &&
-      !key.includes('.3x'),
-    );
-    if (!hasExtraTables) expect(totalBytes).toBeLessThanOrEqual(3 * 1024 * 1024);
+    expect(checkedFiles.size).toBeGreaterThan(0);
+  });
+
+  it('cada clave hablada por la UI resuelve a un clip existente y no vacío en todas las tablas', () => {
+    const raw = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) as unknown;
+    const manifest = parseVoiceManifest(raw);
+    expect(manifest).not.toBeNull();
+    const clips = manifest?.clips ?? {};
+
+    const assertClip = (key: VoiceKey, params: Record<string, number>, label: string): void => {
+      const line = resolveVoiceLine(key, params);
+      expect(line, `no resuelve ${label}`).not.toBeNull();
+      if (!line) return;
+      const clip = clips[line.key];
+      expect(clip, `falta clip ${line.key} (${label})`).toBeDefined();
+      if (!clip) return;
+      expect(clip.text, `texto distinto ${line.key}`).toBe(line.text);
+      const path = join(PUBLIC_VOICE_DIR, clip.file);
+      expect(existsSync(path), `no existe ${clip.file} (${line.key})`).toBe(true);
+      expect(statSync(path).size, `clip vacío ${clip.file}`).toBeGreaterThan(0);
+    };
+
+    for (const key of FIXED_VOICE_KEYS) assertClip(key, {}, key);
+    for (let table = 1; table <= 10; table += 1) {
+      assertClip('hatch', { table }, `hatch.${table}`);
+      for (let b = 1; b <= 10; b += 1) {
+        for (const key of FACT_VOICE_KEYS) {
+          assertClip(key, { a: table, b }, `${key}.${table}x${b}`);
+        }
+      }
+    }
+    for (let crate = 1; crate <= 3; crate += 1) {
+      for (let n = 1; n <= 10; n += 1) {
+        assertClip('build.hintShort', { crate, n }, `build.hintShort.${crate}.${n}`);
+      }
+      for (let n = 1; n <= 5; n += 1) {
+        assertClip('build.hintOver', { crate, n }, `build.hintOver.${crate}.${n}`);
+      }
+    }
   });
 });
 

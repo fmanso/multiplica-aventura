@@ -1,15 +1,23 @@
 import type { AudioController } from '../audio/audio';
 import type { VoiceRequest } from '../audio/voice';
 import {
-  ACTIVE_TABLE,
-  BUILD_COUNT,
   RECALL_COUNT,
   SessionEngine,
   makeOptions,
 } from '../game/session';
 import { MASTERED_BOX, countMastered, countReady, factsForTable } from '../game/facts';
-import { deriveCollection, deriveSlotForTable, type CollectionSlot } from '../game/collection';
-import { hexColor, tableInfo, type TableInfo } from '../game/tables';
+import {
+  deriveCollection,
+  deriveSlotForTable,
+  nextRecommendedTable,
+  type CollectionSlot,
+} from '../game/collection';
+import {
+  RECOMMENDED_ORDER,
+  hexColor,
+  tableInfo,
+  type TableInfo,
+} from '../game/tables';
 import {
   boxOf,
   getDefaultStorage,
@@ -27,7 +35,15 @@ import { es } from '../i18n/es';
 import { byId, clear, el, prefersReducedMotion, type Child } from './dom';
 import { createIcon } from './icons';
 
-export type ScreenName = 'home' | 'ver' | 'construir' | 'dominar' | 'hatch' | 'resumen' | 'guarderia';
+export type ScreenName =
+  | 'home'
+  | 'map'
+  | 'ver'
+  | 'construir'
+  | 'dominar'
+  | 'hatch'
+  | 'resumen'
+  | 'guarderia';
 
 export interface AppOptions {
   stage: Stage | null;
@@ -37,11 +53,11 @@ export interface AppOptions {
   rng?: () => number;
 }
 
-type HintTarget = 'voice' | 'sound';
+type HintTarget = 'voice' | 'sound' | 'reducedMotion';
 
 const MAX_EGGS_PER_CRATE = 10;
-const VER_REVEAL_STEP_MS = 190;
-const VER_GROUPS_LEAD_MS = 520;
+const VER_GROUPS_LEAD_MS = 360;
+const MAX_VOICE_CRATE_INDEX = 3;
 
 function makeEgg(extraClass = '', tone = 0): HTMLSpanElement {
   return el('span', {
@@ -59,18 +75,29 @@ function applyEggVars(node: HTMLElement, info: TableInfo): void {
   node.style.setProperty('--egg-speck2', hexColor(p.eggSpeckle2));
 }
 
+/** Configura cuántas cajas van por fila en móvil (hasta 5) y en tableta (hasta 10). */
+function applyCrateCols(node: HTMLElement, count: number): void {
+  node.style.setProperty('--cols-narrow', String(Math.max(1, Math.min(count, 5))));
+  node.style.setProperty('--cols-wide', String(Math.max(1, Math.min(count, 10))));
+}
+
 interface PictureGroups {
   wrap: HTMLElement;
   cols: HTMLElement[][];
   eggs: HTMLElement[];
 }
 
-/** Dibuja 3 cajas (grupos) con b huevos cada una, con el mismo lenguaje visual que Ver. */
-function makePictureGroups(b: number, hiddenOff: boolean, pictureEggs: boolean): PictureGroups {
-  const wrap = el('div', { class: 'ver-groups', role: 'img', 'aria-label': es.ver.cratesAria(b) });
+/** Dibuja `a` cajas (grupos) con `b` huevos cada una, con el mismo lenguaje visual que Ver. */
+function makePictureGroups(a: number, b: number, hiddenOff: boolean, pictureEggs: boolean): PictureGroups {
+  const wrap = el('div', {
+    class: `ver-groups crate-grid${a >= 4 ? ' is-many' : ''}${b >= 7 ? ' is-tall' : ''}`,
+    role: 'img',
+    'aria-label': es.ver.cratesAria(b, a),
+  });
+  applyCrateCols(wrap, a);
   const cols: HTMLElement[][] = [];
   const eggs: HTMLElement[] = [];
-  for (let g = 0; g < 3; g += 1) {
+  for (let g = 0; g < a; g += 1) {
     const box = el('div', { class: 'crate-eggs' });
     const colEggs: HTMLElement[] = [];
     for (let i = 0; i < b; i += 1) {
@@ -106,8 +133,10 @@ export class App {
   private readonly audio: AudioController;
   private readonly storage: StorageLike | null;
   private readonly rng: () => number;
+  private readonly motionQuery: MediaQueryList;
   private progress: ProgressState;
   private engine: SessionEngine | null = null;
+  private activeTable = 2;
   private screen: ScreenName = 'home';
   private timers = new Set<number>();
   private timerToken = 0;
@@ -133,9 +162,15 @@ export class App {
     this.audio = options.audio;
     this.storage = options.storage === undefined ? getDefaultStorage() : options.storage;
     this.rng = options.rng ?? Math.random;
+    this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.progress = loadProgress(this.storage);
-    this.audio.setPrefs(this.progress.settings);
+    this.activeTable = nextRecommendedTable(this.progress) ?? 3;
+    this.audio.setPrefs({ voice: this.progress.settings.voice, sound: this.progress.settings.sound });
+    this.applyMotion();
     this.mountChrome();
+    this.motionQuery.addEventListener('change', () => {
+      if (this.progress.settings.reducedMotion === null) this.applyMotion();
+    });
     this.showHome();
   }
 
@@ -146,7 +181,25 @@ export class App {
   }
 
   private applySettings(): void {
-    this.audio.setPrefs(this.progress.settings);
+    this.audio.setPrefs({ voice: this.progress.settings.voice, sound: this.progress.settings.sound });
+    this.applyMotion();
+  }
+
+  /** Movimiento reducido efectivo: ajuste guardado o preferencia del sistema. */
+  private reduceMotion(): boolean {
+    const pref = this.progress.settings.reducedMotion;
+    return pref === null ? prefersReducedMotion() : pref;
+  }
+
+  /** Sincroniza el ajuste de movimiento con el DOM (CSS) y la escena 3D. */
+  private applyMotion(): void {
+    const reduced = this.reduceMotion();
+    document.body.classList.toggle('reduce-motion', reduced);
+    try {
+      this.stage?.setReducedMotion(reduced);
+    } catch {
+      // sin 3D
+    }
   }
 
   private clearTimers(): void {
@@ -184,10 +237,19 @@ export class App {
     }
   }
 
-  private syncNest(): void {
+  private setStageGroups(counts: readonly number[] | null): void {
     try {
-      this.stage?.setTable(ACTIVE_TABLE);
-      this.stage?.setHatched(isHatched(this.progress, ACTIVE_TABLE));
+      this.stage?.setGroups(counts ? { counts } : null);
+    } catch {
+      // sin 3D
+    }
+  }
+
+  /** El nido muestra el huevo o dragón de la tabla activa. */
+  private syncNest(table: number = this.activeTable): void {
+    try {
+      this.stage?.setTable(table);
+      this.stage?.setHatched(isHatched(this.progress, table));
     } catch {
       // sin 3D
     }
@@ -262,7 +324,7 @@ export class App {
 
   /** Pequeña ráfaga de chispas DOM (aciertos y celebración); respeta movimiento reducido. */
   private spawnDomBurst(x: number, y: number, count = 12, big = false): void {
-    if (prefersReducedMotion()) return;
+    if (this.reduceMotion()) return;
     const colors = ['#ffd45c', '#ff8f75', '#6fcabb', '#b79bea', '#fff3de'];
     const layer = el('div', { class: 'fx-burst', 'aria-hidden': 'true' });
     const spread = big ? 190 : 96;
@@ -285,7 +347,7 @@ export class App {
 
   /** Reinicia una animación CSS de oscilación suave en un elemento. */
   private wobble(node: HTMLElement): void {
-    if (prefersReducedMotion()) return;
+    if (this.reduceMotion()) return;
     node.classList.remove('is-wobble');
     void node.offsetWidth;
     node.classList.add('is-wobble');
@@ -293,6 +355,8 @@ export class App {
 
   private chipText(): string {
     switch (this.screen) {
+      case 'map':
+        return es.map.title;
       case 'ver':
         return es.steps.ver;
       case 'construir':
@@ -353,16 +417,14 @@ export class App {
     this.engine = null;
     this.screen = 'home';
     this.setStageMood('home');
-    try {
-      this.stage?.setGroups(null);
-    } catch {
-      // sin 3D
-    }
+    this.setStageGroups(null);
+    const next = nextRecommendedTable(this.progress);
+    if (next !== null) this.activeTable = next;
     this.syncNest();
     this.updateTopbar();
 
-    const hatched = isHatched(this.progress, ACTIVE_TABLE);
-    const ready = countReady((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
+    const collection = deriveCollection(this.progress);
+    const allHatched = next === null;
 
     const hero = el('header', { class: 'hero' }, [
       el('h1', { id: 'game-title', text: es.home.title }),
@@ -376,22 +438,25 @@ export class App {
       class: 'btn btn-play',
       id: 'play-btn',
       type: 'button',
-      text: es.home.play,
       'aria-label': es.home.playAriaLabel,
-    });
+    }, [
+      el('span', { class: 'play-label', text: es.home.play }),
+      el('span', { class: 'play-sub', text: es.home.playSub }),
+    ]);
     playBtn.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.sfx('tap');
-      this.startSession();
+      this.showMap();
     });
 
-    const badgeText = hatched ? es.home.hatchedBadge : es.home.readyBadge(ready);
-    const badge = el('p', { class: `home-status${hatched ? ' is-hatched' : ''}` }, [
+    const badgeText =
+      next !== null ? es.home.nextRecommended(next, tableInfo(next).name) : es.home.allHatched;
+    const badge = el('p', { class: `home-status${allHatched ? ' is-hatched' : ''}` }, [
       el('span', { class: 'status-dot', 'aria-hidden': 'true' }),
       el('span', { text: badgeText }),
     ]);
 
-    const dragons = deriveCollection(this.progress).hatchedCount;
+    const dragons = collection.hatchedCount;
     const nurseryBtn = el(
       'button',
       {
@@ -427,10 +492,110 @@ export class App {
     this.render(panel);
   }
 
+  // ------------------------------------------------------------ mapa de tablas
+
+  private showMap(): void {
+    this.resetTimers();
+    this.audio.stopSpeaking();
+    this.engine = null;
+    this.screen = 'map';
+    this.setStageMood('home');
+    this.setStageGroups(null);
+    const collection = deriveCollection(this.progress);
+    const next = collection.nextRecommended;
+    if (next !== null) this.activeTable = next;
+    this.syncNest();
+    this.updateTopbar();
+
+    const cards = RECOMMENDED_ORDER.map((table) => {
+      const slot = deriveSlotForTable(this.progress, table);
+      if (!slot) return null;
+      return this.renderMapCard(slot, table === next);
+    });
+
+    const card = el('section', { class: 'card screen-map', 'aria-labelledby': 'map-title' }, [
+      el('div', { class: 'card-head' }, [
+        el('span', { class: 'step-pill', text: es.map.collectionPill }),
+        el('span', {
+          class: 'progress-pill',
+          text: es.map.dragonsPill(collection.hatchedCount),
+        }),
+      ]),
+      el('h2', { class: 'card-title', id: 'map-title', text: es.map.title }),
+      el('p', { class: 'map-subtitle', text: es.map.subtitle }),
+      el(
+        'div',
+        { class: 'map-grid', role: 'list', 'aria-label': es.map.listAria },
+        cards,
+      ),
+    ]);
+    this.render(card);
+    this.announce(es.live.mapOpen);
+  }
+
+  private renderMapCard(slot: CollectionSlot, isNext: boolean): HTMLElement {
+    const info = slot.info;
+    const stateText = slot.state === 'hatched' ? es.map.stateHatched : es.map.stateEgg(slot.ready);
+    const masteryText = es.map.mastery(slot.mastered);
+    const btn = el('button', {
+      class: `map-card is-${slot.state}${isNext ? ' is-next' : ''}`,
+      type: 'button',
+      'data-table': String(slot.table),
+      'data-recommended': isNext ? 'true' : 'false',
+      'aria-label': es.map.cardAria(slot.table, info.name, stateText, masteryText, isNext),
+    });
+    applyEggVars(btn, info);
+
+    if (isNext) {
+      btn.append(
+        el('span', { class: 'map-next-badge' }, [
+          createIcon('sparkle', 12),
+          el('span', { text: es.map.recommended }),
+        ]),
+      );
+    }
+
+    const top = el('span', { class: 'map-top' }, [
+      el('span', { class: 'map-table', text: es.map.tableChip(slot.table) }),
+    ]);
+    const art = el('span', { class: 'map-art', 'aria-hidden': 'true' });
+    if (slot.state === 'hatched') {
+      const url = getDragonPortrait(slot.table);
+      if (url) {
+        art.append(el('img', { class: 'map-dragon', src: url, alt: '', draggable: 'false' }));
+      } else {
+        art.append(el('span', { class: 'map-dragon-fallback' }, [createIcon('sparkle', 20)]));
+      }
+    } else {
+      art.append(
+        el('span', {
+          class: 'egg egg-variant map-egg',
+          'data-pattern': info.eggPattern,
+        }),
+      );
+    }
+
+    btn.append(
+      top,
+      art,
+      el('span', { class: 'map-name', text: info.name }),
+      el('span', { class: 'map-state', text: stateText }),
+      el('span', { class: 'map-mastery', text: masteryText }),
+    );
+    btn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.sfx('tap');
+      this.startSession(slot.table);
+    });
+    return el('div', { class: 'map-item', role: 'listitem' }, [btn]);
+  }
+
   // -------------------------------------------------------------- sesión
 
-  startSession(): void {
-    this.engine = new SessionEngine(this.progress, this.rng);
+  startSession(table: number = this.activeTable): void {
+    this.activeTable = table;
+    this.engine = new SessionEngine(this.progress, table, this.rng);
+    this.announce(es.live.tableStart(table));
     this.showVerFact();
   }
 
@@ -450,16 +615,13 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
-    try {
-      this.stage?.setGroups({ counts: [0, 0, 0] });
-    } catch {
-      // sin 3D
-    }
-
+    const a = fact.a;
     const b = fact.b;
     const total = fact.product;
+    const reduce = this.reduceMotion();
+    this.setStageGroups(Array.from({ length: a }, () => 0));
 
-    const equation = el('div', { class: 'fact-big', 'aria-hidden': 'true', text: `3 × ${b}` });
+    const equation = el('div', { class: 'fact-big', 'aria-hidden': 'true', text: `${a} × ${b}` });
     const picture = el('div', { class: 'ver-picture' });
     const caption = el('p', { class: 'caption', 'aria-live': 'polite' });
     const nextBtn = this.makeButton('btn-primary', es.common.next, () => {
@@ -468,7 +630,8 @@ export class App {
     }, { ariaLabel: es.ver.nextAriaLabel });
     const skipBtn = this.makeButton('btn-ghost', es.common.skip, () => {
       engine.skipVer();
-      this.showBuildFact();
+      if (engine.phase === 'construir' && !engine.currentBuildFact) this.showQuestion();
+      else this.showBuildFact();
     }, { ariaLabel: es.common.skipAriaLabel });
 
     const card = el('section', { class: 'card screen-ver', 'aria-labelledby': 'ver-title' }, [
@@ -500,19 +663,15 @@ export class App {
       phase = 'array';
       this.clearTimers();
       this.audio.stopSpeaking();
-      try {
-        this.stage?.setGroups({ counts: [b, b, b] });
-      } catch {
-        // sin 3D
-      }
+      this.setStageGroups(Array.from({ length: a }, () => b));
       const grid = el('div', {
         class: 'array-grid',
         role: 'img',
-        'aria-label': es.ver.arrayAria(b),
-        style: `grid-template-columns: repeat(${b}, auto);`,
+        'aria-label': es.ver.arrayAria(b, a),
+        style: `grid-template-columns: repeat(${b}, auto); --cols: ${b}; --rows: ${a};`,
       });
       const gridEggs: HTMLElement[] = [];
-      for (let row = 0; row < 3; row += 1) {
+      for (let row = 0; row < a; row += 1) {
         const rowEl = el('div', { class: 'array-row' });
         for (let col = 0; col < b; col += 1) {
           const egg = makeEgg('array-egg is-off', col + row);
@@ -523,63 +682,71 @@ export class App {
       }
       clear(picture);
       picture.append(grid);
-      equation.textContent = es.ver.arrayEquation(b);
+      equation.textContent = es.ver.arrayEquation(b, a);
       equation.setAttribute('aria-hidden', 'true');
-      caption.textContent = es.ver.arrayLine(b);
-      this.audio.speakLine('array', { a: ACTIVE_TABLE, b });
-      gridEggs.forEach((egg, index) => {
-        const row = Math.floor(index / b);
-        this.schedule(110 + row * 180, () => egg.classList.remove('is-off'));
-      });
-      this.schedule(3000, advanceFromArray);
+      caption.textContent = es.ver.arrayLine(b, a);
+      if (reduce) {
+        gridEggs.forEach((egg) => egg.classList.remove('is-off'));
+      } else {
+        for (let row = 0; row < a; row += 1) {
+          const rowDelay = 90 + row * Math.max(70, Math.min(150, 700 / a));
+          this.schedule(rowDelay, () => {
+            for (let col = 0; col < b; col += 1) {
+              gridEggs[row * b + col]?.classList.remove('is-off');
+            }
+          });
+        }
+      }
+      const voiceOn = this.progress.settings.voice;
+      const requestAdvance = (): void => {
+        if (phase !== 'array') return;
+        this.schedule(voiceOn ? 700 : 1200, advanceFromArray);
+      };
+      this.audio.speakLine('array', { a, b }, { onDone: requestAdvance });
+      this.schedule(voiceOn ? 7000 : 1800, advanceFromArray);
     };
 
-    // Fase 1: los 3 grupos se van llenando huevo a huevo.
-    const groups = makePictureGroups(b, true, false);
+    // Fase 1: los `a` grupos se van llenando por grupos, con ritmo rápido.
+    const groups = makePictureGroups(a, b, true, false);
     picture.append(groups.wrap);
-    caption.textContent = es.ver.groupsLine(b);
-    this.audio.speakLine('groups', { a: ACTIVE_TABLE, b });
+    caption.textContent = es.ver.groupsLine(b, a);
+    this.audio.speakLine('groups', { a, b });
 
-    const counts: [number, number, number] = [0, 0, 0];
-    let order = 0;
-    for (let g = 0; g < 3; g += 1) {
-      for (let i = 0; i < b; i += 1) {
-        const egg = groups.cols[g][i];
-        const delay = VER_GROUPS_LEAD_MS + order * VER_REVEAL_STEP_MS;
-        order += 1;
+    const counts = Array.from({ length: a }, () => 0);
+    const groupStep = reduce ? 0 : Math.max(110, Math.min(240, 850 / a));
+    if (reduce) {
+      groups.eggs.forEach((egg) => egg.classList.remove('is-off'));
+      counts.fill(b);
+      this.setStageGroups([...counts]);
+    } else {
+      for (let g = 0; g < a; g += 1) {
+        const delay = VER_GROUPS_LEAD_MS + g * groupStep;
         this.schedule(delay, () => {
-          egg.classList.remove('is-off');
-          counts[g] += 1;
+          groups.cols[g].forEach((egg, i) => {
+            egg.style.transitionDelay = `${Math.min(120, i * 16)}ms`;
+            egg.classList.remove('is-off');
+          });
+          counts[g] = b;
           this.audio.sfx('plop');
-          try {
-            this.stage?.setGroups({ counts: [counts[0], counts[1], counts[2]] });
-          } catch {
-            // sin 3D
-          }
+          this.setStageGroups([...counts]);
         });
       }
     }
-    const groupsDoneAt = VER_GROUPS_LEAD_MS + 3 * b * VER_REVEAL_STEP_MS + 420;
+    const groupsDoneAt = reduce ? 350 : VER_GROUPS_LEAD_MS + a * groupStep + 420;
     this.schedule(groupsDoneAt, () => {
       clear(caption);
       caption.append(
-        es.ver.groupsLine(b),
+        es.ver.groupsLine(b, a),
         ' ',
         el('span', { class: 'exclaim', text: es.ver.groupsExclaim(total) }),
       );
-      // “Tres grupos de…” y “¡Doce!” se encolan sin pisarse; pasamos al array
-      // cuando termina la voz, con una red de seguridad por si está apagada.
       const voiceOn = this.progress.settings.voice;
       const requestSwitch = (): void => {
         if (phase !== 'groups') return;
-        this.schedule(voiceOn ? 350 : 950, switchToArray);
+        this.schedule(voiceOn ? 300 : 700, switchToArray);
       };
-      this.audio.speakLine(
-        'exclaim',
-        { a: ACTIVE_TABLE, b },
-        { interrupt: false, onDone: requestSwitch },
-      );
-      this.schedule(voiceOn ? 5000 : 1500, requestSwitch);
+      this.audio.speakLine('exclaim', { a, b }, { interrupt: false, onDone: requestSwitch });
+      this.schedule(voiceOn ? 5500 : 1200, requestSwitch);
     });
   }
 
@@ -599,17 +766,14 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
-    try {
-      this.stage?.setGroups({ counts: [0, 0, 0] });
-    } catch {
-      // sin 3D
-    }
 
+    const a = fact.a;
     const b = fact.b;
     const target = fact.product;
-    const counts: [number, number, number] = [0, 0, 0];
+    const counts = Array.from({ length: a }, () => 0);
     let solved = false;
     let dragState: DragState | null = null;
+    this.setStageGroups([...counts]);
 
     const crateEls: HTMLElement[] = [];
     const crateAddBtns: HTMLButtonElement[] = [];
@@ -626,7 +790,7 @@ export class App {
 
     const refresh = (): void => {
       let total = 0;
-      for (let c = 0; c < 3; c += 1) {
+      for (let c = 0; c < a; c += 1) {
         total += counts[c];
         const box = eggBoxes[c];
         clear(box);
@@ -647,16 +811,18 @@ export class App {
           box.append(eggBtn);
         }
         const addBtn = crateAddBtns[c];
-        addBtn.setAttribute('aria-label', counts[c] >= b ? es.construir.crateAriaFull(c + 1, counts[c], b) : es.construir.crateAria(c + 1, counts[c], b));
+        addBtn.setAttribute(
+          'aria-label',
+          counts[c] >= b ? es.construir.crateAriaFull(c + 1, counts[c], b) : es.construir.crateAria(c + 1, counts[c], b),
+        );
         addBtn.disabled = solved;
         crateEls[c].classList.remove('is-short', 'is-over');
         crateBadges[c].textContent = '';
         crateBadges[c].className = 'crate-badge';
       }
 
-      // Mensaje amable y continuo.
       if (solved) {
-        feedback.textContent = es.construir.success(b);
+        feedback.textContent = es.construir.success(b, a);
         feedback.className = 'build-feedback is-success';
       } else if (total < target) {
         feedback.textContent = es.construir.remaining(target - total);
@@ -672,11 +838,7 @@ export class App {
         feedback.className = 'build-feedback is-warn';
       }
       listoBtn.disabled = solved || total !== target;
-      try {
-        this.stage?.setGroups({ counts: [counts[0], counts[1], counts[2]] });
-      } catch {
-        // sin 3D
-      }
+      this.setStageGroups([...counts]);
     };
 
     const addEgg = (crateIndex: number): void => {
@@ -704,7 +866,6 @@ export class App {
     const startDrag = (from: 'tray' | number, event: PointerEvent): void => {
       if (solved || dragState) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      // Al arrastrar un huevo de una caja, el clic posterior no debe quitarlo.
       if (from !== 'tray') event.stopPropagation();
       const state: DragState = {
         from,
@@ -764,7 +925,7 @@ export class App {
 
     // ------------------------------------------------------- montaje DOM
     const crateNodes: HTMLElement[] = [];
-    for (let c = 0; c < 3; c += 1) {
+    for (let c = 0; c < a; c += 1) {
       const eggsBox = el('div', { class: 'build-eggs' });
       const badge = el('span', { class: 'crate-badge', 'aria-hidden': 'true' });
       const addBtn = el('button', { class: 'crate-add', type: 'button', 'aria-label': es.construir.crateAria(c + 1, 0, b) });
@@ -784,9 +945,15 @@ export class App {
       crateNodes.push(wrap);
     }
 
+    const cratesGrid = el('div', {
+      class: `build-crates crate-grid${a >= 4 ? ' is-many' : ''}${b >= 7 ? ' is-tall' : ''}`,
+    }, crateNodes);
+    applyCrateCols(cratesGrid, a);
+
     const feedback = el('p', { class: 'build-feedback', role: 'status', 'aria-live': 'polite' });
     const listoBtn = this.makeButton('btn-primary', es.construir.listo, () => onListo(), {
       ariaLabel: es.construir.listoAria,
+      id: 'listo-btn',
       tapSound: false,
     });
     listoBtn.disabled = true;
@@ -811,7 +978,7 @@ export class App {
 
     const onListo = (): void => {
       if (solved) return;
-      const total = counts[0] + counts[1] + counts[2];
+      const total = counts.reduce((sum, n) => sum + n, 0);
       if (total !== target) return;
       if (counts.every((n) => n === b)) {
         solved = true;
@@ -825,7 +992,7 @@ export class App {
         }
         const rect = card.getBoundingClientRect();
         this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.32, 18);
-        this.audio.speakLine('build.success', { a: ACTIVE_TABLE, b });
+        this.audio.speakLine('build.success', { a, b });
         refresh();
         crateEls.forEach((crateEl) => crateEl.classList.add('is-solved'));
         this.resetTimers();
@@ -838,19 +1005,19 @@ export class App {
       }
       // El total coincide pero el reparto no: pistas amables por caja.
       const messages: string[] = [];
-      const hintLines: VoiceRequest[] = [];
-      for (let c = 0; c < 3; c += 1) {
+      const wrong: Array<{ index: number; short: boolean; n: number }> = [];
+      for (let c = 0; c < a; c += 1) {
         const n = counts[c];
         if (n < b) {
           crateEls[c].classList.add('is-short');
           crateBadges[c].textContent = es.construir.shortBadge(b - n);
           messages.push(es.construir.hintShort(c + 1, b - n));
-          hintLines.push({ key: 'build.hintShort', params: { crate: c + 1, n: b - n } });
+          wrong.push({ index: c, short: true, n: b - n });
         } else if (n > b) {
           crateEls[c].classList.add('is-over');
           crateBadges[c].textContent = es.construir.overBadge(n - b);
           messages.push(es.construir.hintOver(c + 1, n - b));
-          hintLines.push({ key: 'build.hintOver', params: { crate: c + 1, n: n - b } });
+          wrong.push({ index: c, short: false, n: n - b });
         }
       }
       const allDiffer = messages.length > 2;
@@ -859,22 +1026,38 @@ export class App {
       feedback.className = 'build-feedback is-warn';
       this.wobble(feedback);
       this.audio.sfx('retry');
-      this.audio.speakLines(
-        allDiffer ? [{ key: 'build.hintEven', params: { a: ACTIVE_TABLE, b } }] : hintLines,
-      );
+      // Las pistas habladas por caja existen para las cajas 1–3; en cajas más
+      // lejanas la pista es visual (y, si hace falta, se dice la regla general).
+      const crateHints: VoiceRequest[] = [];
+      for (const item of wrong) {
+        if (item.index >= MAX_VOICE_CRATE_INDEX) continue;
+        if (item.short) {
+          crateHints.push({ key: 'build.hintShort', params: { crate: item.index + 1, n: item.n } });
+        } else if (item.n <= 5) {
+          crateHints.push({ key: 'build.hintOver', params: { crate: item.index + 1, n: item.n } });
+        }
+      }
+      const requests: VoiceRequest[] =
+        allDiffer || crateHints.length === 0
+          ? [{ key: 'build.hintEven', params: { a, b } }]
+          : crateHints.slice(0, 3);
+      this.audio.speakLines(requests);
     };
 
     const card = el('section', { class: 'card screen-construir', 'aria-labelledby': 'construir-title' }, [
       el('div', { class: 'card-head' }, [
         el('span', { class: 'step-pill', text: es.steps.construirStep }),
-        el('span', { class: 'progress-pill', text: es.construir.eggProgress(engine.buildIndex + 1, BUILD_COUNT) }),
+        el('span', {
+          class: 'progress-pill',
+          text: es.construir.eggProgress(engine.buildIndex + 1, engine.buildFacts.length),
+        }),
       ]),
       el('h2', { class: 'card-title', id: 'construir-title', text: es.construir.title }),
       el('div', { class: 'target-row' }, [
-        el('span', { class: 'fact-big', 'aria-hidden': 'true', text: `3 × ${b}` }),
+        el('span', { class: 'fact-big', 'aria-hidden': 'true', text: `${a} × ${b}` }),
         el('p', { class: 'instruction', text: es.construir.instruction(b) }),
       ]),
-      el('div', { class: 'build-crates' }, crateNodes),
+      cratesGrid,
       el('div', { class: 'build-footer' }, [
         el('div', { class: 'build-status-row' }, [trayWrap, feedback]),
         el('div', { class: 'build-actions' }, [listoBtn]),
@@ -882,7 +1065,7 @@ export class App {
     ]);
     this.render(card);
     refresh();
-    this.audio.speakLine('build.instruction', { a: ACTIVE_TABLE, b });
+    this.audio.speakLine('build.instruction', { a, b });
   }
 
   // -------------------------------------------------------------- Dominar
@@ -898,19 +1081,16 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
-    try {
-      this.stage?.setGroups(null);
-    } catch {
-      // sin 3D
-    }
+    this.setStageGroups(null);
 
+    const a = fact.a;
     const b = fact.b;
     const total = fact.product;
     const options = makeOptions(fact, engine.rng);
     const questionNumber = engine.questionNumber;
     let locked = false;
 
-    const equation = el('div', { class: 'equation', text: es.dominar.equation(b) });
+    const equation = el('div', { class: 'equation', text: es.dominar.equation(b, a) });
     const listenBtn = el('button', {
       class: 'btn btn-listen',
       type: 'button',
@@ -919,12 +1099,12 @@ export class App {
     listenBtn.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.sfx('tap');
-      this.audio.speakLine('question', { a: ACTIVE_TABLE, b });
+      this.audio.speakLine('question', { a, b });
     });
 
     const feedback = el('p', { class: 'dominate-feedback', role: 'status', 'aria-live': 'polite' });
     const hintArea = el('div', { class: 'hint-area' });
-    const grid = el('div', { class: 'answer-grid', role: 'group', 'aria-label': es.dominar.questionAria(b) });
+    const grid = el('div', { class: 'answer-grid', role: 'group', 'aria-label': es.dominar.questionAria(b, a) });
 
     const answerBtns: HTMLButtonElement[] = options.map((value) => {
       const btn = el('button', {
@@ -959,17 +1139,17 @@ export class App {
       const lead: VoiceRequest[] = withRetry ? [{ key: 'retry.tryAgain' }] : [];
 
       if (level === 1) {
-        const groups = makePictureGroups(b, false, true);
+        const groups = makePictureGroups(a, b, false, true);
         groups.wrap.classList.add('hint-groups');
-        hintArea.append(groups.wrap, el('p', { class: 'hint-caption', text: es.dominar.hint1(b) }));
+        hintArea.append(groups.wrap, el('p', { class: 'hint-caption', text: es.dominar.hint1(b, a) }));
         this.audio.speakLines([
           ...lead,
-          { key: 'hint.groups', params: { a: ACTIVE_TABLE, b } },
+          { key: 'hint.groups', params: { a, b } },
         ]);
         return;
       }
 
-      const groups = makePictureGroups(b, false, true);
+      const groups = makePictureGroups(a, b, false, true);
       groups.wrap.classList.add('hint-groups');
       const counter = el('span', { class: 'count-badge', 'aria-hidden': 'true', text: '0' });
       const recount = el('button', {
@@ -983,7 +1163,7 @@ export class App {
       hintArea.append(groups.wrap, hintActions, hintCaption);
 
       if (level >= 3) {
-        hintArea.append(el('p', { class: 'hint-equation', text: es.dominar.hint3(b) }));
+        hintArea.append(el('p', { class: 'hint-equation', text: es.dominar.hint3(b, a) }));
         answerBtns.forEach((btn) => {
           if (Number(btn.dataset.value) === total) btn.classList.add('is-hint-correct');
         });
@@ -998,13 +1178,13 @@ export class App {
         this.audio.unlock();
         this.audio.sfx('tap');
         this.runCountAnimation(groups.wrap, counter, total);
-        this.audio.speakLine('hint.count', { a: ACTIVE_TABLE, b });
+        this.audio.speakLine('hint.count', { a, b });
       });
 
       const hintLine: VoiceRequest =
         level >= 3
-          ? { key: 'hint.solution', params: { a: ACTIVE_TABLE, b } }
-          : { key: 'hint.count', params: { a: ACTIVE_TABLE, b } };
+          ? { key: 'hint.solution', params: { a, b } }
+          : { key: 'hint.count', params: { a, b } };
       startCount([...lead, hintLine]);
     };
 
@@ -1040,7 +1220,6 @@ export class App {
         });
         return;
       }
-      // Fallo: sin castigo, con pistas que van ayudando.
       btn.disabled = true;
       btn.classList.remove('is-hint-correct');
       btn.classList.add('is-dimmed');
@@ -1052,10 +1231,10 @@ export class App {
     };
 
     this.render(card);
-    this.audio.speakLine('question', { a: ACTIVE_TABLE, b });
+    this.audio.speakLine('question', { a, b });
   }
 
-  /** Cuenta los huevos de la pista uno a uno, con voz y resaltado suave. */
+  /** Cuenta los huevos de la pista con voz y resaltado suave (rápido si hay muchos). */
   private runCountAnimation(groups: HTMLElement, counter: HTMLElement, total: number): void {
     this.clearTimers();
     const eggs = Array.from(groups.querySelectorAll<HTMLElement>('.picture-egg'));
@@ -1063,7 +1242,7 @@ export class App {
     groups.classList.add('is-counting');
     groups.classList.remove('is-done');
 
-    if (prefersReducedMotion()) {
+    if (this.reduceMotion()) {
       eggs.forEach((egg) => egg.classList.add('is-counted'));
       groups.classList.remove('is-counting');
       groups.classList.add('is-done');
@@ -1072,7 +1251,7 @@ export class App {
     }
 
     let index = 0;
-    const stepMs = total > 20 ? 165 : 225;
+    const stepMs = total > 40 ? 80 : total > 20 ? 120 : 225;
     const step = (): void => {
       if (index > 0) eggs[index - 1]?.classList.remove('is-current');
       if (index >= eggs.length) {
@@ -1106,14 +1285,12 @@ export class App {
     this.screen = 'hatch';
     this.updateTopbar();
     this.setStageMood('hatch');
+    this.setStageGroups(null);
+    const table = this.activeTable;
+    const info = tableInfo(table);
+    const reduce = this.reduceMotion();
     try {
-      this.stage?.setGroups(null);
-    } catch {
-      // sin 3D
-    }
-    const info = tableInfo(ACTIVE_TABLE);
-    const reduce = prefersReducedMotion();
-    try {
+      this.stage?.setTable(table);
       this.stage?.setHatched(true, { pop: true });
     } catch {
       // sin 3D
@@ -1133,9 +1310,20 @@ export class App {
     const body = el('p', { class: 'hatch-body', text: es.hatch.body(info.name, info.nickname) });
     const heading = el('div', { class: 'hatch-heading', hidden: true }, [badge, title, body]);
     const waiting = el('p', { class: 'hatch-waiting', text: es.hatch.waiting });
-    const toNursery = this.makeButton('btn-primary', es.hatch.toNursery, () => this.showNursery());
-    const playAgain = this.makeButton('btn-secondary', es.hatch.playAgain, () => this.startSession());
-    const actions = el('div', { class: 'stack-actions hatch-actions', hidden: true }, [toNursery, playAgain]);
+    const toNursery = this.makeButton('btn-primary', es.hatch.toNursery, () => this.showNursery(), {
+      id: 'hatch-nursery',
+    });
+    const playAgain = this.makeButton('btn-secondary', es.hatch.playAgain, () => this.startSession(table), {
+      id: 'hatch-again',
+    });
+    const chooseTable = this.makeButton('btn-ghost', es.hatch.chooseTable, () => this.showMap(), {
+      id: 'hatch-map',
+    });
+    const actions = el('div', { class: 'stack-actions hatch-actions', hidden: true }, [
+      toNursery,
+      playAgain,
+      chooseTable,
+    ]);
     const sparks = el('div', { class: 'hatch-sparks', 'aria-hidden': 'true' }, [
       ...Array.from({ length: 10 }, () => el('i', { class: 'hatch-spark' })),
     ]);
@@ -1170,7 +1358,7 @@ export class App {
       actions.hidden = false;
       if (withSound) {
         this.audio.sfx('hatch');
-        this.audio.speakLine('hatch', { table: ACTIVE_TABLE });
+        this.audio.speakLine('hatch', { table });
       }
       const rect = card.getBoundingClientRect();
       this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 26, true);
@@ -1210,16 +1398,15 @@ export class App {
     this.screen = 'resumen';
     this.updateTopbar();
     this.setStageMood('play');
-    try {
-      this.stage?.setGroups(null);
-    } catch {
-      // sin 3D
-    }
+    this.setStageGroups(null);
     this.syncNest();
 
-    const ready = countReady((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
-    const mastered = countMastered((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
-    const hatched = isHatched(this.progress, ACTIVE_TABLE);
+    const table = this.activeTable;
+    const info = tableInfo(table);
+    const ready = countReady((fact) => boxOf(this.progress, fact), table);
+    const mastered = countMastered((fact) => boxOf(this.progress, fact), table);
+    const hatched = isHatched(this.progress, table);
+    const next = nextRecommendedTable(this.progress);
 
     this.audio.sfx('complete');
     this.audio.speakLine('summary.complete');
@@ -1229,21 +1416,41 @@ export class App {
       // sin 3D
     }
 
-    const backHome = this.makeButton('btn-primary', es.nursery.backHome, () => this.showHome(), {
+    let primary: HTMLButtonElement;
+    if (next !== null && next !== table) {
+      primary = this.makeButton(
+        'btn-primary',
+        es.resumen.nextRecommended(next, tableInfo(next).name),
+        () => this.startSession(next),
+        { id: 'summary-next', ariaLabel: es.resumen.nextRecommendedAria(next) },
+      );
+    } else {
+      primary = this.makeButton(
+        'btn-primary',
+        es.resumen.replayTable(table),
+        () => this.startSession(table),
+        { id: 'summary-replay' },
+      );
+    }
+    const chooseTable = this.makeButton('btn-secondary', es.resumen.chooseTable, () => this.showMap(), {
+      id: 'summary-map',
+    });
+    const backHome = this.makeButton('btn-ghost', es.resumen.backHome, () => this.showHome(), {
+      id: 'summary-home',
       ariaLabel: es.nursery.backHomeAria,
     });
-    const playAgain = this.makeButton('btn-secondary', es.resumen.playAgain, () => this.startSession());
 
     const card = el('section', { class: 'card screen-resumen', 'aria-labelledby': 'resumen-title' }, [
       el('span', { class: 'summary-badge', 'aria-hidden': 'true' }, [createIcon('sparkle', 22)]),
       el('h2', { class: 'card-title', id: 'resumen-title', text: es.resumen.title }),
+      el('p', { class: 'summary-table', text: es.resumen.tableDone(table, info.name) }),
       el('p', { class: 'hatch-body', text: es.resumen.body }),
       el('div', { class: 'stat-row' }, [
         el('span', { class: 'stat-chip is-sun', text: es.resumen.ready(ready) }),
         el('span', { class: 'stat-chip', text: es.resumen.mastered(mastered) }),
       ]),
       el('p', { class: 'summary-hint', text: hatched ? es.resumen.hintHatched : es.resumen.hintNotHatched }),
-      el('div', { class: 'stack-actions' }, [backHome, playAgain]),
+      el('div', { class: 'stack-actions summary-actions' }, [primary, chooseTable, backHome]),
     ]);
     this.render(card);
   }
@@ -1256,11 +1463,7 @@ export class App {
     this.screen = 'guarderia';
     this.updateTopbar();
     this.setStageMood('play');
-    try {
-      this.stage?.setGroups(null);
-    } catch {
-      // sin 3D
-    }
+    this.setStageGroups(null);
     this.syncNest();
 
     const collection = deriveCollection(this.progress);
@@ -1274,13 +1477,15 @@ export class App {
       collection.slots.map((slot) => this.renderSlot(slot)),
     );
 
-    const playBtn = this.makeButton('btn-primary', es.nursery.playTable3, () => this.startSession(), {
-      ariaLabel: es.nursery.playTable3Aria,
+    const chooseBtn = this.makeButton('btn-primary', es.nursery.chooseTable, () => this.showMap(), {
+      ariaLabel: es.nursery.chooseTableAria,
+      id: 'nursery-choose-btn',
     });
-    playBtn.prepend(createIcon('replay', 20));
-    playBtn.classList.add('btn-with-icon');
+    chooseBtn.prepend(createIcon('egg', 20));
+    chooseBtn.classList.add('btn-with-icon');
     const backBtn = this.makeButton('btn-secondary', es.nursery.backHome, () => this.showHome(), {
       ariaLabel: es.nursery.backHomeAria,
+      id: 'nursery-home-btn',
     });
 
     const card = el('section', { class: 'card screen-guarderia', 'aria-labelledby': 'guarderia-title' }, [
@@ -1293,7 +1498,7 @@ export class App {
       ]),
       el('h2', { class: 'card-title', id: 'guarderia-title', text: es.nursery.title }),
       grid,
-      el('div', { class: 'nursery-actions' }, [playBtn, backBtn]),
+      el('div', { class: 'nursery-actions' }, [chooseBtn, backBtn]),
     ]);
     this.render(card);
   }
@@ -1334,7 +1539,7 @@ export class App {
     ]);
   }
 
-  /** Una ranura de la colección (huevo, dragón o silueta bloqueada). */
+  /** Una ranura de la colección (huevo por nacer o dragón ya nacido). */
   private renderSlot(slot: CollectionSlot): HTMLElement {
     const btn = el('button', {
       class: `slot slot-${slot.state}`,
@@ -1346,10 +1551,8 @@ export class App {
 
     if (slot.state === 'hatched') {
       btn.setAttribute('aria-label', es.nursery.slotAriaHatched(slot.info.name, slot.table, slot.mastered));
-    } else if (slot.state === 'egg') {
-      btn.setAttribute('aria-label', es.nursery.slotAriaEgg(slot.info.name, slot.table, slot.ready));
     } else {
-      btn.setAttribute('aria-label', es.nursery.slotAriaLocked(slot.info.name, slot.table));
+      btn.setAttribute('aria-label', es.nursery.slotAriaEgg(slot.info.name, slot.table, slot.ready));
     }
 
     const top = el('span', { class: 'slot-top' }, [
@@ -1363,9 +1566,7 @@ export class App {
       if (url) {
         art.append(el('img', { class: 'slot-dragon', src: url, alt: '', draggable: 'false' }));
       } else {
-        art.append(
-          el('span', { class: 'slot-dragon-fallback' }, [createIcon('sparkle', 30)]),
-        );
+        art.append(el('span', { class: 'slot-dragon-fallback' }, [createIcon('sparkle', 30)]));
       }
       art.append(
         this.makeRing(
@@ -1377,7 +1578,7 @@ export class App {
         ),
       );
       stateLine = es.nursery.stateHatched;
-    } else if (slot.state === 'egg') {
+    } else {
       art.append(
         el('span', {
           class: 'egg egg-variant egg-big slot-egg',
@@ -1394,9 +1595,6 @@ export class App {
         ),
       );
       stateLine = es.nursery.stateEgg(slot.ready);
-    } else {
-      art.append(el('span', { class: 'slot-silhouette' }, [createIcon('lock', 18)]));
-      stateLine = es.nursery.stateLocked;
     }
 
     btn.append(
@@ -1433,7 +1631,7 @@ export class App {
     this.modalKind = 'slot';
     this.slotReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (slot.state === 'hatched') this.audio.sfx('sparkle');
-    else if (slot.state === 'egg') this.audio.sfx('pop');
+    else this.audio.sfx('pop');
     this.ui.toggleAttribute('inert', true);
     this.ui.setAttribute('aria-hidden', 'true');
     this.renderSlotModal(slot);
@@ -1515,7 +1713,7 @@ export class App {
           }),
         ]),
       );
-    } else if (slot.state === 'egg') {
+    } else {
       statusRow.append(
         this.makeRing(
           slot.ready,
@@ -1529,67 +1727,76 @@ export class App {
           el('span', { text: es.nursery.detailEggHint }),
         ]),
       );
-    } else {
-      statusRow.append(
-        el('span', { class: 'slot-lock-badge', 'aria-hidden': 'true' }, [createIcon('lock', 18)]),
-        el('div', { class: 'slot-status-copy' }, [
-          el('strong', { text: es.nursery.detailLocked }),
-          el('span', { text: es.nursery.detailLockedHint }),
+    }
+
+    const playBtn = this.makeButton(
+      'btn-primary',
+      es.nursery.playTable,
+      () => {
+        this.closeSlotModal(false);
+        this.startSession(slot.table);
+      },
+      {
+        id: 'slot-play-btn',
+        ariaLabel: es.nursery.playTableAria(slot.info.name, slot.table),
+      },
+    );
+
+    // Tabla del dragón para repasar en familia: disponible en las 10 tablas.
+    const tableGrid = el('div', { class: 'table-grid' });
+    for (const fact of factsForTable(slot.table)) {
+      const mastered = boxOf(this.progress, fact) >= MASTERED_BOX;
+      tableGrid.append(
+        el('div', { class: `table-fact${mastered ? ' is-mastered' : ''}` }, [
+          el('span', { text: `${slot.table} × ${fact.b}` }),
+          el('strong', { text: `= ${fact.product}` }),
         ]),
       );
     }
+    const tablePanel = el(
+      'div',
+      {
+        class: 'table-panel',
+        id: 'slot-table-panel',
+        role: 'group',
+        'aria-label': es.nursery.tableAria(slot.table),
+        hidden: true,
+      },
+      [tableGrid],
+    );
+    const tableLabel = el('span', { text: es.nursery.seeTable });
+    const tableBtn = el(
+      'button',
+      {
+        class: 'btn btn-secondary slot-table-btn',
+        id: 'slot-table-btn',
+        type: 'button',
+        'aria-expanded': 'false',
+        'aria-controls': 'slot-table-panel',
+      },
+      [createIcon('sparkle', 18), tableLabel],
+    );
+    tableBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.sfx('tap');
+      const open = tablePanel.hidden;
+      tablePanel.hidden = !open;
+      tableBtn.setAttribute('aria-expanded', String(open));
+      tableLabel.textContent = open ? es.nursery.hideTable : es.nursery.seeTable;
+      if (open) tablePanel.scrollIntoView({ block: 'nearest' });
+    });
 
-    modal.append(head, stageBox, copy, statusRow);
-
-    // Tabla del dragón para repasar en familia (solo si ya nació).
-    if (slot.state === 'hatched') {
-      const tableGrid = el('div', { class: 'table-grid' });
-      for (const fact of factsForTable(slot.table)) {
-        const mastered = boxOf(this.progress, fact) >= MASTERED_BOX;
-        tableGrid.append(
-          el('div', { class: `table-fact${mastered ? ' is-mastered' : ''}` }, [
-            el('span', { text: `${slot.table} × ${fact.b}` }),
-            el('strong', { text: `= ${fact.product}` }),
-          ]),
-        );
-      }
-      const tablePanel = el(
-        'div',
-        {
-          class: 'table-panel',
-          id: 'slot-table-panel',
-          role: 'group',
-          'aria-label': es.nursery.tableAria(slot.table),
-          hidden: true,
-        },
-        [tableGrid],
-      );
-      const tableLabel = el('span', { text: es.nursery.seeTable });
-      const tableBtn = el(
-        'button',
-        {
-          class: 'btn btn-secondary slot-table-btn',
-          id: 'slot-table-btn',
-          type: 'button',
-          'aria-expanded': 'false',
-          'aria-controls': 'slot-table-panel',
-        },
-        [createIcon('sparkle', 18), tableLabel],
-      );
-      tableBtn.addEventListener('click', () => {
-        this.audio.unlock();
-        this.audio.sfx('tap');
-        const open = tablePanel.hidden;
-        tablePanel.hidden = !open;
-        tableBtn.setAttribute('aria-expanded', String(open));
-        tableLabel.textContent = open ? es.nursery.hideTable : es.nursery.seeTable;
-        if (open) tablePanel.scrollIntoView({ block: 'nearest' });
-      });
-      modal.append(tableBtn, tablePanel);
-    }
+    modal.append(
+      head,
+      stageBox,
+      copy,
+      statusRow,
+      el('div', { class: 'slot-actions' }, [playBtn, tableBtn]),
+      tablePanel,
+    );
 
     const footerClose = el('button', {
-      class: 'btn btn-primary',
+      class: 'btn btn-secondary',
       id: 'slot-close',
       type: 'button',
       text: es.common.close,
@@ -1603,8 +1810,8 @@ export class App {
     modal.addEventListener('keydown', (event) => this.trapModalFocus(event));
 
     // El visor 3D necesita el modal ya en el DOM para medir el lienzo.
-    const mode = slot.state === 'hatched' ? 'dragon' : slot.state === 'egg' ? 'egg' : 'silhouette';
-    const showcase = createShowcase(canvas, { table: slot.table, mode });
+    const mode = slot.state === 'hatched' ? 'dragon' : 'egg';
+    const showcase = createShowcase(canvas, { table: slot.table, mode, reducedMotion: this.reduceMotion() });
     if (showcase) {
       this.slotShowcase = showcase;
     } else {
@@ -1686,7 +1893,7 @@ export class App {
     );
 
     const makeSwitch = (key: HintTarget, label: string, hint: string): HTMLElement => {
-      const on = this.progress.settings[key];
+      const on = key === 'reducedMotion' ? this.reduceMotion() : this.progress.settings[key];
       const sw = el('button', {
         class: 'switch',
         id: `${key}-switch`,
@@ -1724,6 +1931,7 @@ export class App {
     modal.append(
       makeSwitch('voice', es.settings.voice, es.settings.voiceHint),
       makeSwitch('sound', es.settings.sound, es.settings.soundHint),
+      makeSwitch('reducedMotion', es.settings.motion, es.settings.motionHint),
       el('div', { class: 'setting-row setting-preview' }, [
         el('div', { class: 'setting-copy' }, [
           el('strong', { text: es.settings.listenVoice }),
@@ -1810,6 +2018,15 @@ export class App {
   }
 
   private toggleSetting(key: HintTarget): void {
+    if (key === 'reducedMotion') {
+      const next = !this.reduceMotion();
+      setSetting(this.progress, 'reducedMotion', next);
+      this.save();
+      this.applySettings();
+      this.announce(next ? es.settings.motionOnConfirm : es.settings.motionOffConfirm);
+      this.renderSettings('reducedMotion-switch');
+      return;
+    }
     const next = !this.progress.settings[key];
     setSetting(this.progress, key, next);
     this.save();
@@ -1830,8 +2047,9 @@ export class App {
 
   private confirmReset(): void {
     this.progress = resetProgress(this.storage);
-    this.applySettings();
     this.engine = null;
+    this.activeTable = nextRecommendedTable(this.progress) ?? 3;
+    this.applySettings();
     this.closeSettings(false);
     this.showHome();
     this.audio.unlock();

@@ -279,7 +279,8 @@ body::before {
 .crate-add:focus-visible,
 .tray-egg:focus-visible,
 .build-egg:focus-visible,
-.slot:focus-visible {
+.slot:focus-visible,
+.map-card:focus-visible {
   outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
@@ -299,7 +300,9 @@ body::before {
   width: min(78vw, 330px);
   min-height: 68px;
   min-width: 200px;
-  padding: 0.9rem 2.4rem;
+  padding: 0.72rem 2.4rem 0.78rem;
+  flex-direction: column;
+  gap: 2px;
   border-radius: 999px;
   font-size: clamp(1.65rem, 6.8vw, 2.05rem);
   letter-spacing: 0.02em;
@@ -309,6 +312,20 @@ body::before {
     0 7px 0 var(--sun-deep),
     0 16px 28px rgba(122, 74, 20, 0.28),
     inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+.play-label {
+  display: block;
+  line-height: 1.05;
+}
+
+.play-sub {
+  display: block;
+  font-size: clamp(0.7rem, 2.8vw, 0.8rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  opacity: 0.72;
 }
 
 .btn-play:hover {
@@ -571,6 +588,212 @@ body::before {
   box-shadow: inset 0 0 0 1px rgba(213, 146, 42, 0.55);
 }
 
+/* ------------------------------------------------------------ mapa de tablas */
+
+.screen-map {
+  justify-content: center;
+}
+
+.screen-map .card {
+  max-width: 520px;
+  gap: clamp(6px, 1.4vh, 10px);
+}
+
+.map-subtitle {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cocoa-soft);
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.map-item {
+  min-width: 0;
+  display: flex;
+}
+
+.map-card {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  padding: 6px 6px 7px;
+  border: 0;
+  border-radius: 18px;
+  font-family: inherit;
+  color: var(--cocoa);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 0 0 2px rgba(98, 184, 171, 0.26),
+    0 3px 0 rgba(160, 110, 70, 0.16);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+
+.map-card:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 2px rgba(98, 184, 171, 0.26),
+    0 1px 0 rgba(160, 110, 70, 0.16);
+}
+
+.map-card.is-hatched {
+  background: linear-gradient(180deg, rgba(255, 250, 232, 0.96), rgba(255, 238, 208, 0.94));
+  box-shadow:
+    inset 0 0 0 2px rgba(213, 146, 42, 0.42),
+    0 3px 0 rgba(160, 110, 70, 0.2);
+}
+
+.map-card.is-next {
+  background: #fffaf0;
+  box-shadow:
+    inset 0 0 0 3px #ffc23d,
+    0 4px 0 #d5922a,
+    0 10px 18px rgba(122, 74, 20, 0.16);
+}
+
+.map-card.is-next:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 0 0 3px #ffc23d,
+    0 2px 0 #d5922a;
+}
+
+.map-next-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: #ffcf5c;
+  color: #5a3508;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #d5922a;
+}
+
+.map-next-badge .icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.map-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18px;
+}
+
+.map-table {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1a5a51;
+  background: rgba(98, 184, 171, 0.24);
+  white-space: nowrap;
+}
+
+.map-card.is-hatched .map-table {
+  color: #6b4310;
+  background: rgba(255, 207, 92, 0.46);
+}
+
+.map-art {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-egg {
+  --egg-size: 28px;
+}
+
+.map-dragon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(90, 50, 30, 0.18));
+}
+
+.map-dragon-fallback {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #b4432f;
+  background: radial-gradient(circle at 35% 30%, #fff7e8, #ffd45c);
+  box-shadow: inset 0 0 0 2px rgba(213, 146, 42, 0.35);
+}
+
+.map-name {
+  max-width: 100%;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--cocoa-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-state {
+  max-width: 100%;
+  padding: 0 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #166354;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.map-card.is-hatched .map-state {
+  color: #a3431f;
+}
+
+.map-mastery {
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cocoa-soft);
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------------------ card */
 
 .card {
@@ -674,22 +897,59 @@ body::before {
   min-height: clamp(104px, 30vw, 142px);
 }
 
-.ver-groups {
+/* Rejilla de cajas que se adapta: hasta 5 por fila en móvil, hasta 10 en tableta. */
+.crate-grid {
+  --cols: var(--cols-narrow, 3);
+  --grid-gap: clamp(6px, 1.8vw, 12px);
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
   justify-content: center;
-  gap: clamp(6px, 2vw, 14px);
+  gap: clamp(6px, 1.8vw, 10px) var(--grid-gap);
   width: 100%;
 }
 
-.group-col {
-  flex: 1 1 0;
+.crate-grid > .group-col,
+.crate-grid > .build-crate-wrap {
+  flex: 0 1 calc((100% - (var(--cols) - 1) * var(--grid-gap)) / var(--cols));
   min-width: 0;
+}
+
+.ver-groups {
+  --grid-gap: clamp(6px, 2vw, 12px);
+  align-items: flex-end;
+}
+
+.ver-groups > .group-col {
+  max-width: 128px;
+}
+
+.group-col {
+  width: 100%;
+  justify-self: center;
   max-width: 128px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+}
+
+.ver-groups.is-many .crate {
+  min-height: 66px;
+  padding: 10px 4px 5px;
+}
+
+.ver-groups.is-many .crate-eggs {
+  gap: 3px 2px;
+}
+
+.ver-groups.is-many .egg {
+  --egg-size: clamp(10px, 2.9vw, 16px);
+}
+
+.ver-groups.is-many .group-name {
+  font-size: 0.58rem;
 }
 
 .group-name {
@@ -813,12 +1073,12 @@ body::before {
   color: #b4432f;
 }
 
-/* Vista de array: 3 filas × b columnas. */
+/* Vista de array: a filas × b columnas (hasta 6×6, 4×9 o 3×10 en Construir). */
 .array-grid {
   display: grid;
   justify-content: center;
-  row-gap: clamp(7px, 2.2vw, 11px);
-  column-gap: clamp(5px, 1.6vw, 8px);
+  row-gap: clamp(4px, 1.6vw, 9px);
+  column-gap: clamp(4px, 1.4vw, 7px);
   padding: 4px 0;
 }
 
@@ -827,7 +1087,11 @@ body::before {
 }
 
 .array-egg {
-  --egg-size: clamp(15px, 4.6vw, 24px);
+  --egg-size: clamp(
+    8px,
+    min(4.6vw, calc(80vw / (var(--cols, 3) * 1.85)), calc(26vh / (var(--rows, 3) * 1.3))),
+    24px
+  );
 }
 
 /* -------------------------------------------------------------- Construir */
@@ -849,22 +1113,57 @@ body::before {
 }
 
 .build-crates {
-  display: flex;
+  --grid-gap: clamp(5px, 1.6vw, 10px);
   align-items: flex-start;
-  justify-content: center;
-  gap: clamp(7px, 2.2vw, 14px);
-  width: 100%;
   padding-top: 6px;
 }
 
-.build-crate-wrap {
-  flex: 1 1 0;
-  min-width: 0;
+.build-crates > .build-crate-wrap {
   max-width: 136px;
+}
+
+.build-crate-wrap {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+/* Muchas cajas (×4..×10): versión compacta para que quepan en móvil y tableta. */
+.build-crates.is-many {
+  --grid-gap: clamp(4px, 1.4vw, 8px);
+}
+
+.build-crates.is-many .build-crate {
+  min-height: 68px;
+  padding: 9px 4px 6px;
+  border-radius: 7px 7px 12px 12px;
+}
+
+.build-crates.is-many .build-crate::before {
+  top: -4px;
+  left: 4px;
+  right: 4px;
+  height: 9px;
+  border-radius: 5px;
+}
+
+.build-crates.is-many .build-eggs {
+  min-height: 34px;
+  gap: 3px 2px;
+}
+
+.build-crates.is-many .build-egg {
+  --egg-size: clamp(11px, 3.2vw, 16px);
+}
+
+.build-crates.is-many .crate-name {
+  font-size: 0.64rem;
+}
+
+.build-crates.is-tall .build-crate {
+  min-height: 84px;
 }
 
 .crate-name {
@@ -1425,6 +1724,15 @@ body::before {
   color: #6b4310;
   background: rgba(255, 207, 92, 0.42);
   box-shadow: inset 0 0 0 2px rgba(213, 146, 42, 0.28);
+}
+
+.summary-table {
+  margin: -4px 0 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #166354;
+  text-align: center;
 }
 
 .summary-hint {
@@ -2188,6 +2496,17 @@ body::before {
   background: rgba(74, 42, 32, 0.1);
 }
 
+.slot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.slot-actions .btn {
+  width: 100%;
+}
+
 .slot-table-btn {
   width: 100%;
   min-height: 48px;
@@ -2517,6 +2836,42 @@ body::before {
     --egg-size: clamp(13px, 3.7vh, 17px);
   }
 
+  .screen-construir .build-crates.is-many .build-crate {
+    min-height: 56px;
+    padding: 8px 4px 5px;
+  }
+
+  .screen-construir .build-crates.is-many .build-eggs {
+    min-height: 28px;
+    gap: 2px;
+  }
+
+  .screen-construir .build-crates.is-many .build-egg {
+    --egg-size: clamp(10px, 2.7vh, 14px);
+  }
+
+  .screen-construir .build-crates.is-many .crate-name {
+    display: none;
+  }
+
+  .screen-construir .build-crates.is-many.is-tall .build-crate {
+    min-height: 64px;
+  }
+
+  .array-grid {
+    row-gap: 4px;
+    column-gap: 4px;
+  }
+
+  .ver-groups.is-many .crate {
+    min-height: 46px;
+    padding: 8px 4px 4px;
+  }
+
+  .ver-groups.is-many .egg {
+    --egg-size: clamp(9px, 2.5vh, 14px);
+  }
+
   .screen-construir .crate-name {
     display: none;
   }
@@ -2833,6 +3188,91 @@ body::before {
   .nursery-btn-count {
     font-size: clamp(0.68rem, 2.2vh, 0.76rem);
   }
+
+  /* Mapa de tablas en horizontal: 5 columnas × 2 filas. */
+  .screen-map {
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .screen-map .card {
+    width: clamp(420px, 56vw, 720px);
+    max-width: 64vw;
+    gap: 4px;
+    padding: 9px 12px;
+  }
+
+  .screen-map .card-head {
+    min-height: 22px;
+  }
+
+  .screen-map .card-title {
+    font-size: clamp(1.1rem, 4.2vh, 1.4rem);
+  }
+
+  .map-subtitle {
+    display: none;
+  }
+
+  .map-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .map-card {
+    min-height: 88px;
+    padding: 5px 4px 6px;
+    border-radius: 15px;
+  }
+
+  .map-art {
+    height: 34px;
+  }
+
+  .map-egg {
+    --egg-size: 26px;
+  }
+
+  .map-name {
+    font-size: clamp(0.72rem, 2.5vh, 0.86rem);
+  }
+
+  .map-state {
+    font-size: clamp(0.52rem, 1.9vh, 0.62rem);
+  }
+
+  .map-mastery {
+    font-size: clamp(0.5rem, 1.7vh, 0.58rem);
+  }
+
+  .map-next-badge {
+    font-size: 0.5rem;
+    padding: 0.06rem 0.34rem;
+  }
+
+  .map-table {
+    font-size: 0.66rem;
+    padding: 0.06rem 0.42rem;
+  }
+
+  .summary-table {
+    font-size: 0.8rem;
+  }
+
+  .screen-resumen .card {
+    gap: 5px;
+    padding: 9px 12px;
+  }
+
+  .summary-actions {
+    gap: 6px;
+  }
+
+  .summary-actions .btn {
+    min-height: 48px;
+    padding: 0.45rem 1rem;
+    font-size: clamp(0.9rem, 3vh, 1rem);
+  }
 }
 
 /* Pantallas muy bajas en horizontal (móvil tumbado). */
@@ -2858,13 +3298,57 @@ body::before {
     min-height: 68px;
   }
 
+  .build-crates.is-many .build-crate {
+    min-height: 48px;
+    padding: 6px 3px 4px;
+  }
+
+  .build-crates.is-many.is-tall .build-crate {
+    min-height: 52px;
+  }
+
+  .build-crates.is-many .build-eggs {
+    min-height: 22px;
+  }
+
+  .ver-groups.is-many .crate {
+    min-height: 40px;
+  }
+
+  .screen-map .card {
+    gap: 3px;
+    padding: 7px 10px;
+  }
+
+  .map-card {
+    min-height: 72px;
+    padding: 4px 4px 5px;
+  }
+
+  .map-art {
+    height: 26px;
+  }
+
+  .map-egg {
+    --egg-size: 22px;
+  }
+
+  .screen-hatch .card {
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .hatch-actions {
+    gap: 5px;
+  }
+
   .tray-copy strong {
     font-size: 0.8rem;
   }
 
   .modal {
-    gap: 6px;
-    padding: 10px 12px;
+    gap: 5px;
+    padding: 8px 12px;
   }
 
   .modal-head h2 {
@@ -2872,7 +3356,12 @@ body::before {
   }
 
   .setting-row {
-    padding: 5px 9px;
+    padding: 4px 9px;
+    gap: 8px;
+  }
+
+  .setting-preview .setting-copy {
+    display: none;
   }
 
   .setting-copy strong {
@@ -2897,12 +3386,22 @@ body::before {
   }
 
   .slot-modal {
-    gap: 5px;
-    padding: 9px 12px;
+    gap: 4px;
+    padding: 8px 12px;
   }
 
   .slot-stage {
-    height: 96px;
+    height: 78px;
+  }
+
+  .slot-actions {
+    gap: 6px;
+  }
+
+  .slot-actions .btn {
+    min-height: 48px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.92rem;
   }
 
   .slot-heading h2 {
@@ -2956,8 +3455,65 @@ body::before {
   }
 }
 
-/* Móviles pequeños en vertical: guardería compacta para que quepa entera. */
+/* Móviles pequeños en vertical: guardería y mapa compactos para que quepan enteros. */
 @media (max-aspect-ratio: 23/20) and (max-height: 720px) {
+  .screen-map .card {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .screen-map .card-head {
+    min-height: 20px;
+  }
+
+  .screen-map .card-title {
+    font-size: 1.15rem;
+  }
+
+  .map-subtitle {
+    display: none;
+  }
+
+  .map-grid {
+    gap: 6px;
+  }
+
+  .map-card {
+    min-height: 74px;
+    padding: 4px 4px 5px;
+    border-radius: 15px;
+  }
+
+  .map-art {
+    height: 26px;
+  }
+
+  .map-egg {
+    --egg-size: 22px;
+  }
+
+  .map-name {
+    font-size: 0.76rem;
+  }
+
+  .map-state {
+    font-size: 0.55rem;
+  }
+
+  .map-mastery {
+    font-size: 0.52rem;
+  }
+
+  .map-next-badge {
+    font-size: 0.5rem;
+    padding: 0.08rem 0.36rem;
+  }
+
+  .map-table {
+    font-size: 0.64rem;
+    padding: 0.04rem 0.4rem;
+  }
+
   .screen-guarderia .card {
     gap: 5px;
     padding: 8px 10px;
@@ -3037,8 +3593,58 @@ body::before {
   }
 }
 
-/* Tableta en vertical: colección en 5 columnas y tarjeta más ancha. */
+/* Tableta en vertical: colección en 5 columnas, mapa 5×2 y hasta 10 cajas por fila. */
 @media (min-width: 620px) and (max-aspect-ratio: 23/20) {
+  .crate-grid {
+    --cols: var(--cols-wide, 3);
+  }
+
+  .screen-construir .card,
+  .screen-ver .card,
+  .screen-dominar .card {
+    max-width: 580px;
+  }
+
+  .screen-map .card {
+    max-width: 720px;
+    gap: 12px;
+    padding: 18px 20px;
+  }
+
+  .map-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .map-card {
+    min-height: 118px;
+    padding: 8px 6px 8px;
+  }
+
+  .map-art {
+    height: 52px;
+  }
+
+  .map-egg {
+    --egg-size: 40px;
+  }
+
+  .map-name {
+    font-size: 0.95rem;
+  }
+
+  .map-state {
+    font-size: 0.68rem;
+  }
+
+  .map-mastery {
+    font-size: 0.64rem;
+  }
+
+  .map-next-badge {
+    font-size: 0.58rem;
+  }
+
   .screen-guarderia .card {
     max-width: 620px;
     gap: 12px;
@@ -3081,4 +3687,14 @@ body::before {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Ajuste de Ajustes: movimiento reducido aunque el sistema no lo pida. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }

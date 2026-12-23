@@ -95,6 +95,8 @@ export type ShowcaseMode = 'dragon' | 'egg' | 'silhouette';
 export interface ShowcaseOptions {
   table: number;
   mode: ShowcaseMode;
+  /** Si se indica, manda sobre prefers-reduced-motion (ajuste de Ajustes). */
+  reducedMotion?: boolean;
 }
 
 export interface Showcase {
@@ -151,7 +153,8 @@ export function createShowcase(canvas: HTMLCanvasElement, options: ShowcaseOptio
   scene.add(root);
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let reduceMotion = motionQuery.matches;
+  const motionOverride = options.reducedMotion;
+  let reduceMotion = motionOverride ?? motionQuery.matches;
   const baseRotation = options.mode === 'silhouette' ? 0.35 : 0.28;
   root.rotation.y = baseRotation;
   frameObject(camera, root);
@@ -223,7 +226,7 @@ export function createShowcase(canvas: HTMLCanvasElement, options: ShowcaseOptio
     else start();
   };
   const onMotionChange = (event: MediaQueryListEvent): void => {
-    reduceMotion = event.matches;
+    if (motionOverride === undefined) reduceMotion = event.matches;
   };
 
   window.addEventListener('resize', resize);
