@@ -45,18 +45,21 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Hatch celebration and gentle failure/retry feedback; polish sound design (staged hatch with confetti, success/retry feedback, audio pass).
 - [x] **Done means:** hatching feels rewarding and the collection is legible without reading much. *(Verified live: new bundle, 70/70 tests, 154/154 headless checks; real-device touch/audio/FPS still to be checked by a human on a phone. Voice upgrade tracked as item 22.)*
 
-### M2.5 — Natural voice & audio personality (owner feedback: device voice is too robotic)
+### M2.5 — Natural voice & audio personality ✅
 *Owner: WebGL Dev; direction by WebGL Game Designer*
 
-- [ ] Pre-generate the Spanish voice lines with a neural TTS (Azure OpenAI `gpt-4o-mini-tts` available on this machine via env vars; no keys or secrets in the repo) using a warm, playful es-ES storyteller delivery.
-- [ ] Bundle the clips as small static audio files under `public/voice/es/`, lazy-loaded on demand, so every phone sounds the same and offline works; `speechSynthesis` stays only as a fallback when a clip is missing.
-- [ ] Voice used sparingly for key teaching moments; optional preview in Ajustes so a parent can hear it.
-- [ ] **Done means:** voice sounds warm and playful, not robotic, and the clip scheme extends to the other tables in M3.
+- [x] Pre-generate the Spanish voice lines with a neural TTS using a warm, playful es-ES delivery. *(Azure OpenAI `gpt-4o-mini-tts` was unavailable on the current resource; owner chose the free Microsoft Edge neural voices via `edge-tts` 7.4.2, `es-ES-ElviraNeural`, narrator −4% rate / +4Hz pitch, livelier for celebrations. Generator: `npm run voice:generate`; no keys or secrets in the repo.)*
+- [x] Bundle the clips as small static audio files under `public/voice/es/`, lazy-loaded on demand, so every phone sounds the same and offline works; `speechSynthesis` stays only as a fallback when a clip is missing. *(1060 manifest keys across ×1–×10 backed by 764 unique mp3s, 11.11 MB, lazy per clip.)*
+- [x] Voice used sparingly for key teaching moments; preview "Escuchar voz" in Ajustes; 4 voice samples in `docs/voice-samples/` for the owner to pick from.
+- [x] **Done means:** voice sounds warm and playful, not robotic, and the clip scheme extends to the other tables in M3. *(93/93 tests, live manifest + clip URLs 200 audio/mp3, real-device audio still to be judged by ear on a phone.)*
 
 ### M3 — Progression, settings & multi-device polish
 *Owner: WebGL UI + WebGL Dev*
 
-- [ ] Table map ×1–×10 in recommended order ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start with the "siguiente recomendado" highlighted (owner decision 2026-12-23).
+- [ ] **All tables ×1–×10 playable** with the full Ver → Construir → Dominar → hatch loop; per-table progress (schema v2 with migration of existing ×3 progress, reset-safe), every table's egg, dragon, hatch, Guardería slot and "Ver su tabla" working.
+- [ ] **Table map** ×1–×10 in recommended order ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start with the "siguiente recomendado" highlighted (owner decision 2026-12-23).
+- [ ] **Construir across tables:** facts with a × b ≤ 36 built egg-by-egg into `a` crates of `b` eggs (wrap grid up to 10 crates); bigger facts skip Construir and go to Dominar with picture hints.
+- [ ] **Voice wired for all tables:** every spoken line resolves to the pre-generated edge-tts clip manifest (1060 keys) with speechSynthesis fallback.
 - [ ] Settings: voice, sound, reduced motion, reset progress; accessible labels.
 - [ ] Portrait + landscape + tablet layouts; safe areas; hit targets ≥ 48 px.
 - [ ] Automatic quality scaling (DPR cap, lower particles if FPS drops).
