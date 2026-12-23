@@ -1,0 +1,22 @@
+{
+  "name": "multiplica-aventura",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Juego web (WebGL) en español para aprender las tablas de multiplicar cuidando huevos de dragón.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && gh-pages -d dist --dotfiles"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "gh-pages": "^6.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
