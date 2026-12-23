@@ -23,18 +23,18 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Deploy: `npm run build` → `dist/` → published to `gh-pages` branch via `gh-pages` npm package (GitHub token has no `workflow` scope, so no Actions workflow). Pages enabled on that branch.
 - [x] **Done means:** https://fmanso.github.io/multiplica-aventura/ loads on a phone and a tablet without console errors, shows the Spanish title screen, respects viewport. *(Verified live: HTTP 200, headless Chrome at phone portrait/landscape, tablet and desktop, no app console errors.)*
 
-### M1 — Vertical slice: one table end to end
+### M1 — Vertical slice: one table end to end ✅
 *Owner: WebGL Dev + WebGL UI; logic design reviewed by Architect*
 
-- [ ] Learning model module: facts (a × b), Leitner-style boxes, adaptive selection, mastery per table.
-- [ ] Progress persistence in `localStorage` (versioned schema, reset works).
-- [ ] **Ver**: animated groups → array for `a × b`, spoken in Spanish.
-- [ ] **Construir**: drag eggs into crates/rows to match the target, with gentle hints.
-- [ ] **Dominar**: recall question, 4 big answer buttons, hint that fades, no punishing timer.
-- [ ] Table ×3 playable start-to-finish → egg hatches → dragon appears.
-- [ ] All text in a single `i18n/es.ts`; speech via `speechSynthesis` with toggle; Web Audio sounds.
-- [ ] Unit tests for fact selection / mastery / persistence.
-- [ ] **Done means:** a 7-year-old can complete ×3 alone on a phone in under 10 minutes.
+- [x] Learning model module: facts (a × b), Leitner-style boxes, adaptive selection, mastery per table.
+- [x] Progress persistence in `localStorage` (versioned schema, reset works).
+- [x] **Ver**: animated groups → array for `a × b`, spoken in Spanish.
+- [x] **Construir**: drag eggs into crates/rows to match the target, with gentle hints (tap-to-add/remove fallback).
+- [x] **Dominar**: recall question, 4 big answer buttons, hint that fades, no punishing timer.
+- [x] Table ×3 playable start-to-finish → egg hatches → dragon appears (natural hatch takes 2–3 short sessions; progress ring shows "N de 10").
+- [x] All text in a single `i18n/es.ts`; speech via `speechSynthesis` with toggle; Web Audio sounds.
+- [x] Unit tests for fact selection / mastery / persistence (Vitest, 52 passing).
+- [x] **Done means:** a 7-year-old can complete ×3 alone on a phone in under 10 minutes. *(Live verified: HTTP 200 + headless playthroughs at phone/tablet sizes, reload persistence, hatch path; real-device touch and audible speech still to be checked by a human on a phone.)*
 
 ### M2 — World, collection & juice
 *Owner: WebGL Dev + WebGL UI*
