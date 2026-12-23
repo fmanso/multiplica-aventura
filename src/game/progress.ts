@@ -1,9 +1,7 @@
 import {
-  BOX_MAX,
   BOX_MIN,
   TABLES,
   clampBox,
-  factId,
   factsForTable,
   nextBox,
   type AnswerOutcome,
@@ -114,7 +112,8 @@ export function sanitizeProgress(raw: unknown): ProgressState {
   return state;
 }
 
-function defaultStorage(): StorageLike | null {
+/** Almacenamiento del navegador, o null si está bloqueado / no existe. */
+export function getDefaultStorage(): StorageLike | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null;
     return window.localStorage;
@@ -124,7 +123,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 /** Lee el progreso guardado; si falta o está corrupto devuelve un estado fresco. */
-export function loadProgress(storage: StorageLike | null = defaultStorage()): ProgressState {
+export function loadProgress(storage: StorageLike | null = getDefaultStorage()): ProgressState {
   if (!storage) return createFreshProgress();
   let rawText: string | null = null;
   try {
@@ -141,7 +140,7 @@ export function loadProgress(storage: StorageLike | null = defaultStorage()): Pr
 }
 
 /** Guarda el progreso; ignora errores de cuota o de almacenamiento bloqueado. */
-export function saveProgress(state: ProgressState, storage: StorageLike | null = defaultStorage()): boolean {
+export function saveProgress(state: ProgressState, storage: StorageLike | null = getDefaultStorage()): boolean {
   if (!storage) return false;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -152,7 +151,7 @@ export function saveProgress(state: ProgressState, storage: StorageLike | null =
 }
 
 /** Borra el progreso y deja un estado fresco guardado. */
-export function resetProgress(storage: StorageLike | null = defaultStorage()): ProgressState {
+export function resetProgress(storage: StorageLike | null = getDefaultStorage()): ProgressState {
   const fresh = createFreshProgress();
   if (storage) {
     try {
@@ -167,11 +166,6 @@ export function resetProgress(storage: StorageLike | null = defaultStorage()): P
 
 export function boxOf(state: ProgressState, fact: Fact): number {
   const entry = state.facts[fact.id];
-  return entry ? clampBox(entry.box) : BOX_MIN;
-}
-
-export function boxOfId(state: ProgressState, id: string): number {
-  const entry = state.facts[id];
   return entry ? clampBox(entry.box) : BOX_MIN;
 }
 
@@ -201,11 +195,3 @@ export function markHatched(state: ProgressState, table: number): void {
 export function setSetting<K extends keyof Settings>(state: ProgressState, key: K, value: Settings[K]): void {
   state.settings[key] = value;
 }
-
-/** Crea un hecho sintético para tests o utilidades. */
-export function makeFact(a: number, b: number): Fact {
-  return { id: factId(a, b), a, b, product: a * b };
-}
-
-/** Exporta el rango de cajas por si la UI necesita pintar la escala. */
-export const BOX_RANGE = { min: BOX_MIN, max: BOX_MAX } as const;
