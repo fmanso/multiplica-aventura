@@ -67,6 +67,28 @@ describe('catálogo de voz: resolución de claves y textos', () => {
       key: 'summary.complete',
       text: es.resumen.speak,
     });
+    expect(resolveVoiceLine('build.howto')).toMatchObject({
+      key: 'build.howto',
+      text: es.construir.howto,
+    });
+    expect(es.construir.howto).toContain('Toca una caja para repartir los huevos');
+    expect(es.construir.howto).toContain('devolverlo al nido');
+    expect(resolveVoiceLine('build.crateReady')).toMatchObject({
+      key: 'build.crateReady',
+      text: '¡Caja lista!',
+    });
+    expect(resolveVoiceLine('build.hintAnyShort')).toMatchObject({
+      key: 'build.hintAnyShort',
+      text: 'A alguna caja le faltan huevos.',
+    });
+    expect(resolveVoiceLine('build.hintAnyOver')).toMatchObject({
+      key: 'build.hintAnyOver',
+      text: 'A alguna caja le sobran huevos.',
+    });
+    expect(resolveVoiceLine('build.returnEgg')).toMatchObject({
+      key: 'build.returnEgg',
+      text: 'Toca un huevo para devolverlo al nido.',
+    });
   });
 
   it('question.3x4 resuelve clave, archivo y texto esperados', () => {
@@ -169,7 +191,7 @@ describe('catálogo de voz: resolución de claves y textos', () => {
     expect(resolveVoiceLine('hatch', { table: 0 })).toBeNull();
     expect(resolveVoiceLine('hatch', { table: 11 })).toBeNull();
     // Las pistas habladas por caja existen para las cajas 1–3 (catalogo edge-tts);
-    // las cajas 4–10 usan pista visual y la regla general (build.hintEven).
+    // las cajas 4–10 usan las pistas genéricas build.hintAnyShort / build.hintAnyOver.
     expect(resolveVoiceLine('build.hintShort', { crate: 4, n: 1 })).toBeNull();
     expect(resolveVoiceLine('build.hintShort', { crate: 1, n: 11 })).toBeNull();
     expect(resolveVoiceLine('build.hintOver', { crate: 1, n: 6 })).toBeNull();
@@ -182,7 +204,7 @@ describe('catálogo del generador y runtime coinciden', () => {
   const allCatalog = buildCatalog({ allTables: true });
 
   it('el set por defecto cubre todo lo alcanzable del ×3', () => {
-    expect(defaultCatalog).toHaveLength(218);
+    expect(defaultCatalog).toHaveLength(223);
     const keys = new Set(defaultCatalog.map((entry: { key: string }) => entry.key));
     for (const key of FIXED_VOICE_KEYS) expect(keys.has(key)).toBe(true);
     expect(keys.has('hatch.3')).toBe(true);
@@ -218,7 +240,7 @@ describe('catálogo del generador y runtime coinciden', () => {
   });
 
   it('textos idénticos comparten mp3 (deduplicación) sin mezclar textos distintos', () => {
-    expect(new Set(defaultCatalog.map((entry: { file: string }) => entry.file)).size).toBe(218);
+    expect(new Set(defaultCatalog.map((entry: { file: string }) => entry.file)).size).toBe(223);
     const texts = new Set(allCatalog.map((entry: { text: string }) => entry.text));
     const files = new Set(allCatalog.map((entry: { file: string }) => entry.file));
     expect(files.size).toBe(texts.size);
@@ -260,7 +282,7 @@ describe('catálogo del generador y runtime coinciden', () => {
   });
 
   it('--all-tables añade ×1..×10 (question/groups incluidas) y todos los dragones', () => {
-    expect(allCatalog).toHaveLength(1577);
+    expect(allCatalog).toHaveLength(1582);
     const keys = new Set(allCatalog.map((entry: { key: string }) => entry.key));
     for (let a = 1; a <= 10; a += 1) {
       for (let b = 1; b <= 10; b += 1) {
@@ -299,10 +321,14 @@ describe('catálogo del generador y runtime coinciden', () => {
     expect([...used].sort()).toEqual(
       [
         'array',
-        'build.hintEven',
+        'build.crateReady',
+        'build.hintAnyOver',
+        'build.hintAnyShort',
         'build.hintOver',
         'build.hintShort',
+        'build.howto',
         'build.instruction',
+        'build.returnEgg',
         'build.success',
         'dragon.oops',
         'hatch',
