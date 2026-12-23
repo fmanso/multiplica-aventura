@@ -76,6 +76,16 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] **Reward juice:** rotated praise, "¡Racha!" at 3 in a row, dragon high-five summary, hatch card reward.
 - [x] **Done means:** the Ver explanation makes a 7-year-old smile and want "otra vez"; owner sees and hears a clearly livelier game on phone and tablet; tests + headless checks pass; live. *(121/121 tests, 82/82 headless checks local + live, JS 175.45 kB gzip, live bundle index-DzsM1WEe.js; audible mix and real-device FPS/touch still for the owner/M4.)*
 
+### M3.6 — Construir divertido: "Reparte los huevos" *(owner feedback: poner huevos en cada caja es incómodo y aburrido)*
+*Owner: WebGL Dev*
+
+- [ ] Replace egg dragging / tiny egg targets with a one-tap sharing mechanic: a **nest with all `a × b` eggs** on one side and **`a` big crates** (≥ 64 px touch zones, wrap grid up to 10); tap a crate → next egg hops in with plop + rising xylophone note, crate wiggles, count badge increments, glow/"¡Lista!" when a crate has exactly `b`. Tap an egg in a crate (or a big **Deshacer** button ≥ 48 px) to send it back to the nest.
+- [ ] No blocking at `b` (the child must think about equal groups): when the nest is empty, auto-check. Exact match → success celebration + equation/array reveal; short/over → gentle visual badges per crate + friendly spoken hint (never red X), easy fix by returning eggs.
+- [ ] Session pacing: Construir does **up to 3 facts** per session (lowest boxes, buildable `a × b ≤ 36`); Dominar stays 6–8 questions. Keeps sessions short and fresh.
+- [ ] Voice: reuse existing build lines where they fit; add short new Spanish clips if needed (instructions for tap-to-share, "caja lista", generic short/over hints incl. crates 4–10) via the UTF-8 edge-tts generator; total audio stays reasonable.
+- [ ] Juice + accessibility: arc hop, wiggles, notes; reduced-motion calm version; crates/eggs as real buttons with aria labels, keyboard Enter/Space, focus visible; sound off respected.
+- [ ] Done means: building a fact feels fast, easy and fun one-handed on a phone; tests (new Construir logic) + headless checks at phone portrait/landscape/tablet pass; live.
+
 ### M4 — QA, performance & v1.0 launch
 *Owner: WebGL Debugger Optimizer, release approved by WebGL Game Designer*
 
