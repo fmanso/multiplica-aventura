@@ -9,12 +9,16 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "voice:generate": "node scripts/generate-voice.mjs",
+    "voice:samples": "node scripts/generate-voice.mjs --samples",
+    "voice:check": "node scripts/generate-voice.mjs --check",
     "deploy": "npm run build && gh-pages -d dist --dotfiles"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "gh-pages": "^6.3.0",
     "typescript": "^7.1.2",
