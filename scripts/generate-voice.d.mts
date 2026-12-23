@@ -5,7 +5,7 @@ export interface CatalogEntry {
   text: string;
   base: string;
   params: Record<string, number>;
-  style: 'narrator' | 'celebrate' | 'gentle';
+  style: 'narrator' | 'story' | 'celebrate' | 'gentle' | 'dragon' | 'dragonSoft' | 'dragonParty';
   file: string;
 }
 
@@ -16,6 +16,7 @@ export interface VoiceManifestJson {
 }
 
 export interface EdgeStyleSettings {
+  voice: string;
   rate: string;
   pitch: string;
   volume: string;
@@ -24,13 +25,14 @@ export interface EdgeStyleSettings {
 export const VOICE_MANIFEST_VERSION: number;
 export const DEFAULT_PROVIDER: 'edge' | 'azure';
 export const DEFAULT_VOICE: string;
+export const EDGE_DRAGON_VOICE: string;
 export const DEFAULT_AZURE_VOICE: string;
 export const DEFAULT_DEPLOYMENT: string;
 export const EDGE_TTS_VERSION: string;
 export const EDGE_MP3_BITRATE: string;
 export const SAMPLE_VOICES: string[];
-export const EDGE_STYLES: Record<'narrator' | 'celebrate' | 'gentle', EdgeStyleSettings>;
-export const VOICE_INSTRUCTIONS: Record<'narrator' | 'celebrate' | 'gentle', string>;
+export const EDGE_STYLES: Record<'narrator' | 'story' | 'celebrate' | 'gentle' | 'dragon' | 'dragonSoft' | 'dragonParty', EdgeStyleSettings>;
+export const VOICE_INSTRUCTIONS: Record<'narrator' | 'story' | 'celebrate' | 'gentle' | 'dragon' | 'dragonSoft' | 'dragonParty', string>;
 
 export function buildCatalog(options?: { allTables?: boolean }): CatalogEntry[];
 export function transcodeMp3(input: Buffer, bitrate?: string): Promise<Buffer>;

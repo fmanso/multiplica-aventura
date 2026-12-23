@@ -39,35 +39,73 @@ export const EDGE_TTS_VERSION = '7.4.2';
 export const EDGE_MP3_BITRATE = '32k';
 export const SAMPLE_VOICES = ['coral', 'nova', 'shimmer'];
 
-/** Ajustes de entonación para edge-tts: narradora cercana y celebración viva. */
+/**
+ * Ajustes de voz para edge-tts: narradora viva (Elvira) y dragón juguetón
+ * (Ximena, más agudo y rápido). `voice` permite que cada estilo tenga su rol.
+ */
+export const EDGE_DRAGON_VOICE = 'es-ES-XimenaNeural';
 export const EDGE_STYLES = {
-  narrator: { rate: '-4%', pitch: '+4Hz', volume: '+0%' },
-  celebrate: { rate: '+6%', pitch: '+10Hz', volume: '+0%' },
-  gentle: { rate: '-6%', pitch: '+2Hz', volume: '+0%' },
+  narrator: { voice: DEFAULT_VOICE, rate: '+2%', pitch: '+8Hz', volume: '+0%' },
+  story: { voice: DEFAULT_VOICE, rate: '+5%', pitch: '+10Hz', volume: '+0%' },
+  celebrate: { voice: DEFAULT_VOICE, rate: '+8%', pitch: '+13Hz', volume: '+0%' },
+  gentle: { voice: DEFAULT_VOICE, rate: '-4%', pitch: '+4Hz', volume: '+0%' },
+  dragon: { voice: EDGE_DRAGON_VOICE, rate: '+8%', pitch: '+10Hz', volume: '+0%' },
+  dragonSoft: { voice: EDGE_DRAGON_VOICE, rate: '+2%', pitch: '+6Hz', volume: '+0%' },
+  dragonParty: { voice: EDGE_DRAGON_VOICE, rate: '+10%', pitch: '+14Hz', volume: '+0%' },
 };
 
 export const VOICE_INSTRUCTIONS = {
   narrator:
-    'Hablas español de España con voz cálida, alegre y cercana, como una cuentacuentos para niños de 7 años. Pronunciación clara, ritmo pausado y entonación natural, con una sonrisa en la voz. Nada robótico.',
+    'Hablas español de España con voz cálida, alegre y cercana, como una cuentacuentos para niños de 7 años. Pronunciación clara, ritmo vivo y entonación natural, con una sonrisa en la voz. Nada robótico.',
+  story:
+    'Hablas español de España con voz cálida, muy alegre y cercana, como una cuentacuentos para niños de 7 años que está contando un cuento emocionante. Ritmo vivo, entonación juguetona y mucha sonrisa en la voz. Nada robótico.',
   celebrate:
     'Hablas español de España con voz cálida, muy alegre y juguetona, como una cuentacuentos para niños de 7 años que celebra un logro. Entonación viva y natural, con mucha sonrisa en la voz. Nada robótico.',
   gentle:
     'Hablas español de España con voz cálida, tranquila y cercana, como una cuentacuentos que anima con cariño a un niño de 7 años. Pronunciación clara, ritmo pausado, entonación natural y amable, sin regañar. Nada robótico.',
+  dragon:
+    'Eres un dragón bebé español, simpático y juguetón, que habla a un niño de 7 años. Voz aguda y alegre, entonación expresiva y ritmo vivo, con muchas ganas de jugar. Nada robótico.',
+  dragonSoft:
+    'Eres un dragón bebé español, simpático y cariñoso, que anima a un niño de 7 años con suavidad. Voz aguda y alegre, entonación amable y ritmo tranquilo, sin regañar. Nada robótico.',
+  dragonParty:
+    'Eres un dragón bebé español, muy emocionado y juguetón, que celebra un logro con un niño de 7 años. Voz aguda, entonación muy viva y risueña, ritmo rápido y alegre. Nada robótico.',
 };
 
 const FIXED_LINES = [
-  { key: 'praise.correct', text: () => es.dominar.correct, style: 'celebrate' },
+  { key: 'praise.correct', text: () => es.praise.lines[0], style: 'celebrate' },
+  { key: 'praise.1', text: () => es.praise.lines[1], style: 'celebrate' },
+  { key: 'praise.2', text: () => es.praise.lines[2], style: 'celebrate' },
+  { key: 'praise.3', text: () => es.praise.lines[3], style: 'celebrate' },
+  { key: 'praise.4', text: () => es.praise.lines[4], style: 'celebrate' },
   { key: 'retry.tryAgain', text: () => es.dominar.retry, style: 'gentle' },
+  { key: 'retry.1', text: () => es.dominar.retrySoft, style: 'gentle' },
+  { key: 'racha.0', text: () => es.racha.lines[0], style: 'celebrate' },
+  { key: 'racha.1', text: () => es.racha.lines[1], style: 'celebrate' },
+  { key: 'racha.2', text: () => es.racha.lines[2], style: 'celebrate' },
+  { key: 'summary.complete', text: () => es.resumen.speak, style: 'celebrate' },
+  { key: 'summary.highfive.0', text: () => es.resumen.highfive[0], style: 'celebrate' },
+  { key: 'summary.highfive.1', text: () => es.resumen.highfive[1], style: 'celebrate' },
+  { key: 'hatch.card', text: () => es.hatch.cardLine(), style: 'dragonParty' },
+  { key: 'dragon.cheer', text: () => es.dragonVoice.cheer, style: 'dragonParty' },
+  { key: 'dragon.bravo', text: () => es.dragonVoice.bravo, style: 'dragonParty' },
+  { key: 'dragon.oops', text: () => es.dragonVoice.oops, style: 'dragonSoft' },
+  { key: 'ver.yourTurn.0', text: () => es.ver.yourTurn[0], style: 'dragon' },
+  { key: 'ver.yourTurn.1', text: () => es.ver.yourTurn[1], style: 'dragon' },
+  { key: 'ver.yourTurn.2', text: () => es.ver.yourTurn[2], style: 'dragon' },
   { key: 'settings.voiceOn', text: () => es.settings.voiceOnConfirm, style: 'narrator' },
   { key: 'settings.preview', text: () => es.settings.previewSpeak, style: 'narrator' },
-  { key: 'summary.complete', text: () => es.resumen.speak, style: 'celebrate' },
 ];
 
 const FACT_TEXT = {
   question: { text: (a, b) => es.dominar.questionSpeak(b, a), style: 'narrator' },
-  groups: { text: (a, b) => es.ver.groupsLine(b, a), style: 'narrator' },
+  groups: { text: (a, b) => es.ver.groupsLine(b, a), style: 'story' },
   exclaim: { text: (a, b) => es.ver.groupsExclaim(a * b), style: 'celebrate' },
-  array: { text: (a, b) => es.ver.arraySpeak(b, a), style: 'narrator' },
+  array: { text: (a, b) => es.ver.arraySpeak(b, a), style: 'story' },
+  'ver.hook0': { text: (a, b) => es.ver.hook0(a, b), style: 'dragon' },
+  'ver.hook1': { text: (a, b) => es.ver.hook1(a, b), style: 'dragon' },
+  'ver.count1': { text: (a, b) => es.ver.count1(a, b), style: 'story' },
+  'ver.count2': { text: (a, b) => es.ver.count2(a, b), style: 'story' },
+  'ver.total1': { text: (a, b) => es.ver.total1(a * b), style: 'dragonParty' },
   'build.instruction': { text: (_a, b) => es.construir.instructionSpeak(b), style: 'narrator' },
   'build.success': { text: (a, b) => es.construir.successSpeak(b, a), style: 'celebrate' },
   'build.hintEven': { text: (_a, b) => es.construir.hintEven(b), style: 'gentle' },
@@ -80,10 +118,42 @@ const TABLE_COUNT = 10;
 const CRATE_COUNT = 3;
 
 export const EDGE_SAMPLE_SPECS = [
-  { name: 'es-ES-ElviraNeural', voice: 'es-ES-ElviraNeural', style: 'narrator' },
-  { name: 'es-ES-ElviraNeural-lively', voice: 'es-ES-ElviraNeural', style: 'celebrate' },
-  { name: 'es-ES-AlvaroNeural', voice: 'es-ES-AlvaroNeural', style: 'narrator' },
-  { name: 'es-ES-XimenaNeural', voice: 'es-ES-XimenaNeural', style: 'narrator' },
+  {
+    name: 'narrator-elvira',
+    voice: 'es-ES-ElviraNeural',
+    style: 'narrator',
+    text: es.settings.previewSpeak,
+  },
+  {
+    name: 'story-elvira',
+    voice: 'es-ES-ElviraNeural',
+    style: 'story',
+    text: es.ver.count2(3, 4),
+  },
+  {
+    name: 'celebrate-elvira',
+    voice: 'es-ES-ElviraNeural',
+    style: 'celebrate',
+    text: es.praise.lines[2],
+  },
+  {
+    name: 'dragon-ximena',
+    voice: 'es-ES-XimenaNeural',
+    style: 'dragon',
+    text: es.ver.hook0(3, 4),
+  },
+  {
+    name: 'dragon-party-ximena',
+    voice: 'es-ES-XimenaNeural',
+    style: 'dragonParty',
+    text: es.ver.total1(12),
+  },
+  {
+    name: 'dragon-soft-ximena',
+    voice: 'es-ES-XimenaNeural',
+    style: 'dragonSoft',
+    text: es.dragonVoice.oops,
+  },
 ];
 
 export const AZURE_SAMPLE_SPECS = [
@@ -696,7 +766,7 @@ export async function generateClips(options) {
     if (provider === 'edge') {
       const style = EDGE_STYLES[entry.style] ?? EDGE_STYLES.narrator;
       return withEdgeRetry(
-        () => edgeWorker.synthesize({ text: entry.text, voice, ...style }),
+        () => edgeWorker.synthesize({ text: entry.text, voice: style.voice ?? voice, ...style }),
         ({ attempt, waitMs, error }) => log(`  retry ${attempt} ${entry.key}: ${error.message} (espera ${waitMs} ms)`),
       );
     }
@@ -777,7 +847,7 @@ export async function generateSamples(options) {
   const ffmpeg = provider === 'edge' ? (opts.ffmpeg ?? hasFfmpeg()) : false;
   const defaultSpecs = provider === 'edge' ? EDGE_SAMPLE_SPECS : AZURE_SAMPLE_SPECS;
   const specs = opts.voices?.length
-    ? opts.voices.map((voice) => ({ name: voice, voice, style: 'narrator' }))
+    ? opts.voices.map((voice) => ({ name: voice, voice, style: 'narrator', text }))
     : defaultSpecs;
 
   let base;
@@ -807,10 +877,11 @@ export async function generateSamples(options) {
         continue;
       }
       let bytes;
+      const sampleText = spec.text ?? text;
       if (provider === 'edge') {
         const style = EDGE_STYLES[spec.style] ?? EDGE_STYLES.narrator;
         bytes = await withEdgeRetry(
-          () => edgeWorker.synthesize({ text, voice: spec.voice, ...style }),
+          () => edgeWorker.synthesize({ text: sampleText, voice: spec.voice ?? style.voice ?? voice, ...style }),
           ({ attempt, waitMs, error }) => log(`  retry ${attempt} ${spec.name}: ${error.message} (espera ${waitMs} ms)`),
         );
         if (ffmpeg) {
@@ -822,8 +893,8 @@ export async function generateSamples(options) {
         }
       } else {
         bytes = await synthesizeSpeech({
-          text,
-          voice: spec.voice,
+          text: sampleText,
+          voice: spec.voice ?? voice,
           instructions: VOICE_INSTRUCTIONS[spec.style] ?? VOICE_INSTRUCTIONS.narrator,
           base,
           apiKey,
@@ -835,12 +906,12 @@ export async function generateSamples(options) {
       await writeAtomic(target, bytes);
       totalBytes += bytes.byteLength;
       const settings = provider === 'edge' ? EDGE_STYLES[spec.style] ?? EDGE_STYLES.narrator : null;
-      log(`Sample written: ${target} (${formatBytes(bytes.byteLength)}) - ${spec.voice}${settings ? ` [${settings.rate}, ${settings.pitch}]` : ''}`);
+      log(`Sample written: ${target} (${formatBytes(bytes.byteLength)}) - ${spec.voice ?? settings?.voice ?? voice}${settings ? ` [${settings.rate}, ${settings.pitch}]` : ''} - "${sampleText}"`);
     }
   } finally {
     if (edgeWorker) await edgeWorker.close();
   }
-  log(`Samples total: ${formatBytes(totalBytes)} (text: "${text}")`);
+  log(`Samples total: ${formatBytes(totalBytes)}`);
   return { totalBytes };
 }
 
@@ -913,8 +984,8 @@ function parseArgs(argv) {
 const HELP = `Genera la voz del juego con edge-tts (gratis, por defecto) o Azure OpenAI TTS.
 
   npm run voice:generate                     clips del set jugable ×3 → public/voice/es/
-  npm run voice:generate -- --all-tables     añade todas las tablas ×1..×10 (1060 clips)
-  npm run voice:generate -- --samples        muestras de voces → docs/voice-samples/
+  npm run voice:generate -- --all-tables     añade todas las tablas ×1..×10 (todas las claves)
+  npm run voice:generate -- --samples        muestras de voces (narradora + dragón) → docs/voice-samples/
   npm run voice:generate -- --check          valida manifest.json y archivos (sin red)
   opciones: --provider edge|azure, --voice es-ES-ElviraNeural|coral|..., --concurrency 6,
             --force, --deployment gpt-4o-mini-tts, --voices a,b,c (solo muestras)

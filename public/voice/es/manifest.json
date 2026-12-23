@@ -7,18 +7,45 @@
   "bitrate": "32k",
   "styles": {
     "narrator": {
+      "voice": "es-ES-ElviraNeural",
+      "rate": "+2%",
+      "pitch": "+8Hz",
+      "volume": "+0%"
+    },
+    "story": {
+      "voice": "es-ES-ElviraNeural",
+      "rate": "+5%",
+      "pitch": "+10Hz",
+      "volume": "+0%"
+    },
+    "celebrate": {
+      "voice": "es-ES-ElviraNeural",
+      "rate": "+8%",
+      "pitch": "+13Hz",
+      "volume": "+0%"
+    },
+    "gentle": {
+      "voice": "es-ES-ElviraNeural",
       "rate": "-4%",
       "pitch": "+4Hz",
       "volume": "+0%"
     },
-    "celebrate": {
-      "rate": "+6%",
+    "dragon": {
+      "voice": "es-ES-XimenaNeural",
+      "rate": "+8%",
       "pitch": "+10Hz",
       "volume": "+0%"
     },
-    "gentle": {
-      "rate": "-6%",
-      "pitch": "+2Hz",
+    "dragonSoft": {
+      "voice": "es-ES-XimenaNeural",
+      "rate": "+2%",
+      "pitch": "+6Hz",
+      "volume": "+0%"
+    },
+    "dragonParty": {
+      "voice": "es-ES-XimenaNeural",
+      "rate": "+10%",
+      "pitch": "+14Hz",
       "volume": "+0%"
     }
   },
@@ -1803,6 +1830,18 @@
       "file": "build.success.9x9.mp3",
       "text": "¡Muy bien! Nueve por nueve es ochenta y uno"
     },
+    "dragon.bravo": {
+      "file": "dragon.bravo.mp3",
+      "text": "¡Bravo, bravo! ¡Me encanta!"
+    },
+    "dragon.cheer": {
+      "file": "dragon.cheer.mp3",
+      "text": "¡Bien hecho, equipo!"
+    },
+    "dragon.oops": {
+      "file": "dragon.oops.mp3",
+      "text": "¡Casi! Vamos a intentarlo otra vez."
+    },
     "exclaim.10x1": {
       "file": "exclaim.10x1.mp3",
       "text": "¡Diez!"
@@ -2642,6 +2681,10 @@
     "hatch.9": {
       "file": "hatch.9.mp3",
       "text": "¡Nació Nuevito! Es el de los nueves. ¡Lo has cuidado genial!"
+    },
+    "hatch.card": {
+      "file": "hatch.card.mp3",
+      "text": "¡Nueva carta para tu colección!"
     },
     "hint.count.10x1": {
       "file": "hint.count.10x1.mp3",
@@ -3843,6 +3886,22 @@
       "file": "hint.solution.9x9.mp3",
       "text": "Nueve por nueve es ochenta y uno"
     },
+    "praise.1": {
+      "file": "praise.1.mp3",
+      "text": "¡Genial! ¡Lo tienes!"
+    },
+    "praise.2": {
+      "file": "praise.2.mp3",
+      "text": "¡Correcto! ¡Eres increíble!"
+    },
+    "praise.3": {
+      "file": "praise.3.mp3",
+      "text": "¡Sííí! ¡Muy bien!"
+    },
+    "praise.4": {
+      "file": "praise.4.mp3",
+      "text": "¡Perfecto! Sigue así."
+    },
     "praise.correct": {
       "file": "praise.correct.mp3",
       "text": "¡Muy bien!"
@@ -4247,13 +4306,29 @@
       "file": "question.9x9.mp3",
       "text": "¿Cuánto es nueve por nueve?"
     },
+    "racha.0": {
+      "file": "racha.0.mp3",
+      "text": "¡Racha! ¡Tres seguidas! ¡Qué bien lo haces!"
+    },
+    "racha.1": {
+      "file": "racha.1.mp3",
+      "text": "¡Tres de tres! ¡Racha increíble!"
+    },
+    "racha.2": {
+      "file": "racha.2.mp3",
+      "text": "¡Racha! Tres aciertos seguidos. ¡Sigue así!"
+    },
+    "retry.1": {
+      "file": "retry.1.mp3",
+      "text": "Casi, casi. Respira y prueba otra vez."
+    },
     "retry.tryAgain": {
       "file": "retry.tryAgain.mp3",
       "text": "¡Casi! Mira otra vez."
     },
     "settings.preview": {
       "file": "settings.preview.mp3",
-      "text": "¡Hola! Vamos a jugar con los números. Tres grupos de cuatro… ¡doce!"
+      "text": "¡Hola! Vamos a jugar con los números. Tres cajitas de cuatro huevos… ¡Doce! ¡Lo has clavado!"
     },
     "settings.voiceOn": {
       "file": "settings.voiceOn.mp3",
@@ -4262,6 +4337,2026 @@
     "summary.complete": {
       "file": "summary.complete.mp3",
       "text": "¡Genial! Has cuidado muy bien los huevos. ¡Hasta mañana!"
+    },
+    "summary.highfive.0": {
+      "file": "summary.highfive.0.mp3",
+      "text": "¡Choca esos cinco! Lo has hecho genial."
+    },
+    "summary.highfive.1": {
+      "file": "summary.highfive.1.mp3",
+      "text": "¡Choca esos cinco! Tu dragón está muy orgulloso."
+    },
+    "ver.count1.10x1": {
+      "file": "ver.count1.10x1.mp3",
+      "text": "¡A contar! Diez grupos de uno…"
+    },
+    "ver.count1.10x10": {
+      "file": "ver.count1.10x10.mp3",
+      "text": "¡A contar! Diez grupos de diez…"
+    },
+    "ver.count1.10x2": {
+      "file": "ver.count1.10x2.mp3",
+      "text": "¡A contar! Diez grupos de dos…"
+    },
+    "ver.count1.10x3": {
+      "file": "ver.count1.10x3.mp3",
+      "text": "¡A contar! Diez grupos de tres…"
+    },
+    "ver.count1.10x4": {
+      "file": "ver.count1.10x4.mp3",
+      "text": "¡A contar! Diez grupos de cuatro…"
+    },
+    "ver.count1.10x5": {
+      "file": "ver.count1.10x5.mp3",
+      "text": "¡A contar! Diez grupos de cinco…"
+    },
+    "ver.count1.10x6": {
+      "file": "ver.count1.10x6.mp3",
+      "text": "¡A contar! Diez grupos de seis…"
+    },
+    "ver.count1.10x7": {
+      "file": "ver.count1.10x7.mp3",
+      "text": "¡A contar! Diez grupos de siete…"
+    },
+    "ver.count1.10x8": {
+      "file": "ver.count1.10x8.mp3",
+      "text": "¡A contar! Diez grupos de ocho…"
+    },
+    "ver.count1.10x9": {
+      "file": "ver.count1.10x9.mp3",
+      "text": "¡A contar! Diez grupos de nueve…"
+    },
+    "ver.count1.1x1": {
+      "file": "ver.count1.1x1.mp3",
+      "text": "¡A contar! Un grupo de uno…"
+    },
+    "ver.count1.1x10": {
+      "file": "ver.count1.1x10.mp3",
+      "text": "¡A contar! Un grupo de diez…"
+    },
+    "ver.count1.1x2": {
+      "file": "ver.count1.1x2.mp3",
+      "text": "¡A contar! Un grupo de dos…"
+    },
+    "ver.count1.1x3": {
+      "file": "ver.count1.1x3.mp3",
+      "text": "¡A contar! Un grupo de tres…"
+    },
+    "ver.count1.1x4": {
+      "file": "ver.count1.1x4.mp3",
+      "text": "¡A contar! Un grupo de cuatro…"
+    },
+    "ver.count1.1x5": {
+      "file": "ver.count1.1x5.mp3",
+      "text": "¡A contar! Un grupo de cinco…"
+    },
+    "ver.count1.1x6": {
+      "file": "ver.count1.1x6.mp3",
+      "text": "¡A contar! Un grupo de seis…"
+    },
+    "ver.count1.1x7": {
+      "file": "ver.count1.1x7.mp3",
+      "text": "¡A contar! Un grupo de siete…"
+    },
+    "ver.count1.1x8": {
+      "file": "ver.count1.1x8.mp3",
+      "text": "¡A contar! Un grupo de ocho…"
+    },
+    "ver.count1.1x9": {
+      "file": "ver.count1.1x9.mp3",
+      "text": "¡A contar! Un grupo de nueve…"
+    },
+    "ver.count1.2x1": {
+      "file": "ver.count1.2x1.mp3",
+      "text": "¡A contar! Dos grupos de uno…"
+    },
+    "ver.count1.2x10": {
+      "file": "ver.count1.2x10.mp3",
+      "text": "¡A contar! Dos grupos de diez…"
+    },
+    "ver.count1.2x2": {
+      "file": "ver.count1.2x2.mp3",
+      "text": "¡A contar! Dos grupos de dos…"
+    },
+    "ver.count1.2x3": {
+      "file": "ver.count1.2x3.mp3",
+      "text": "¡A contar! Dos grupos de tres…"
+    },
+    "ver.count1.2x4": {
+      "file": "ver.count1.2x4.mp3",
+      "text": "¡A contar! Dos grupos de cuatro…"
+    },
+    "ver.count1.2x5": {
+      "file": "ver.count1.2x5.mp3",
+      "text": "¡A contar! Dos grupos de cinco…"
+    },
+    "ver.count1.2x6": {
+      "file": "ver.count1.2x6.mp3",
+      "text": "¡A contar! Dos grupos de seis…"
+    },
+    "ver.count1.2x7": {
+      "file": "ver.count1.2x7.mp3",
+      "text": "¡A contar! Dos grupos de siete…"
+    },
+    "ver.count1.2x8": {
+      "file": "ver.count1.2x8.mp3",
+      "text": "¡A contar! Dos grupos de ocho…"
+    },
+    "ver.count1.2x9": {
+      "file": "ver.count1.2x9.mp3",
+      "text": "¡A contar! Dos grupos de nueve…"
+    },
+    "ver.count1.3x1": {
+      "file": "ver.count1.3x1.mp3",
+      "text": "¡A contar! Tres grupos de uno…"
+    },
+    "ver.count1.3x10": {
+      "file": "ver.count1.3x10.mp3",
+      "text": "¡A contar! Tres grupos de diez…"
+    },
+    "ver.count1.3x2": {
+      "file": "ver.count1.3x2.mp3",
+      "text": "¡A contar! Tres grupos de dos…"
+    },
+    "ver.count1.3x3": {
+      "file": "ver.count1.3x3.mp3",
+      "text": "¡A contar! Tres grupos de tres…"
+    },
+    "ver.count1.3x4": {
+      "file": "ver.count1.3x4.mp3",
+      "text": "¡A contar! Tres grupos de cuatro…"
+    },
+    "ver.count1.3x5": {
+      "file": "ver.count1.3x5.mp3",
+      "text": "¡A contar! Tres grupos de cinco…"
+    },
+    "ver.count1.3x6": {
+      "file": "ver.count1.3x6.mp3",
+      "text": "¡A contar! Tres grupos de seis…"
+    },
+    "ver.count1.3x7": {
+      "file": "ver.count1.3x7.mp3",
+      "text": "¡A contar! Tres grupos de siete…"
+    },
+    "ver.count1.3x8": {
+      "file": "ver.count1.3x8.mp3",
+      "text": "¡A contar! Tres grupos de ocho…"
+    },
+    "ver.count1.3x9": {
+      "file": "ver.count1.3x9.mp3",
+      "text": "¡A contar! Tres grupos de nueve…"
+    },
+    "ver.count1.4x1": {
+      "file": "ver.count1.4x1.mp3",
+      "text": "¡A contar! Cuatro grupos de uno…"
+    },
+    "ver.count1.4x10": {
+      "file": "ver.count1.4x10.mp3",
+      "text": "¡A contar! Cuatro grupos de diez…"
+    },
+    "ver.count1.4x2": {
+      "file": "ver.count1.4x2.mp3",
+      "text": "¡A contar! Cuatro grupos de dos…"
+    },
+    "ver.count1.4x3": {
+      "file": "ver.count1.4x3.mp3",
+      "text": "¡A contar! Cuatro grupos de tres…"
+    },
+    "ver.count1.4x4": {
+      "file": "ver.count1.4x4.mp3",
+      "text": "¡A contar! Cuatro grupos de cuatro…"
+    },
+    "ver.count1.4x5": {
+      "file": "ver.count1.4x5.mp3",
+      "text": "¡A contar! Cuatro grupos de cinco…"
+    },
+    "ver.count1.4x6": {
+      "file": "ver.count1.4x6.mp3",
+      "text": "¡A contar! Cuatro grupos de seis…"
+    },
+    "ver.count1.4x7": {
+      "file": "ver.count1.4x7.mp3",
+      "text": "¡A contar! Cuatro grupos de siete…"
+    },
+    "ver.count1.4x8": {
+      "file": "ver.count1.4x8.mp3",
+      "text": "¡A contar! Cuatro grupos de ocho…"
+    },
+    "ver.count1.4x9": {
+      "file": "ver.count1.4x9.mp3",
+      "text": "¡A contar! Cuatro grupos de nueve…"
+    },
+    "ver.count1.5x1": {
+      "file": "ver.count1.5x1.mp3",
+      "text": "¡A contar! Cinco grupos de uno…"
+    },
+    "ver.count1.5x10": {
+      "file": "ver.count1.5x10.mp3",
+      "text": "¡A contar! Cinco grupos de diez…"
+    },
+    "ver.count1.5x2": {
+      "file": "ver.count1.5x2.mp3",
+      "text": "¡A contar! Cinco grupos de dos…"
+    },
+    "ver.count1.5x3": {
+      "file": "ver.count1.5x3.mp3",
+      "text": "¡A contar! Cinco grupos de tres…"
+    },
+    "ver.count1.5x4": {
+      "file": "ver.count1.5x4.mp3",
+      "text": "¡A contar! Cinco grupos de cuatro…"
+    },
+    "ver.count1.5x5": {
+      "file": "ver.count1.5x5.mp3",
+      "text": "¡A contar! Cinco grupos de cinco…"
+    },
+    "ver.count1.5x6": {
+      "file": "ver.count1.5x6.mp3",
+      "text": "¡A contar! Cinco grupos de seis…"
+    },
+    "ver.count1.5x7": {
+      "file": "ver.count1.5x7.mp3",
+      "text": "¡A contar! Cinco grupos de siete…"
+    },
+    "ver.count1.5x8": {
+      "file": "ver.count1.5x8.mp3",
+      "text": "¡A contar! Cinco grupos de ocho…"
+    },
+    "ver.count1.5x9": {
+      "file": "ver.count1.5x9.mp3",
+      "text": "¡A contar! Cinco grupos de nueve…"
+    },
+    "ver.count1.6x1": {
+      "file": "ver.count1.6x1.mp3",
+      "text": "¡A contar! Seis grupos de uno…"
+    },
+    "ver.count1.6x10": {
+      "file": "ver.count1.6x10.mp3",
+      "text": "¡A contar! Seis grupos de diez…"
+    },
+    "ver.count1.6x2": {
+      "file": "ver.count1.6x2.mp3",
+      "text": "¡A contar! Seis grupos de dos…"
+    },
+    "ver.count1.6x3": {
+      "file": "ver.count1.6x3.mp3",
+      "text": "¡A contar! Seis grupos de tres…"
+    },
+    "ver.count1.6x4": {
+      "file": "ver.count1.6x4.mp3",
+      "text": "¡A contar! Seis grupos de cuatro…"
+    },
+    "ver.count1.6x5": {
+      "file": "ver.count1.6x5.mp3",
+      "text": "¡A contar! Seis grupos de cinco…"
+    },
+    "ver.count1.6x6": {
+      "file": "ver.count1.6x6.mp3",
+      "text": "¡A contar! Seis grupos de seis…"
+    },
+    "ver.count1.6x7": {
+      "file": "ver.count1.6x7.mp3",
+      "text": "¡A contar! Seis grupos de siete…"
+    },
+    "ver.count1.6x8": {
+      "file": "ver.count1.6x8.mp3",
+      "text": "¡A contar! Seis grupos de ocho…"
+    },
+    "ver.count1.6x9": {
+      "file": "ver.count1.6x9.mp3",
+      "text": "¡A contar! Seis grupos de nueve…"
+    },
+    "ver.count1.7x1": {
+      "file": "ver.count1.7x1.mp3",
+      "text": "¡A contar! Siete grupos de uno…"
+    },
+    "ver.count1.7x10": {
+      "file": "ver.count1.7x10.mp3",
+      "text": "¡A contar! Siete grupos de diez…"
+    },
+    "ver.count1.7x2": {
+      "file": "ver.count1.7x2.mp3",
+      "text": "¡A contar! Siete grupos de dos…"
+    },
+    "ver.count1.7x3": {
+      "file": "ver.count1.7x3.mp3",
+      "text": "¡A contar! Siete grupos de tres…"
+    },
+    "ver.count1.7x4": {
+      "file": "ver.count1.7x4.mp3",
+      "text": "¡A contar! Siete grupos de cuatro…"
+    },
+    "ver.count1.7x5": {
+      "file": "ver.count1.7x5.mp3",
+      "text": "¡A contar! Siete grupos de cinco…"
+    },
+    "ver.count1.7x6": {
+      "file": "ver.count1.7x6.mp3",
+      "text": "¡A contar! Siete grupos de seis…"
+    },
+    "ver.count1.7x7": {
+      "file": "ver.count1.7x7.mp3",
+      "text": "¡A contar! Siete grupos de siete…"
+    },
+    "ver.count1.7x8": {
+      "file": "ver.count1.7x8.mp3",
+      "text": "¡A contar! Siete grupos de ocho…"
+    },
+    "ver.count1.7x9": {
+      "file": "ver.count1.7x9.mp3",
+      "text": "¡A contar! Siete grupos de nueve…"
+    },
+    "ver.count1.8x1": {
+      "file": "ver.count1.8x1.mp3",
+      "text": "¡A contar! Ocho grupos de uno…"
+    },
+    "ver.count1.8x10": {
+      "file": "ver.count1.8x10.mp3",
+      "text": "¡A contar! Ocho grupos de diez…"
+    },
+    "ver.count1.8x2": {
+      "file": "ver.count1.8x2.mp3",
+      "text": "¡A contar! Ocho grupos de dos…"
+    },
+    "ver.count1.8x3": {
+      "file": "ver.count1.8x3.mp3",
+      "text": "¡A contar! Ocho grupos de tres…"
+    },
+    "ver.count1.8x4": {
+      "file": "ver.count1.8x4.mp3",
+      "text": "¡A contar! Ocho grupos de cuatro…"
+    },
+    "ver.count1.8x5": {
+      "file": "ver.count1.8x5.mp3",
+      "text": "¡A contar! Ocho grupos de cinco…"
+    },
+    "ver.count1.8x6": {
+      "file": "ver.count1.8x6.mp3",
+      "text": "¡A contar! Ocho grupos de seis…"
+    },
+    "ver.count1.8x7": {
+      "file": "ver.count1.8x7.mp3",
+      "text": "¡A contar! Ocho grupos de siete…"
+    },
+    "ver.count1.8x8": {
+      "file": "ver.count1.8x8.mp3",
+      "text": "¡A contar! Ocho grupos de ocho…"
+    },
+    "ver.count1.8x9": {
+      "file": "ver.count1.8x9.mp3",
+      "text": "¡A contar! Ocho grupos de nueve…"
+    },
+    "ver.count1.9x1": {
+      "file": "ver.count1.9x1.mp3",
+      "text": "¡A contar! Nueve grupos de uno…"
+    },
+    "ver.count1.9x10": {
+      "file": "ver.count1.9x10.mp3",
+      "text": "¡A contar! Nueve grupos de diez…"
+    },
+    "ver.count1.9x2": {
+      "file": "ver.count1.9x2.mp3",
+      "text": "¡A contar! Nueve grupos de dos…"
+    },
+    "ver.count1.9x3": {
+      "file": "ver.count1.9x3.mp3",
+      "text": "¡A contar! Nueve grupos de tres…"
+    },
+    "ver.count1.9x4": {
+      "file": "ver.count1.9x4.mp3",
+      "text": "¡A contar! Nueve grupos de cuatro…"
+    },
+    "ver.count1.9x5": {
+      "file": "ver.count1.9x5.mp3",
+      "text": "¡A contar! Nueve grupos de cinco…"
+    },
+    "ver.count1.9x6": {
+      "file": "ver.count1.9x6.mp3",
+      "text": "¡A contar! Nueve grupos de seis…"
+    },
+    "ver.count1.9x7": {
+      "file": "ver.count1.9x7.mp3",
+      "text": "¡A contar! Nueve grupos de siete…"
+    },
+    "ver.count1.9x8": {
+      "file": "ver.count1.9x8.mp3",
+      "text": "¡A contar! Nueve grupos de ocho…"
+    },
+    "ver.count1.9x9": {
+      "file": "ver.count1.9x9.mp3",
+      "text": "¡A contar! Nueve grupos de nueve…"
+    },
+    "ver.count2.10x1": {
+      "file": "ver.count2.10x1.mp3",
+      "text": "Contamos juntos: diez grupos de uno…"
+    },
+    "ver.count2.10x10": {
+      "file": "ver.count2.10x10.mp3",
+      "text": "Contamos juntos: diez grupos de diez…"
+    },
+    "ver.count2.10x2": {
+      "file": "ver.count2.10x2.mp3",
+      "text": "Contamos juntos: diez grupos de dos…"
+    },
+    "ver.count2.10x3": {
+      "file": "ver.count2.10x3.mp3",
+      "text": "Contamos juntos: diez grupos de tres…"
+    },
+    "ver.count2.10x4": {
+      "file": "ver.count2.10x4.mp3",
+      "text": "Contamos juntos: diez grupos de cuatro…"
+    },
+    "ver.count2.10x5": {
+      "file": "ver.count2.10x5.mp3",
+      "text": "Contamos juntos: diez grupos de cinco…"
+    },
+    "ver.count2.10x6": {
+      "file": "ver.count2.10x6.mp3",
+      "text": "Contamos juntos: diez grupos de seis…"
+    },
+    "ver.count2.10x7": {
+      "file": "ver.count2.10x7.mp3",
+      "text": "Contamos juntos: diez grupos de siete…"
+    },
+    "ver.count2.10x8": {
+      "file": "ver.count2.10x8.mp3",
+      "text": "Contamos juntos: diez grupos de ocho…"
+    },
+    "ver.count2.10x9": {
+      "file": "ver.count2.10x9.mp3",
+      "text": "Contamos juntos: diez grupos de nueve…"
+    },
+    "ver.count2.1x1": {
+      "file": "ver.count2.1x1.mp3",
+      "text": "Contamos juntos: un grupo de uno…"
+    },
+    "ver.count2.1x10": {
+      "file": "ver.count2.1x10.mp3",
+      "text": "Contamos juntos: un grupo de diez…"
+    },
+    "ver.count2.1x2": {
+      "file": "ver.count2.1x2.mp3",
+      "text": "Contamos juntos: un grupo de dos…"
+    },
+    "ver.count2.1x3": {
+      "file": "ver.count2.1x3.mp3",
+      "text": "Contamos juntos: un grupo de tres…"
+    },
+    "ver.count2.1x4": {
+      "file": "ver.count2.1x4.mp3",
+      "text": "Contamos juntos: un grupo de cuatro…"
+    },
+    "ver.count2.1x5": {
+      "file": "ver.count2.1x5.mp3",
+      "text": "Contamos juntos: un grupo de cinco…"
+    },
+    "ver.count2.1x6": {
+      "file": "ver.count2.1x6.mp3",
+      "text": "Contamos juntos: un grupo de seis…"
+    },
+    "ver.count2.1x7": {
+      "file": "ver.count2.1x7.mp3",
+      "text": "Contamos juntos: un grupo de siete…"
+    },
+    "ver.count2.1x8": {
+      "file": "ver.count2.1x8.mp3",
+      "text": "Contamos juntos: un grupo de ocho…"
+    },
+    "ver.count2.1x9": {
+      "file": "ver.count2.1x9.mp3",
+      "text": "Contamos juntos: un grupo de nueve…"
+    },
+    "ver.count2.2x1": {
+      "file": "ver.count2.2x1.mp3",
+      "text": "Contamos juntos: dos grupos de uno…"
+    },
+    "ver.count2.2x10": {
+      "file": "ver.count2.2x10.mp3",
+      "text": "Contamos juntos: dos grupos de diez…"
+    },
+    "ver.count2.2x2": {
+      "file": "ver.count2.2x2.mp3",
+      "text": "Contamos juntos: dos grupos de dos…"
+    },
+    "ver.count2.2x3": {
+      "file": "ver.count2.2x3.mp3",
+      "text": "Contamos juntos: dos grupos de tres…"
+    },
+    "ver.count2.2x4": {
+      "file": "ver.count2.2x4.mp3",
+      "text": "Contamos juntos: dos grupos de cuatro…"
+    },
+    "ver.count2.2x5": {
+      "file": "ver.count2.2x5.mp3",
+      "text": "Contamos juntos: dos grupos de cinco…"
+    },
+    "ver.count2.2x6": {
+      "file": "ver.count2.2x6.mp3",
+      "text": "Contamos juntos: dos grupos de seis…"
+    },
+    "ver.count2.2x7": {
+      "file": "ver.count2.2x7.mp3",
+      "text": "Contamos juntos: dos grupos de siete…"
+    },
+    "ver.count2.2x8": {
+      "file": "ver.count2.2x8.mp3",
+      "text": "Contamos juntos: dos grupos de ocho…"
+    },
+    "ver.count2.2x9": {
+      "file": "ver.count2.2x9.mp3",
+      "text": "Contamos juntos: dos grupos de nueve…"
+    },
+    "ver.count2.3x1": {
+      "file": "ver.count2.3x1.mp3",
+      "text": "Contamos juntos: tres grupos de uno…"
+    },
+    "ver.count2.3x10": {
+      "file": "ver.count2.3x10.mp3",
+      "text": "Contamos juntos: tres grupos de diez…"
+    },
+    "ver.count2.3x2": {
+      "file": "ver.count2.3x2.mp3",
+      "text": "Contamos juntos: tres grupos de dos…"
+    },
+    "ver.count2.3x3": {
+      "file": "ver.count2.3x3.mp3",
+      "text": "Contamos juntos: tres grupos de tres…"
+    },
+    "ver.count2.3x4": {
+      "file": "ver.count2.3x4.mp3",
+      "text": "Contamos juntos: tres grupos de cuatro…"
+    },
+    "ver.count2.3x5": {
+      "file": "ver.count2.3x5.mp3",
+      "text": "Contamos juntos: tres grupos de cinco…"
+    },
+    "ver.count2.3x6": {
+      "file": "ver.count2.3x6.mp3",
+      "text": "Contamos juntos: tres grupos de seis…"
+    },
+    "ver.count2.3x7": {
+      "file": "ver.count2.3x7.mp3",
+      "text": "Contamos juntos: tres grupos de siete…"
+    },
+    "ver.count2.3x8": {
+      "file": "ver.count2.3x8.mp3",
+      "text": "Contamos juntos: tres grupos de ocho…"
+    },
+    "ver.count2.3x9": {
+      "file": "ver.count2.3x9.mp3",
+      "text": "Contamos juntos: tres grupos de nueve…"
+    },
+    "ver.count2.4x1": {
+      "file": "ver.count2.4x1.mp3",
+      "text": "Contamos juntos: cuatro grupos de uno…"
+    },
+    "ver.count2.4x10": {
+      "file": "ver.count2.4x10.mp3",
+      "text": "Contamos juntos: cuatro grupos de diez…"
+    },
+    "ver.count2.4x2": {
+      "file": "ver.count2.4x2.mp3",
+      "text": "Contamos juntos: cuatro grupos de dos…"
+    },
+    "ver.count2.4x3": {
+      "file": "ver.count2.4x3.mp3",
+      "text": "Contamos juntos: cuatro grupos de tres…"
+    },
+    "ver.count2.4x4": {
+      "file": "ver.count2.4x4.mp3",
+      "text": "Contamos juntos: cuatro grupos de cuatro…"
+    },
+    "ver.count2.4x5": {
+      "file": "ver.count2.4x5.mp3",
+      "text": "Contamos juntos: cuatro grupos de cinco…"
+    },
+    "ver.count2.4x6": {
+      "file": "ver.count2.4x6.mp3",
+      "text": "Contamos juntos: cuatro grupos de seis…"
+    },
+    "ver.count2.4x7": {
+      "file": "ver.count2.4x7.mp3",
+      "text": "Contamos juntos: cuatro grupos de siete…"
+    },
+    "ver.count2.4x8": {
+      "file": "ver.count2.4x8.mp3",
+      "text": "Contamos juntos: cuatro grupos de ocho…"
+    },
+    "ver.count2.4x9": {
+      "file": "ver.count2.4x9.mp3",
+      "text": "Contamos juntos: cuatro grupos de nueve…"
+    },
+    "ver.count2.5x1": {
+      "file": "ver.count2.5x1.mp3",
+      "text": "Contamos juntos: cinco grupos de uno…"
+    },
+    "ver.count2.5x10": {
+      "file": "ver.count2.5x10.mp3",
+      "text": "Contamos juntos: cinco grupos de diez…"
+    },
+    "ver.count2.5x2": {
+      "file": "ver.count2.5x2.mp3",
+      "text": "Contamos juntos: cinco grupos de dos…"
+    },
+    "ver.count2.5x3": {
+      "file": "ver.count2.5x3.mp3",
+      "text": "Contamos juntos: cinco grupos de tres…"
+    },
+    "ver.count2.5x4": {
+      "file": "ver.count2.5x4.mp3",
+      "text": "Contamos juntos: cinco grupos de cuatro…"
+    },
+    "ver.count2.5x5": {
+      "file": "ver.count2.5x5.mp3",
+      "text": "Contamos juntos: cinco grupos de cinco…"
+    },
+    "ver.count2.5x6": {
+      "file": "ver.count2.5x6.mp3",
+      "text": "Contamos juntos: cinco grupos de seis…"
+    },
+    "ver.count2.5x7": {
+      "file": "ver.count2.5x7.mp3",
+      "text": "Contamos juntos: cinco grupos de siete…"
+    },
+    "ver.count2.5x8": {
+      "file": "ver.count2.5x8.mp3",
+      "text": "Contamos juntos: cinco grupos de ocho…"
+    },
+    "ver.count2.5x9": {
+      "file": "ver.count2.5x9.mp3",
+      "text": "Contamos juntos: cinco grupos de nueve…"
+    },
+    "ver.count2.6x1": {
+      "file": "ver.count2.6x1.mp3",
+      "text": "Contamos juntos: seis grupos de uno…"
+    },
+    "ver.count2.6x10": {
+      "file": "ver.count2.6x10.mp3",
+      "text": "Contamos juntos: seis grupos de diez…"
+    },
+    "ver.count2.6x2": {
+      "file": "ver.count2.6x2.mp3",
+      "text": "Contamos juntos: seis grupos de dos…"
+    },
+    "ver.count2.6x3": {
+      "file": "ver.count2.6x3.mp3",
+      "text": "Contamos juntos: seis grupos de tres…"
+    },
+    "ver.count2.6x4": {
+      "file": "ver.count2.6x4.mp3",
+      "text": "Contamos juntos: seis grupos de cuatro…"
+    },
+    "ver.count2.6x5": {
+      "file": "ver.count2.6x5.mp3",
+      "text": "Contamos juntos: seis grupos de cinco…"
+    },
+    "ver.count2.6x6": {
+      "file": "ver.count2.6x6.mp3",
+      "text": "Contamos juntos: seis grupos de seis…"
+    },
+    "ver.count2.6x7": {
+      "file": "ver.count2.6x7.mp3",
+      "text": "Contamos juntos: seis grupos de siete…"
+    },
+    "ver.count2.6x8": {
+      "file": "ver.count2.6x8.mp3",
+      "text": "Contamos juntos: seis grupos de ocho…"
+    },
+    "ver.count2.6x9": {
+      "file": "ver.count2.6x9.mp3",
+      "text": "Contamos juntos: seis grupos de nueve…"
+    },
+    "ver.count2.7x1": {
+      "file": "ver.count2.7x1.mp3",
+      "text": "Contamos juntos: siete grupos de uno…"
+    },
+    "ver.count2.7x10": {
+      "file": "ver.count2.7x10.mp3",
+      "text": "Contamos juntos: siete grupos de diez…"
+    },
+    "ver.count2.7x2": {
+      "file": "ver.count2.7x2.mp3",
+      "text": "Contamos juntos: siete grupos de dos…"
+    },
+    "ver.count2.7x3": {
+      "file": "ver.count2.7x3.mp3",
+      "text": "Contamos juntos: siete grupos de tres…"
+    },
+    "ver.count2.7x4": {
+      "file": "ver.count2.7x4.mp3",
+      "text": "Contamos juntos: siete grupos de cuatro…"
+    },
+    "ver.count2.7x5": {
+      "file": "ver.count2.7x5.mp3",
+      "text": "Contamos juntos: siete grupos de cinco…"
+    },
+    "ver.count2.7x6": {
+      "file": "ver.count2.7x6.mp3",
+      "text": "Contamos juntos: siete grupos de seis…"
+    },
+    "ver.count2.7x7": {
+      "file": "ver.count2.7x7.mp3",
+      "text": "Contamos juntos: siete grupos de siete…"
+    },
+    "ver.count2.7x8": {
+      "file": "ver.count2.7x8.mp3",
+      "text": "Contamos juntos: siete grupos de ocho…"
+    },
+    "ver.count2.7x9": {
+      "file": "ver.count2.7x9.mp3",
+      "text": "Contamos juntos: siete grupos de nueve…"
+    },
+    "ver.count2.8x1": {
+      "file": "ver.count2.8x1.mp3",
+      "text": "Contamos juntos: ocho grupos de uno…"
+    },
+    "ver.count2.8x10": {
+      "file": "ver.count2.8x10.mp3",
+      "text": "Contamos juntos: ocho grupos de diez…"
+    },
+    "ver.count2.8x2": {
+      "file": "ver.count2.8x2.mp3",
+      "text": "Contamos juntos: ocho grupos de dos…"
+    },
+    "ver.count2.8x3": {
+      "file": "ver.count2.8x3.mp3",
+      "text": "Contamos juntos: ocho grupos de tres…"
+    },
+    "ver.count2.8x4": {
+      "file": "ver.count2.8x4.mp3",
+      "text": "Contamos juntos: ocho grupos de cuatro…"
+    },
+    "ver.count2.8x5": {
+      "file": "ver.count2.8x5.mp3",
+      "text": "Contamos juntos: ocho grupos de cinco…"
+    },
+    "ver.count2.8x6": {
+      "file": "ver.count2.8x6.mp3",
+      "text": "Contamos juntos: ocho grupos de seis…"
+    },
+    "ver.count2.8x7": {
+      "file": "ver.count2.8x7.mp3",
+      "text": "Contamos juntos: ocho grupos de siete…"
+    },
+    "ver.count2.8x8": {
+      "file": "ver.count2.8x8.mp3",
+      "text": "Contamos juntos: ocho grupos de ocho…"
+    },
+    "ver.count2.8x9": {
+      "file": "ver.count2.8x9.mp3",
+      "text": "Contamos juntos: ocho grupos de nueve…"
+    },
+    "ver.count2.9x1": {
+      "file": "ver.count2.9x1.mp3",
+      "text": "Contamos juntos: nueve grupos de uno…"
+    },
+    "ver.count2.9x10": {
+      "file": "ver.count2.9x10.mp3",
+      "text": "Contamos juntos: nueve grupos de diez…"
+    },
+    "ver.count2.9x2": {
+      "file": "ver.count2.9x2.mp3",
+      "text": "Contamos juntos: nueve grupos de dos…"
+    },
+    "ver.count2.9x3": {
+      "file": "ver.count2.9x3.mp3",
+      "text": "Contamos juntos: nueve grupos de tres…"
+    },
+    "ver.count2.9x4": {
+      "file": "ver.count2.9x4.mp3",
+      "text": "Contamos juntos: nueve grupos de cuatro…"
+    },
+    "ver.count2.9x5": {
+      "file": "ver.count2.9x5.mp3",
+      "text": "Contamos juntos: nueve grupos de cinco…"
+    },
+    "ver.count2.9x6": {
+      "file": "ver.count2.9x6.mp3",
+      "text": "Contamos juntos: nueve grupos de seis…"
+    },
+    "ver.count2.9x7": {
+      "file": "ver.count2.9x7.mp3",
+      "text": "Contamos juntos: nueve grupos de siete…"
+    },
+    "ver.count2.9x8": {
+      "file": "ver.count2.9x8.mp3",
+      "text": "Contamos juntos: nueve grupos de ocho…"
+    },
+    "ver.count2.9x9": {
+      "file": "ver.count2.9x9.mp3",
+      "text": "Contamos juntos: nueve grupos de nueve…"
+    },
+    "ver.hook0.10x1": {
+      "file": "ver.hook0.10x1.mp3",
+      "text": "¡Mira, mira! Diez cajitas de un huevo…"
+    },
+    "ver.hook0.10x10": {
+      "file": "ver.hook0.10x10.mp3",
+      "text": "¡Mira, mira! Diez cajitas de diez huevos…"
+    },
+    "ver.hook0.10x2": {
+      "file": "ver.hook0.10x2.mp3",
+      "text": "¡Mira, mira! Diez cajitas de dos huevos…"
+    },
+    "ver.hook0.10x3": {
+      "file": "ver.hook0.10x3.mp3",
+      "text": "¡Mira, mira! Diez cajitas de tres huevos…"
+    },
+    "ver.hook0.10x4": {
+      "file": "ver.hook0.10x4.mp3",
+      "text": "¡Mira, mira! Diez cajitas de cuatro huevos…"
+    },
+    "ver.hook0.10x5": {
+      "file": "ver.hook0.10x5.mp3",
+      "text": "¡Mira, mira! Diez cajitas de cinco huevos…"
+    },
+    "ver.hook0.10x6": {
+      "file": "ver.hook0.10x6.mp3",
+      "text": "¡Mira, mira! Diez cajitas de seis huevos…"
+    },
+    "ver.hook0.10x7": {
+      "file": "ver.hook0.10x7.mp3",
+      "text": "¡Mira, mira! Diez cajitas de siete huevos…"
+    },
+    "ver.hook0.10x8": {
+      "file": "ver.hook0.10x8.mp3",
+      "text": "¡Mira, mira! Diez cajitas de ocho huevos…"
+    },
+    "ver.hook0.10x9": {
+      "file": "ver.hook0.10x9.mp3",
+      "text": "¡Mira, mira! Diez cajitas de nueve huevos…"
+    },
+    "ver.hook0.1x1": {
+      "file": "ver.hook0.1x1.mp3",
+      "text": "¡Mira, mira! Una cajita de un huevo…"
+    },
+    "ver.hook0.1x10": {
+      "file": "ver.hook0.1x10.mp3",
+      "text": "¡Mira, mira! Una cajita de diez huevos…"
+    },
+    "ver.hook0.1x2": {
+      "file": "ver.hook0.1x2.mp3",
+      "text": "¡Mira, mira! Una cajita de dos huevos…"
+    },
+    "ver.hook0.1x3": {
+      "file": "ver.hook0.1x3.mp3",
+      "text": "¡Mira, mira! Una cajita de tres huevos…"
+    },
+    "ver.hook0.1x4": {
+      "file": "ver.hook0.1x4.mp3",
+      "text": "¡Mira, mira! Una cajita de cuatro huevos…"
+    },
+    "ver.hook0.1x5": {
+      "file": "ver.hook0.1x5.mp3",
+      "text": "¡Mira, mira! Una cajita de cinco huevos…"
+    },
+    "ver.hook0.1x6": {
+      "file": "ver.hook0.1x6.mp3",
+      "text": "¡Mira, mira! Una cajita de seis huevos…"
+    },
+    "ver.hook0.1x7": {
+      "file": "ver.hook0.1x7.mp3",
+      "text": "¡Mira, mira! Una cajita de siete huevos…"
+    },
+    "ver.hook0.1x8": {
+      "file": "ver.hook0.1x8.mp3",
+      "text": "¡Mira, mira! Una cajita de ocho huevos…"
+    },
+    "ver.hook0.1x9": {
+      "file": "ver.hook0.1x9.mp3",
+      "text": "¡Mira, mira! Una cajita de nueve huevos…"
+    },
+    "ver.hook0.2x1": {
+      "file": "ver.hook0.2x1.mp3",
+      "text": "¡Mira, mira! Dos cajitas de un huevo…"
+    },
+    "ver.hook0.2x10": {
+      "file": "ver.hook0.2x10.mp3",
+      "text": "¡Mira, mira! Dos cajitas de diez huevos…"
+    },
+    "ver.hook0.2x2": {
+      "file": "ver.hook0.2x2.mp3",
+      "text": "¡Mira, mira! Dos cajitas de dos huevos…"
+    },
+    "ver.hook0.2x3": {
+      "file": "ver.hook0.2x3.mp3",
+      "text": "¡Mira, mira! Dos cajitas de tres huevos…"
+    },
+    "ver.hook0.2x4": {
+      "file": "ver.hook0.2x4.mp3",
+      "text": "¡Mira, mira! Dos cajitas de cuatro huevos…"
+    },
+    "ver.hook0.2x5": {
+      "file": "ver.hook0.2x5.mp3",
+      "text": "¡Mira, mira! Dos cajitas de cinco huevos…"
+    },
+    "ver.hook0.2x6": {
+      "file": "ver.hook0.2x6.mp3",
+      "text": "¡Mira, mira! Dos cajitas de seis huevos…"
+    },
+    "ver.hook0.2x7": {
+      "file": "ver.hook0.2x7.mp3",
+      "text": "¡Mira, mira! Dos cajitas de siete huevos…"
+    },
+    "ver.hook0.2x8": {
+      "file": "ver.hook0.2x8.mp3",
+      "text": "¡Mira, mira! Dos cajitas de ocho huevos…"
+    },
+    "ver.hook0.2x9": {
+      "file": "ver.hook0.2x9.mp3",
+      "text": "¡Mira, mira! Dos cajitas de nueve huevos…"
+    },
+    "ver.hook0.3x1": {
+      "file": "ver.hook0.3x1.mp3",
+      "text": "¡Mira, mira! Tres cajitas de un huevo…"
+    },
+    "ver.hook0.3x10": {
+      "file": "ver.hook0.3x10.mp3",
+      "text": "¡Mira, mira! Tres cajitas de diez huevos…"
+    },
+    "ver.hook0.3x2": {
+      "file": "ver.hook0.3x2.mp3",
+      "text": "¡Mira, mira! Tres cajitas de dos huevos…"
+    },
+    "ver.hook0.3x3": {
+      "file": "ver.hook0.3x3.mp3",
+      "text": "¡Mira, mira! Tres cajitas de tres huevos…"
+    },
+    "ver.hook0.3x4": {
+      "file": "ver.hook0.3x4.mp3",
+      "text": "¡Mira, mira! Tres cajitas de cuatro huevos…"
+    },
+    "ver.hook0.3x5": {
+      "file": "ver.hook0.3x5.mp3",
+      "text": "¡Mira, mira! Tres cajitas de cinco huevos…"
+    },
+    "ver.hook0.3x6": {
+      "file": "ver.hook0.3x6.mp3",
+      "text": "¡Mira, mira! Tres cajitas de seis huevos…"
+    },
+    "ver.hook0.3x7": {
+      "file": "ver.hook0.3x7.mp3",
+      "text": "¡Mira, mira! Tres cajitas de siete huevos…"
+    },
+    "ver.hook0.3x8": {
+      "file": "ver.hook0.3x8.mp3",
+      "text": "¡Mira, mira! Tres cajitas de ocho huevos…"
+    },
+    "ver.hook0.3x9": {
+      "file": "ver.hook0.3x9.mp3",
+      "text": "¡Mira, mira! Tres cajitas de nueve huevos…"
+    },
+    "ver.hook0.4x1": {
+      "file": "ver.hook0.4x1.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de un huevo…"
+    },
+    "ver.hook0.4x10": {
+      "file": "ver.hook0.4x10.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de diez huevos…"
+    },
+    "ver.hook0.4x2": {
+      "file": "ver.hook0.4x2.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de dos huevos…"
+    },
+    "ver.hook0.4x3": {
+      "file": "ver.hook0.4x3.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de tres huevos…"
+    },
+    "ver.hook0.4x4": {
+      "file": "ver.hook0.4x4.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de cuatro huevos…"
+    },
+    "ver.hook0.4x5": {
+      "file": "ver.hook0.4x5.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de cinco huevos…"
+    },
+    "ver.hook0.4x6": {
+      "file": "ver.hook0.4x6.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de seis huevos…"
+    },
+    "ver.hook0.4x7": {
+      "file": "ver.hook0.4x7.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de siete huevos…"
+    },
+    "ver.hook0.4x8": {
+      "file": "ver.hook0.4x8.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de ocho huevos…"
+    },
+    "ver.hook0.4x9": {
+      "file": "ver.hook0.4x9.mp3",
+      "text": "¡Mira, mira! Cuatro cajitas de nueve huevos…"
+    },
+    "ver.hook0.5x1": {
+      "file": "ver.hook0.5x1.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de un huevo…"
+    },
+    "ver.hook0.5x10": {
+      "file": "ver.hook0.5x10.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de diez huevos…"
+    },
+    "ver.hook0.5x2": {
+      "file": "ver.hook0.5x2.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de dos huevos…"
+    },
+    "ver.hook0.5x3": {
+      "file": "ver.hook0.5x3.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de tres huevos…"
+    },
+    "ver.hook0.5x4": {
+      "file": "ver.hook0.5x4.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de cuatro huevos…"
+    },
+    "ver.hook0.5x5": {
+      "file": "ver.hook0.5x5.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de cinco huevos…"
+    },
+    "ver.hook0.5x6": {
+      "file": "ver.hook0.5x6.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de seis huevos…"
+    },
+    "ver.hook0.5x7": {
+      "file": "ver.hook0.5x7.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de siete huevos…"
+    },
+    "ver.hook0.5x8": {
+      "file": "ver.hook0.5x8.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de ocho huevos…"
+    },
+    "ver.hook0.5x9": {
+      "file": "ver.hook0.5x9.mp3",
+      "text": "¡Mira, mira! Cinco cajitas de nueve huevos…"
+    },
+    "ver.hook0.6x1": {
+      "file": "ver.hook0.6x1.mp3",
+      "text": "¡Mira, mira! Seis cajitas de un huevo…"
+    },
+    "ver.hook0.6x10": {
+      "file": "ver.hook0.6x10.mp3",
+      "text": "¡Mira, mira! Seis cajitas de diez huevos…"
+    },
+    "ver.hook0.6x2": {
+      "file": "ver.hook0.6x2.mp3",
+      "text": "¡Mira, mira! Seis cajitas de dos huevos…"
+    },
+    "ver.hook0.6x3": {
+      "file": "ver.hook0.6x3.mp3",
+      "text": "¡Mira, mira! Seis cajitas de tres huevos…"
+    },
+    "ver.hook0.6x4": {
+      "file": "ver.hook0.6x4.mp3",
+      "text": "¡Mira, mira! Seis cajitas de cuatro huevos…"
+    },
+    "ver.hook0.6x5": {
+      "file": "ver.hook0.6x5.mp3",
+      "text": "¡Mira, mira! Seis cajitas de cinco huevos…"
+    },
+    "ver.hook0.6x6": {
+      "file": "ver.hook0.6x6.mp3",
+      "text": "¡Mira, mira! Seis cajitas de seis huevos…"
+    },
+    "ver.hook0.6x7": {
+      "file": "ver.hook0.6x7.mp3",
+      "text": "¡Mira, mira! Seis cajitas de siete huevos…"
+    },
+    "ver.hook0.6x8": {
+      "file": "ver.hook0.6x8.mp3",
+      "text": "¡Mira, mira! Seis cajitas de ocho huevos…"
+    },
+    "ver.hook0.6x9": {
+      "file": "ver.hook0.6x9.mp3",
+      "text": "¡Mira, mira! Seis cajitas de nueve huevos…"
+    },
+    "ver.hook0.7x1": {
+      "file": "ver.hook0.7x1.mp3",
+      "text": "¡Mira, mira! Siete cajitas de un huevo…"
+    },
+    "ver.hook0.7x10": {
+      "file": "ver.hook0.7x10.mp3",
+      "text": "¡Mira, mira! Siete cajitas de diez huevos…"
+    },
+    "ver.hook0.7x2": {
+      "file": "ver.hook0.7x2.mp3",
+      "text": "¡Mira, mira! Siete cajitas de dos huevos…"
+    },
+    "ver.hook0.7x3": {
+      "file": "ver.hook0.7x3.mp3",
+      "text": "¡Mira, mira! Siete cajitas de tres huevos…"
+    },
+    "ver.hook0.7x4": {
+      "file": "ver.hook0.7x4.mp3",
+      "text": "¡Mira, mira! Siete cajitas de cuatro huevos…"
+    },
+    "ver.hook0.7x5": {
+      "file": "ver.hook0.7x5.mp3",
+      "text": "¡Mira, mira! Siete cajitas de cinco huevos…"
+    },
+    "ver.hook0.7x6": {
+      "file": "ver.hook0.7x6.mp3",
+      "text": "¡Mira, mira! Siete cajitas de seis huevos…"
+    },
+    "ver.hook0.7x7": {
+      "file": "ver.hook0.7x7.mp3",
+      "text": "¡Mira, mira! Siete cajitas de siete huevos…"
+    },
+    "ver.hook0.7x8": {
+      "file": "ver.hook0.7x8.mp3",
+      "text": "¡Mira, mira! Siete cajitas de ocho huevos…"
+    },
+    "ver.hook0.7x9": {
+      "file": "ver.hook0.7x9.mp3",
+      "text": "¡Mira, mira! Siete cajitas de nueve huevos…"
+    },
+    "ver.hook0.8x1": {
+      "file": "ver.hook0.8x1.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de un huevo…"
+    },
+    "ver.hook0.8x10": {
+      "file": "ver.hook0.8x10.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de diez huevos…"
+    },
+    "ver.hook0.8x2": {
+      "file": "ver.hook0.8x2.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de dos huevos…"
+    },
+    "ver.hook0.8x3": {
+      "file": "ver.hook0.8x3.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de tres huevos…"
+    },
+    "ver.hook0.8x4": {
+      "file": "ver.hook0.8x4.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de cuatro huevos…"
+    },
+    "ver.hook0.8x5": {
+      "file": "ver.hook0.8x5.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de cinco huevos…"
+    },
+    "ver.hook0.8x6": {
+      "file": "ver.hook0.8x6.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de seis huevos…"
+    },
+    "ver.hook0.8x7": {
+      "file": "ver.hook0.8x7.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de siete huevos…"
+    },
+    "ver.hook0.8x8": {
+      "file": "ver.hook0.8x8.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de ocho huevos…"
+    },
+    "ver.hook0.8x9": {
+      "file": "ver.hook0.8x9.mp3",
+      "text": "¡Mira, mira! Ocho cajitas de nueve huevos…"
+    },
+    "ver.hook0.9x1": {
+      "file": "ver.hook0.9x1.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de un huevo…"
+    },
+    "ver.hook0.9x10": {
+      "file": "ver.hook0.9x10.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de diez huevos…"
+    },
+    "ver.hook0.9x2": {
+      "file": "ver.hook0.9x2.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de dos huevos…"
+    },
+    "ver.hook0.9x3": {
+      "file": "ver.hook0.9x3.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de tres huevos…"
+    },
+    "ver.hook0.9x4": {
+      "file": "ver.hook0.9x4.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de cuatro huevos…"
+    },
+    "ver.hook0.9x5": {
+      "file": "ver.hook0.9x5.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de cinco huevos…"
+    },
+    "ver.hook0.9x6": {
+      "file": "ver.hook0.9x6.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de seis huevos…"
+    },
+    "ver.hook0.9x7": {
+      "file": "ver.hook0.9x7.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de siete huevos…"
+    },
+    "ver.hook0.9x8": {
+      "file": "ver.hook0.9x8.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de ocho huevos…"
+    },
+    "ver.hook0.9x9": {
+      "file": "ver.hook0.9x9.mp3",
+      "text": "¡Mira, mira! Nueve cajitas de nueve huevos…"
+    },
+    "ver.hook1.10x1": {
+      "file": "ver.hook1.10x1.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de un huevo…"
+    },
+    "ver.hook1.10x10": {
+      "file": "ver.hook1.10x10.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de diez huevos…"
+    },
+    "ver.hook1.10x2": {
+      "file": "ver.hook1.10x2.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de dos huevos…"
+    },
+    "ver.hook1.10x3": {
+      "file": "ver.hook1.10x3.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de tres huevos…"
+    },
+    "ver.hook1.10x4": {
+      "file": "ver.hook1.10x4.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de cuatro huevos…"
+    },
+    "ver.hook1.10x5": {
+      "file": "ver.hook1.10x5.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de cinco huevos…"
+    },
+    "ver.hook1.10x6": {
+      "file": "ver.hook1.10x6.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de seis huevos…"
+    },
+    "ver.hook1.10x7": {
+      "file": "ver.hook1.10x7.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de siete huevos…"
+    },
+    "ver.hook1.10x8": {
+      "file": "ver.hook1.10x8.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de ocho huevos…"
+    },
+    "ver.hook1.10x9": {
+      "file": "ver.hook1.10x9.mp3",
+      "text": "¡Hola! Soy Diezito. Diez cajitas de nueve huevos…"
+    },
+    "ver.hook1.1x1": {
+      "file": "ver.hook1.1x1.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de un huevo…"
+    },
+    "ver.hook1.1x10": {
+      "file": "ver.hook1.1x10.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de diez huevos…"
+    },
+    "ver.hook1.1x2": {
+      "file": "ver.hook1.1x2.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de dos huevos…"
+    },
+    "ver.hook1.1x3": {
+      "file": "ver.hook1.1x3.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de tres huevos…"
+    },
+    "ver.hook1.1x4": {
+      "file": "ver.hook1.1x4.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de cuatro huevos…"
+    },
+    "ver.hook1.1x5": {
+      "file": "ver.hook1.1x5.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de cinco huevos…"
+    },
+    "ver.hook1.1x6": {
+      "file": "ver.hook1.1x6.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de seis huevos…"
+    },
+    "ver.hook1.1x7": {
+      "file": "ver.hook1.1x7.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de siete huevos…"
+    },
+    "ver.hook1.1x8": {
+      "file": "ver.hook1.1x8.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de ocho huevos…"
+    },
+    "ver.hook1.1x9": {
+      "file": "ver.hook1.1x9.mp3",
+      "text": "¡Hola! Soy Unito. Una cajita de nueve huevos…"
+    },
+    "ver.hook1.2x1": {
+      "file": "ver.hook1.2x1.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de un huevo…"
+    },
+    "ver.hook1.2x10": {
+      "file": "ver.hook1.2x10.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de diez huevos…"
+    },
+    "ver.hook1.2x2": {
+      "file": "ver.hook1.2x2.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de dos huevos…"
+    },
+    "ver.hook1.2x3": {
+      "file": "ver.hook1.2x3.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de tres huevos…"
+    },
+    "ver.hook1.2x4": {
+      "file": "ver.hook1.2x4.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de cuatro huevos…"
+    },
+    "ver.hook1.2x5": {
+      "file": "ver.hook1.2x5.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de cinco huevos…"
+    },
+    "ver.hook1.2x6": {
+      "file": "ver.hook1.2x6.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de seis huevos…"
+    },
+    "ver.hook1.2x7": {
+      "file": "ver.hook1.2x7.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de siete huevos…"
+    },
+    "ver.hook1.2x8": {
+      "file": "ver.hook1.2x8.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de ocho huevos…"
+    },
+    "ver.hook1.2x9": {
+      "file": "ver.hook1.2x9.mp3",
+      "text": "¡Hola! Soy Dosito. Dos cajitas de nueve huevos…"
+    },
+    "ver.hook1.3x1": {
+      "file": "ver.hook1.3x1.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de un huevo…"
+    },
+    "ver.hook1.3x10": {
+      "file": "ver.hook1.3x10.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de diez huevos…"
+    },
+    "ver.hook1.3x2": {
+      "file": "ver.hook1.3x2.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de dos huevos…"
+    },
+    "ver.hook1.3x3": {
+      "file": "ver.hook1.3x3.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de tres huevos…"
+    },
+    "ver.hook1.3x4": {
+      "file": "ver.hook1.3x4.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de cuatro huevos…"
+    },
+    "ver.hook1.3x5": {
+      "file": "ver.hook1.3x5.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de cinco huevos…"
+    },
+    "ver.hook1.3x6": {
+      "file": "ver.hook1.3x6.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de seis huevos…"
+    },
+    "ver.hook1.3x7": {
+      "file": "ver.hook1.3x7.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de siete huevos…"
+    },
+    "ver.hook1.3x8": {
+      "file": "ver.hook1.3x8.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de ocho huevos…"
+    },
+    "ver.hook1.3x9": {
+      "file": "ver.hook1.3x9.mp3",
+      "text": "¡Hola! Soy Trío. Tres cajitas de nueve huevos…"
+    },
+    "ver.hook1.4x1": {
+      "file": "ver.hook1.4x1.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de un huevo…"
+    },
+    "ver.hook1.4x10": {
+      "file": "ver.hook1.4x10.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de diez huevos…"
+    },
+    "ver.hook1.4x2": {
+      "file": "ver.hook1.4x2.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de dos huevos…"
+    },
+    "ver.hook1.4x3": {
+      "file": "ver.hook1.4x3.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de tres huevos…"
+    },
+    "ver.hook1.4x4": {
+      "file": "ver.hook1.4x4.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de cuatro huevos…"
+    },
+    "ver.hook1.4x5": {
+      "file": "ver.hook1.4x5.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de cinco huevos…"
+    },
+    "ver.hook1.4x6": {
+      "file": "ver.hook1.4x6.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de seis huevos…"
+    },
+    "ver.hook1.4x7": {
+      "file": "ver.hook1.4x7.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de siete huevos…"
+    },
+    "ver.hook1.4x8": {
+      "file": "ver.hook1.4x8.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de ocho huevos…"
+    },
+    "ver.hook1.4x9": {
+      "file": "ver.hook1.4x9.mp3",
+      "text": "¡Hola! Soy Cuatrito. Cuatro cajitas de nueve huevos…"
+    },
+    "ver.hook1.5x1": {
+      "file": "ver.hook1.5x1.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de un huevo…"
+    },
+    "ver.hook1.5x10": {
+      "file": "ver.hook1.5x10.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de diez huevos…"
+    },
+    "ver.hook1.5x2": {
+      "file": "ver.hook1.5x2.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de dos huevos…"
+    },
+    "ver.hook1.5x3": {
+      "file": "ver.hook1.5x3.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de tres huevos…"
+    },
+    "ver.hook1.5x4": {
+      "file": "ver.hook1.5x4.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de cuatro huevos…"
+    },
+    "ver.hook1.5x5": {
+      "file": "ver.hook1.5x5.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de cinco huevos…"
+    },
+    "ver.hook1.5x6": {
+      "file": "ver.hook1.5x6.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de seis huevos…"
+    },
+    "ver.hook1.5x7": {
+      "file": "ver.hook1.5x7.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de siete huevos…"
+    },
+    "ver.hook1.5x8": {
+      "file": "ver.hook1.5x8.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de ocho huevos…"
+    },
+    "ver.hook1.5x9": {
+      "file": "ver.hook1.5x9.mp3",
+      "text": "¡Hola! Soy Cinquito. Cinco cajitas de nueve huevos…"
+    },
+    "ver.hook1.6x1": {
+      "file": "ver.hook1.6x1.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de un huevo…"
+    },
+    "ver.hook1.6x10": {
+      "file": "ver.hook1.6x10.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de diez huevos…"
+    },
+    "ver.hook1.6x2": {
+      "file": "ver.hook1.6x2.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de dos huevos…"
+    },
+    "ver.hook1.6x3": {
+      "file": "ver.hook1.6x3.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de tres huevos…"
+    },
+    "ver.hook1.6x4": {
+      "file": "ver.hook1.6x4.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de cuatro huevos…"
+    },
+    "ver.hook1.6x5": {
+      "file": "ver.hook1.6x5.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de cinco huevos…"
+    },
+    "ver.hook1.6x6": {
+      "file": "ver.hook1.6x6.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de seis huevos…"
+    },
+    "ver.hook1.6x7": {
+      "file": "ver.hook1.6x7.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de siete huevos…"
+    },
+    "ver.hook1.6x8": {
+      "file": "ver.hook1.6x8.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de ocho huevos…"
+    },
+    "ver.hook1.6x9": {
+      "file": "ver.hook1.6x9.mp3",
+      "text": "¡Hola! Soy Seisito. Seis cajitas de nueve huevos…"
+    },
+    "ver.hook1.7x1": {
+      "file": "ver.hook1.7x1.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de un huevo…"
+    },
+    "ver.hook1.7x10": {
+      "file": "ver.hook1.7x10.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de diez huevos…"
+    },
+    "ver.hook1.7x2": {
+      "file": "ver.hook1.7x2.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de dos huevos…"
+    },
+    "ver.hook1.7x3": {
+      "file": "ver.hook1.7x3.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de tres huevos…"
+    },
+    "ver.hook1.7x4": {
+      "file": "ver.hook1.7x4.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de cuatro huevos…"
+    },
+    "ver.hook1.7x5": {
+      "file": "ver.hook1.7x5.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de cinco huevos…"
+    },
+    "ver.hook1.7x6": {
+      "file": "ver.hook1.7x6.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de seis huevos…"
+    },
+    "ver.hook1.7x7": {
+      "file": "ver.hook1.7x7.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de siete huevos…"
+    },
+    "ver.hook1.7x8": {
+      "file": "ver.hook1.7x8.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de ocho huevos…"
+    },
+    "ver.hook1.7x9": {
+      "file": "ver.hook1.7x9.mp3",
+      "text": "¡Hola! Soy Sietito. Siete cajitas de nueve huevos…"
+    },
+    "ver.hook1.8x1": {
+      "file": "ver.hook1.8x1.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de un huevo…"
+    },
+    "ver.hook1.8x10": {
+      "file": "ver.hook1.8x10.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de diez huevos…"
+    },
+    "ver.hook1.8x2": {
+      "file": "ver.hook1.8x2.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de dos huevos…"
+    },
+    "ver.hook1.8x3": {
+      "file": "ver.hook1.8x3.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de tres huevos…"
+    },
+    "ver.hook1.8x4": {
+      "file": "ver.hook1.8x4.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de cuatro huevos…"
+    },
+    "ver.hook1.8x5": {
+      "file": "ver.hook1.8x5.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de cinco huevos…"
+    },
+    "ver.hook1.8x6": {
+      "file": "ver.hook1.8x6.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de seis huevos…"
+    },
+    "ver.hook1.8x7": {
+      "file": "ver.hook1.8x7.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de siete huevos…"
+    },
+    "ver.hook1.8x8": {
+      "file": "ver.hook1.8x8.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de ocho huevos…"
+    },
+    "ver.hook1.8x9": {
+      "file": "ver.hook1.8x9.mp3",
+      "text": "¡Hola! Soy Ochito. Ocho cajitas de nueve huevos…"
+    },
+    "ver.hook1.9x1": {
+      "file": "ver.hook1.9x1.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de un huevo…"
+    },
+    "ver.hook1.9x10": {
+      "file": "ver.hook1.9x10.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de diez huevos…"
+    },
+    "ver.hook1.9x2": {
+      "file": "ver.hook1.9x2.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de dos huevos…"
+    },
+    "ver.hook1.9x3": {
+      "file": "ver.hook1.9x3.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de tres huevos…"
+    },
+    "ver.hook1.9x4": {
+      "file": "ver.hook1.9x4.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de cuatro huevos…"
+    },
+    "ver.hook1.9x5": {
+      "file": "ver.hook1.9x5.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de cinco huevos…"
+    },
+    "ver.hook1.9x6": {
+      "file": "ver.hook1.9x6.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de seis huevos…"
+    },
+    "ver.hook1.9x7": {
+      "file": "ver.hook1.9x7.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de siete huevos…"
+    },
+    "ver.hook1.9x8": {
+      "file": "ver.hook1.9x8.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de ocho huevos…"
+    },
+    "ver.hook1.9x9": {
+      "file": "ver.hook1.9x9.mp3",
+      "text": "¡Hola! Soy Nuevito. Nueve cajitas de nueve huevos…"
+    },
+    "ver.total1.10x1": {
+      "file": "ver.total1.10x1.mp3",
+      "text": "¡Diez! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x10": {
+      "file": "ver.total1.10x10.mp3",
+      "text": "¡Cien! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x2": {
+      "file": "ver.total1.10x2.mp3",
+      "text": "¡Veinte! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x3": {
+      "file": "ver.total1.3x10.mp3",
+      "text": "¡Treinta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x4": {
+      "file": "ver.total1.10x4.mp3",
+      "text": "¡Cuarenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x5": {
+      "file": "ver.total1.10x5.mp3",
+      "text": "¡Cincuenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x6": {
+      "file": "ver.total1.10x6.mp3",
+      "text": "¡Sesenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x7": {
+      "file": "ver.total1.10x7.mp3",
+      "text": "¡Setenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x8": {
+      "file": "ver.total1.10x8.mp3",
+      "text": "¡Ochenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.10x9": {
+      "file": "ver.total1.10x9.mp3",
+      "text": "¡Noventa! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x1": {
+      "file": "ver.total1.1x1.mp3",
+      "text": "¡Uno! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x10": {
+      "file": "ver.total1.10x1.mp3",
+      "text": "¡Diez! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x2": {
+      "file": "ver.total1.1x2.mp3",
+      "text": "¡Dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x3": {
+      "file": "ver.total1.3x1.mp3",
+      "text": "¡Tres! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x4": {
+      "file": "ver.total1.1x4.mp3",
+      "text": "¡Cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x5": {
+      "file": "ver.total1.1x5.mp3",
+      "text": "¡Cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x6": {
+      "file": "ver.total1.3x2.mp3",
+      "text": "¡Seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x7": {
+      "file": "ver.total1.1x7.mp3",
+      "text": "¡Siete! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x8": {
+      "file": "ver.total1.1x8.mp3",
+      "text": "¡Ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.1x9": {
+      "file": "ver.total1.3x3.mp3",
+      "text": "¡Nueve! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x1": {
+      "file": "ver.total1.1x2.mp3",
+      "text": "¡Dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x10": {
+      "file": "ver.total1.10x2.mp3",
+      "text": "¡Veinte! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x2": {
+      "file": "ver.total1.1x4.mp3",
+      "text": "¡Cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x3": {
+      "file": "ver.total1.3x2.mp3",
+      "text": "¡Seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x4": {
+      "file": "ver.total1.1x8.mp3",
+      "text": "¡Ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x5": {
+      "file": "ver.total1.10x1.mp3",
+      "text": "¡Diez! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x6": {
+      "file": "ver.total1.3x4.mp3",
+      "text": "¡Doce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x7": {
+      "file": "ver.total1.2x7.mp3",
+      "text": "¡Catorce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x8": {
+      "file": "ver.total1.2x8.mp3",
+      "text": "¡Dieciséis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.2x9": {
+      "file": "ver.total1.3x6.mp3",
+      "text": "¡Dieciocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x1": {
+      "file": "ver.total1.3x1.mp3",
+      "text": "¡Tres! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x10": {
+      "file": "ver.total1.3x10.mp3",
+      "text": "¡Treinta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x2": {
+      "file": "ver.total1.3x2.mp3",
+      "text": "¡Seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x3": {
+      "file": "ver.total1.3x3.mp3",
+      "text": "¡Nueve! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x4": {
+      "file": "ver.total1.3x4.mp3",
+      "text": "¡Doce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x5": {
+      "file": "ver.total1.3x5.mp3",
+      "text": "¡Quince! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x6": {
+      "file": "ver.total1.3x6.mp3",
+      "text": "¡Dieciocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x7": {
+      "file": "ver.total1.3x7.mp3",
+      "text": "¡Veintiuno! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x8": {
+      "file": "ver.total1.3x8.mp3",
+      "text": "¡Veinticuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.3x9": {
+      "file": "ver.total1.3x9.mp3",
+      "text": "¡Veintisiete! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x1": {
+      "file": "ver.total1.1x4.mp3",
+      "text": "¡Cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x10": {
+      "file": "ver.total1.10x4.mp3",
+      "text": "¡Cuarenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x2": {
+      "file": "ver.total1.1x8.mp3",
+      "text": "¡Ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x3": {
+      "file": "ver.total1.3x4.mp3",
+      "text": "¡Doce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x4": {
+      "file": "ver.total1.2x8.mp3",
+      "text": "¡Dieciséis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x5": {
+      "file": "ver.total1.10x2.mp3",
+      "text": "¡Veinte! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x6": {
+      "file": "ver.total1.3x8.mp3",
+      "text": "¡Veinticuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x7": {
+      "file": "ver.total1.4x7.mp3",
+      "text": "¡Veintiocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x8": {
+      "file": "ver.total1.4x8.mp3",
+      "text": "¡Treinta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.4x9": {
+      "file": "ver.total1.4x9.mp3",
+      "text": "¡Treinta y seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x1": {
+      "file": "ver.total1.1x5.mp3",
+      "text": "¡Cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x10": {
+      "file": "ver.total1.10x5.mp3",
+      "text": "¡Cincuenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x2": {
+      "file": "ver.total1.10x1.mp3",
+      "text": "¡Diez! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x3": {
+      "file": "ver.total1.3x5.mp3",
+      "text": "¡Quince! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x4": {
+      "file": "ver.total1.10x2.mp3",
+      "text": "¡Veinte! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x5": {
+      "file": "ver.total1.5x5.mp3",
+      "text": "¡Veinticinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x6": {
+      "file": "ver.total1.3x10.mp3",
+      "text": "¡Treinta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x7": {
+      "file": "ver.total1.5x7.mp3",
+      "text": "¡Treinta y cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x8": {
+      "file": "ver.total1.10x4.mp3",
+      "text": "¡Cuarenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.5x9": {
+      "file": "ver.total1.5x9.mp3",
+      "text": "¡Cuarenta y cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x1": {
+      "file": "ver.total1.3x2.mp3",
+      "text": "¡Seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x10": {
+      "file": "ver.total1.10x6.mp3",
+      "text": "¡Sesenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x2": {
+      "file": "ver.total1.3x4.mp3",
+      "text": "¡Doce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x3": {
+      "file": "ver.total1.3x6.mp3",
+      "text": "¡Dieciocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x4": {
+      "file": "ver.total1.3x8.mp3",
+      "text": "¡Veinticuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x5": {
+      "file": "ver.total1.3x10.mp3",
+      "text": "¡Treinta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x6": {
+      "file": "ver.total1.4x9.mp3",
+      "text": "¡Treinta y seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x7": {
+      "file": "ver.total1.6x7.mp3",
+      "text": "¡Cuarenta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x8": {
+      "file": "ver.total1.6x8.mp3",
+      "text": "¡Cuarenta y ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.6x9": {
+      "file": "ver.total1.6x9.mp3",
+      "text": "¡Cincuenta y cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x1": {
+      "file": "ver.total1.1x7.mp3",
+      "text": "¡Siete! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x10": {
+      "file": "ver.total1.10x7.mp3",
+      "text": "¡Setenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x2": {
+      "file": "ver.total1.2x7.mp3",
+      "text": "¡Catorce! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x3": {
+      "file": "ver.total1.3x7.mp3",
+      "text": "¡Veintiuno! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x4": {
+      "file": "ver.total1.4x7.mp3",
+      "text": "¡Veintiocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x5": {
+      "file": "ver.total1.5x7.mp3",
+      "text": "¡Treinta y cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x6": {
+      "file": "ver.total1.6x7.mp3",
+      "text": "¡Cuarenta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x7": {
+      "file": "ver.total1.7x7.mp3",
+      "text": "¡Cuarenta y nueve! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x8": {
+      "file": "ver.total1.7x8.mp3",
+      "text": "¡Cincuenta y seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.7x9": {
+      "file": "ver.total1.7x9.mp3",
+      "text": "¡Sesenta y tres! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x1": {
+      "file": "ver.total1.1x8.mp3",
+      "text": "¡Ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x10": {
+      "file": "ver.total1.10x8.mp3",
+      "text": "¡Ochenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x2": {
+      "file": "ver.total1.2x8.mp3",
+      "text": "¡Dieciséis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x3": {
+      "file": "ver.total1.3x8.mp3",
+      "text": "¡Veinticuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x4": {
+      "file": "ver.total1.4x8.mp3",
+      "text": "¡Treinta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x5": {
+      "file": "ver.total1.10x4.mp3",
+      "text": "¡Cuarenta! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x6": {
+      "file": "ver.total1.6x8.mp3",
+      "text": "¡Cuarenta y ocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x7": {
+      "file": "ver.total1.7x8.mp3",
+      "text": "¡Cincuenta y seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x8": {
+      "file": "ver.total1.8x8.mp3",
+      "text": "¡Sesenta y cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.8x9": {
+      "file": "ver.total1.8x9.mp3",
+      "text": "¡Setenta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x1": {
+      "file": "ver.total1.3x3.mp3",
+      "text": "¡Nueve! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x10": {
+      "file": "ver.total1.10x9.mp3",
+      "text": "¡Noventa! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x2": {
+      "file": "ver.total1.3x6.mp3",
+      "text": "¡Dieciocho! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x3": {
+      "file": "ver.total1.3x9.mp3",
+      "text": "¡Veintisiete! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x4": {
+      "file": "ver.total1.4x9.mp3",
+      "text": "¡Treinta y seis! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x5": {
+      "file": "ver.total1.5x9.mp3",
+      "text": "¡Cuarenta y cinco! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x6": {
+      "file": "ver.total1.6x9.mp3",
+      "text": "¡Cincuenta y cuatro! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x7": {
+      "file": "ver.total1.7x9.mp3",
+      "text": "¡Sesenta y tres! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x8": {
+      "file": "ver.total1.8x9.mp3",
+      "text": "¡Setenta y dos! ¡Lo has clavado, equipo!"
+    },
+    "ver.total1.9x9": {
+      "file": "ver.total1.9x9.mp3",
+      "text": "¡Ochenta y uno! ¡Lo has clavado, equipo!"
+    },
+    "ver.yourTurn.0": {
+      "file": "ver.yourTurn.0.mp3",
+      "text": "¡Cuenta tú! ¿Cuántos huevos hay en total?"
+    },
+    "ver.yourTurn.1": {
+      "file": "ver.yourTurn.1.mp3",
+      "text": "Ahora te toca a ti: ¿cuánto es?"
+    },
+    "ver.yourTurn.2": {
+      "file": "ver.yourTurn.2.mp3",
+      "text": "¡Tu turno! Dilo en voz alta: ¿cuántos son?"
     }
   }
 }

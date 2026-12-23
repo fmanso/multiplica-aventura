@@ -79,6 +79,17 @@ function groupsPhrase(a: number, b: number): string {
   return `${a === 1 ? 'Un grupo' : `${cap(numberWord(a))} grupos`} de ${numberWord(b)}…`;
 }
 
+function groupsLower(a: number, b: number): string {
+  return `${a === 1 ? 'un grupo' : `${numberWord(a)} grupos`} de ${numberWord(b)}…`;
+}
+
+/** "Tres cajitas de cuatro huevos…" / "Una cajita de un huevo…" */
+function cajasPhrase(a: number, b: number): string {
+  const cajas = a === 1 ? 'Una cajita' : `${cap(numberWord(a))} cajitas`;
+  const huevos = b === 1 ? 'un huevo' : `${numberWord(b)} huevos`;
+  return `${cajas} de ${huevos}…`;
+}
+
 function filasPhrase(a: number, b: number): string {
   const rows = a === 1 ? 'Una fila' : `${cap(numberWord(a))} filas`;
   const cols = b === 1 ? 'una columna' : `${numberWord(b)} columnas`;
@@ -93,6 +104,8 @@ export interface DragonCopy {
   eggName: string;
   /** Una línea para la ficha de la guardería. */
   description: string;
+  /** Su "poder" de carta coleccionable (p. ej. "El dragón que agrupa de 3 en 3."). */
+  power: string;
 }
 
 /** Los diez dragones, uno por tabla ×1..×10. */
@@ -102,60 +115,70 @@ export const dragonCopies: Record<number, DragonCopy> = {
     nickname: 'el de los unos',
     eggName: 'Huevo de los unos',
     description: 'Un dragón pequeñito que siempre va de uno en uno.',
+    power: 'El dragón que suma de 1 en 1.',
   },
   2: {
     name: 'Dosito',
     nickname: 'el de los doses',
     eggName: 'Huevo de los doses',
     description: 'Dos cuernos, dos alas y muchas ganas de jugar en parejas.',
+    power: 'El dragón que reparte en parejas de 2.',
   },
   3: {
     name: 'Trío',
     nickname: 'el de los tríos',
     eggName: 'Huevo de los tríos',
     description: 'Le encanta agrupar sus huevos de tres en tres.',
+    power: 'El dragón que agrupa de 3 en 3.',
   },
   4: {
     name: 'Cuatrito',
     nickname: 'el de los cuatros',
     eggName: 'Huevo de los cuatros',
     description: 'Cuatro púas en el lomo y un corazón enorme.',
+    power: 'El dragón que forma escuadrones de 4.',
   },
   5: {
     name: 'Cinquito',
     nickname: 'el de los cincos',
     eggName: 'Huevo de los cincos',
     description: 'Su cola brilla como una estrella de cinco puntas.',
+    power: 'El dragón que cuenta de 5 en 5.',
   },
   6: {
     name: 'Seisito',
     nickname: 'el de los seises',
     eggName: 'Huevo de los seises',
     description: 'Tiene seis lunares y cuenta de seis en seis.',
+    power: 'El dragón que junta 6 lunares en cada vuelo.',
   },
   7: {
     name: 'Sietito',
     nickname: 'el de los sietes',
     eggName: 'Huevo de los sietes',
     description: 'Unas alas enormes para planear por siete colinas.',
+    power: 'El dragón que planea en grupos de 7.',
   },
   8: {
     name: 'Ochito',
     nickname: 'el de los ochos',
     eggName: 'Huevo de los ochos',
     description: 'Dos orejas redondas que todo lo escuchan.',
+    power: 'El dragón que reparte de 8 en 8.',
   },
   9: {
     name: 'Nuevito',
     nickname: 'el de los nueves',
     eggName: 'Huevo de los nueves',
     description: 'Su cuerno en espiral brilla como una nube.',
+    power: 'El dragón que enrosca 9 huevos en espiral.',
   },
   10: {
     name: 'Diezito',
     nickname: 'el de los dieces',
     eggName: 'Huevo de los dieces',
     description: 'Lleva una corona dorada y cuenta hasta diez.',
+    power: 'El dragón que corona grupos de 10.',
   },
 };
 
@@ -206,6 +229,11 @@ export const es = {
     eggReady: (ready: number) => `${ready}/10 huevos`,
     cardAria: (table: number, name: string, state: string, mastery: string, recommended: boolean) =>
       `Tabla del ${table}, ${name}: ${state}. ${mastery}.${recommended ? ' Siguiente recomendado.' : ''} Toca para jugar.`,
+    worldAria: 'Camino de la isla con diez paradas, una por tabla',
+    flagLabel: '¡Siguiente!',
+    stopLabel: (index: number) => `Parada ${index} de 10`,
+    eggPedestal: (ready: number) => (ready === 0 ? 'Huevo por nacer' : `${ready} de 10 huevos`),
+    dragonOnPath: (name: string) => `${name} te espera`,
   },
   dragons: dragonCopies,
   steps: {
@@ -230,6 +258,53 @@ export const es = {
       a === 1 ? `Un grupo de ${b} huevos` : `${cap(numberWord(a))} grupos de ${b} huevos`,
     arrayAria: (b: number, a = 3) => `${filasPhrase(a, b)}: ${a * b} huevos en total`,
     nextAriaLabel: 'Siguiente huevo',
+    again: 'Otra vez',
+    againAria: 'Ver y escuchar la explicación otra vez',
+    beatHook: '1 · ¡Mira!',
+    beatCount: '2 · Contamos juntos',
+    beatTurn: '3 · ¡Cuenta tú!',
+    beatReveal: '¡Lo tienes!',
+    beatArray: 'La cuadrícula',
+    storyAria: (step: number, total: number) => `Explicación en ${total} pasos: paso ${step}`,
+    yourTurnBadge: '¡Cuenta tú!',
+    yourTurnHint: '¿Cuántos huevos hay? Dilo en voz alta',
+    turnChip: 'Tu turno',
+    hook0: (a: number, b: number) => `¡Mira, mira! ${cajasPhrase(a, b)}`,
+    hook1: (a: number, b: number) => `¡Hola! Soy ${dragonCopies[a]?.name ?? 'tu dragón'}. ${cajasPhrase(a, b)}`,
+    count1: (a: number, b: number) => `¡A contar! ${cap(groupsLower(a, b))}`,
+    count2: (a: number, b: number) => `Contamos juntos: ${groupsLower(a, b)}`,
+    total1: (total: number) => `¡${cap(numberWord(total))}! ¡Lo has clavado, equipo!`,
+    yourTurn: [
+      '¡Cuenta tú! ¿Cuántos huevos hay en total?',
+      'Ahora te toca a ti: ¿cuánto es?',
+      '¡Tu turno! Dilo en voz alta: ¿cuántos son?',
+    ],
+    replayHint: 'Puedes verlo otra vez cuando quieras',
+  },
+  racha: {
+    badge: '¡Racha!',
+    line: (streak: number) => `¡${streak} aciertos seguidos!`,
+    aria: (streak: number) => `¡Racha de ${streak} aciertos seguidos!`,
+    lines: [
+      '¡Racha! ¡Tres seguidas! ¡Qué bien lo haces!',
+      '¡Tres de tres! ¡Racha increíble!',
+      '¡Racha! Tres aciertos seguidos. ¡Sigue así!',
+    ],
+  },
+  praise: {
+    correct: '¡Muy bien!',
+    lines: [
+      '¡Muy bien!',
+      '¡Genial! ¡Lo tienes!',
+      '¡Correcto! ¡Eres increíble!',
+      '¡Sííí! ¡Muy bien!',
+      '¡Perfecto! Sigue así.',
+    ],
+  },
+  dragonVoice: {
+    cheer: '¡Bien hecho, equipo!',
+    bravo: '¡Bravo, bravo! ¡Me encanta!',
+    oops: '¡Casi! Vamos a intentarlo otra vez.',
   },
   construir: {
     title: 'Coloca los huevos',
@@ -276,6 +351,7 @@ export const es = {
     optionAria: (value: number) => `Respuesta ${value}`,
     correct: '¡Muy bien!',
     retry: '¡Casi! Mira otra vez.',
+    retrySoft: 'Casi, casi. Respira y prueba otra vez.',
     hint1: (b: number, a = 3) => (a === 1 ? `Mira: 1 grupo de ${b}` : `Mira: ${a} grupos de ${b}`),
     hint1Speak: (b: number, a = 3) =>
       `Mira: ${a === 1 ? 'un grupo' : `${numberWord(a)} grupos`} de ${numberWord(b)}`,
@@ -299,6 +375,11 @@ export const es = {
     chooseTable: 'Elegir otra tabla',
     skip: 'Saltar fiesta',
     skipAria: 'Saltar la fiesta de eclosión',
+    cardTitle: (name: string) => `Tu carta de ${name}`,
+    cardBadge: '¡Nueva carta!',
+    cardHint: 'Ya está en tu colección de la guardería.',
+    cardPowerLabel: 'Su poder',
+    cardLine: () => '¡Nueva carta para tu colección!',
   },
   resumen: {
     title: '¡Genial!',
@@ -307,6 +388,12 @@ export const es = {
     ready: (n: number) => `${n} de 10 huevos listos`,
     mastered: (n: number) => `${n} de 10 ya dominadas`,
     tableDone: (table: number, name: string) => `Tabla del ${table} · ${name}`,
+    highfiveTitle: '¡Choca esos cinco!',
+    highfive: [
+      '¡Choca esos cinco! Lo has hecho genial.',
+      '¡Choca esos cinco! Tu dragón está muy orgulloso.',
+    ],
+    highfiveAria: (name: string) => `${name} te choca esos cinco`,
     playAgain: 'Jugar otra vez',
     replayTable: (table: number) => `Jugar otra vez × ${table}`,
     nextRecommended: (table: number, name: string) => `Seguir con × ${table}: ${name}`,
@@ -338,6 +425,11 @@ export const es = {
     detailHatched: (mastered: number) => `¡Ya nació! ${mastered} de 10 dominadas`,
     detailEgg: (ready: number) => (ready === 0 ? 'Por nacer: 0 de 10 huevos listos' : `${ready} de 10 huevos listos`),
     detailEggHint: 'Cuando los 10 huevos estén listos, nacerá tu dragón.',
+    powerLabel: 'Su poder',
+    cardLabel: 'Carta de dragón',
+    cardBadge: 'Carta conseguida',
+    cardAria: (name: string) => `Carta de ${name}`,
+    powerAria: (name: string, power: string) => `${name}: ${power}`,
     seeTable: 'Ver su tabla',
     hideTable: 'Ocultar tabla',
     tableAria: (table: number) => `Tabla del ${table} del 1 al 10`,
@@ -355,7 +447,7 @@ export const es = {
     listenVoice: 'Escuchar voz',
     listenVoiceAria: 'Escuchar una muestra de la voz del juego',
     listenVoiceHint: 'Una muestra de la voz del juego',
-    previewSpeak: '¡Hola! Vamos a jugar con los números. Tres grupos de cuatro… ¡doce!',
+    previewSpeak: '¡Hola! Vamos a jugar con los números. Tres cajitas de cuatro huevos… ¡Doce! ¡Lo has clavado!',
     sound: 'Sonidos',
     soundHint: 'Sonidos suaves del juego',
     motion: 'Movimiento reducido',

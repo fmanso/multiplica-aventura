@@ -18,6 +18,7 @@ import {
 import {
   DEFAULT_PROVIDER,
   DEFAULT_VOICE,
+  EDGE_DRAGON_VOICE,
   EDGE_STYLES,
   buildCatalog,
   createEdgeWorker,
@@ -181,7 +182,7 @@ describe('catálogo del generador y runtime coinciden', () => {
   const allCatalog = buildCatalog({ allTables: true });
 
   it('el set por defecto cubre todo lo alcanzable del ×3', () => {
-    expect(defaultCatalog).toHaveLength(151);
+    expect(defaultCatalog).toHaveLength(218);
     const keys = new Set(defaultCatalog.map((entry: { key: string }) => entry.key));
     for (const key of FIXED_VOICE_KEYS) expect(keys.has(key)).toBe(true);
     expect(keys.has('hatch.3')).toBe(true);
@@ -217,7 +218,7 @@ describe('catálogo del generador y runtime coinciden', () => {
   });
 
   it('textos idénticos comparten mp3 (deduplicación) sin mezclar textos distintos', () => {
-    expect(new Set(defaultCatalog.map((entry: { file: string }) => entry.file)).size).toBe(151);
+    expect(new Set(defaultCatalog.map((entry: { file: string }) => entry.file)).size).toBe(218);
     const texts = new Set(allCatalog.map((entry: { text: string }) => entry.text));
     const files = new Set(allCatalog.map((entry: { file: string }) => entry.file));
     expect(files.size).toBe(texts.size);
@@ -241,20 +242,33 @@ describe('catálogo del generador y runtime coinciden', () => {
   it('edge-tts es el proveedor por defecto con Elvira y estilos suaves/vivos', () => {
     expect(DEFAULT_PROVIDER).toBe('edge');
     expect(DEFAULT_VOICE).toBe('es-ES-ElviraNeural');
-    expect(EDGE_STYLES.narrator.rate).toBe('-4%');
-    expect(EDGE_STYLES.narrator.pitch).toBe('+4Hz');
-    expect(EDGE_STYLES.celebrate.rate).toBe('+6%');
-    expect(EDGE_STYLES.celebrate.pitch).toBe('+10Hz');
-    expect(EDGE_STYLES.gentle.rate).toBe('-6%');
+    // Narradora más viva que en M3 (−4% / +4Hz → +2% / +8Hz) y celebración aún más alegre.
+    expect(EDGE_STYLES.narrator.rate).toBe('+2%');
+    expect(EDGE_STYLES.narrator.pitch).toBe('+8Hz');
+    expect(EDGE_STYLES.story.rate).toBe('+5%');
+    expect(EDGE_STYLES.story.pitch).toBe('+10Hz');
+    expect(EDGE_STYLES.celebrate.rate).toBe('+8%');
+    expect(EDGE_STYLES.celebrate.pitch).toBe('+13Hz');
+    expect(EDGE_STYLES.gentle.rate).toBe('-4%');
+    // El dragón tiene su propia voz (Ximena, más aguda y juguetona).
+    expect(EDGE_DRAGON_VOICE).toBe('es-ES-XimenaNeural');
+    expect(EDGE_STYLES.dragon.voice).toBe('es-ES-XimenaNeural');
+    expect(EDGE_STYLES.dragonParty.voice).toBe('es-ES-XimenaNeural');
+    expect(EDGE_STYLES.dragonSoft.voice).toBe('es-ES-XimenaNeural');
+    expect(EDGE_STYLES.narrator.voice).toBe('es-ES-ElviraNeural');
+    expect(EDGE_STYLES.celebrate.voice).toBe('es-ES-ElviraNeural');
   });
 
   it('--all-tables añade ×1..×10 (question/groups incluidas) y todos los dragones', () => {
-    expect(allCatalog).toHaveLength(1060);
+    expect(allCatalog).toHaveLength(1577);
     const keys = new Set(allCatalog.map((entry: { key: string }) => entry.key));
     for (let a = 1; a <= 10; a += 1) {
       for (let b = 1; b <= 10; b += 1) {
         expect(keys.has(`question.${a}x${b}`)).toBe(true);
         expect(keys.has(`groups.${a}x${b}`)).toBe(true);
+        for (const key of ['ver.hook0', 'ver.hook1', 'ver.count1', 'ver.count2', 'ver.total1']) {
+          expect(keys.has(`${key}.${a}x${b}`)).toBe(true);
+        }
       }
       expect(keys.has(`hatch.${a}`)).toBe(true);
     }
@@ -262,6 +276,18 @@ describe('catálogo del generador y runtime coinciden', () => {
     expect(q?.text).toBe('¿Cuánto es siete por ocho?');
     const g = allCatalog.find((entry: { key: string }) => entry.key === 'groups.5x6');
     expect(g?.text).toBe('Cinco grupos de seis…');
+    const hook = allCatalog.find((entry: { key: string }) => entry.key === 'ver.hook0.3x4');
+    expect(hook?.text).toBe('¡Mira, mira! Tres cajitas de cuatro huevos…');
+    expect(hook?.style).toBe('dragon');
+    const hook1 = allCatalog.find((entry: { key: string }) => entry.key === 'ver.hook1.1x1');
+    expect(hook1?.text).toBe('¡Hola! Soy Unito. Una cajita de un huevo…');
+    const count1 = allCatalog.find((entry: { key: string }) => entry.key === 'ver.count1.1x4');
+    expect(count1?.text).toBe('¡A contar! Un grupo de cuatro…');
+    const count2 = allCatalog.find((entry: { key: string }) => entry.key === 'ver.count2.10x10');
+    expect(count2?.text).toBe('Contamos juntos: diez grupos de diez…');
+    const total1 = allCatalog.find((entry: { key: string }) => entry.key === 'ver.total1.3x4');
+    expect(total1?.text).toBe('¡Doce! ¡Lo has clavado, equipo!');
+    expect(total1?.style).toBe('dragonParty');
   });
 
   it('todas las claves usadas por la UI existen en el catálogo', () => {
@@ -278,15 +304,13 @@ describe('catálogo del generador y runtime coinciden', () => {
         'build.hintShort',
         'build.instruction',
         'build.success',
-        'exclaim',
-        'groups',
+        'dragon.oops',
         'hatch',
+        'hatch.card',
         'hint.count',
         'hint.groups',
         'hint.solution',
-        'praise.correct',
         'question',
-        'retry.tryAgain',
         'settings.preview',
         'settings.voiceOn',
         'summary.complete',

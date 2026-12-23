@@ -16,18 +16,40 @@ export const VOICE_DIR = 'voice/es/';
 /** Claves fijas (sin parámetros). */
 export const FIXED_VOICE_KEYS = [
   'praise.correct',
+  'praise.1',
+  'praise.2',
+  'praise.3',
+  'praise.4',
   'retry.tryAgain',
+  'retry.1',
+  'racha.0',
+  'racha.1',
+  'racha.2',
+  'summary.complete',
+  'summary.highfive.0',
+  'summary.highfive.1',
+  'hatch.card',
+  'dragon.cheer',
+  'dragon.bravo',
+  'dragon.oops',
+  'ver.yourTurn.0',
+  'ver.yourTurn.1',
+  'ver.yourTurn.2',
   'settings.voiceOn',
   'settings.preview',
-  'summary.complete',
 ] as const;
 
-/** Claves por hecho (tabla × factor): `question.3x4`, `groups.3x4`… */
+/** Claves por hecho (tabla × factor): `question.3x4`, `groups.3x4`, `ver.hook0.3x4`… */
 export const FACT_VOICE_KEYS = [
   'question',
   'groups',
   'exclaim',
   'array',
+  'ver.hook0',
+  'ver.hook1',
+  'ver.count1',
+  'ver.count2',
+  'ver.total1',
   'build.instruction',
   'build.success',
   'build.hintEven',
@@ -122,6 +144,21 @@ function resolveFact(key: FactVoiceKey, params: VoiceParams): ResolvedVoiceLine 
     case 'array':
       text = es.ver.arraySpeak(b, a);
       break;
+    case 'ver.hook0':
+      text = es.ver.hook0(a, b);
+      break;
+    case 'ver.hook1':
+      text = es.ver.hook1(a, b);
+      break;
+    case 'ver.count1':
+      text = es.ver.count1(a, b);
+      break;
+    case 'ver.count2':
+      text = es.ver.count2(a, b);
+      break;
+    case 'ver.total1':
+      text = es.ver.total1(total);
+      break;
     case 'build.instruction':
       text = es.construir.instructionSpeak(b);
       break;
@@ -144,19 +181,38 @@ function resolveFact(key: FactVoiceKey, params: VoiceParams): ResolvedVoiceLine 
   return { key: fullKey, text, base: key, params: { a, b } };
 }
 
+/** Texto exacto de las frases fijas del catálogo hablado (compartido con el generador). */
+export const FIXED_VOICE_TEXTS: Record<FixedVoiceKey, string> = {
+  'praise.correct': es.dominar.correct,
+  'praise.1': es.praise.lines[1],
+  'praise.2': es.praise.lines[2],
+  'praise.3': es.praise.lines[3],
+  'praise.4': es.praise.lines[4],
+  'retry.tryAgain': es.dominar.retry,
+  'retry.1': es.dominar.retrySoft,
+  'racha.0': es.racha.lines[0],
+  'racha.1': es.racha.lines[1],
+  'racha.2': es.racha.lines[2],
+  'summary.complete': es.resumen.speak,
+  'summary.highfive.0': es.resumen.highfive[0],
+  'summary.highfive.1': es.resumen.highfive[1],
+  'hatch.card': es.hatch.cardLine(),
+  'dragon.cheer': es.dragonVoice.cheer,
+  'dragon.bravo': es.dragonVoice.bravo,
+  'dragon.oops': es.dragonVoice.oops,
+  'ver.yourTurn.0': es.ver.yourTurn[0],
+  'ver.yourTurn.1': es.ver.yourTurn[1],
+  'ver.yourTurn.2': es.ver.yourTurn[2],
+  'settings.voiceOn': es.settings.voiceOnConfirm,
+  'settings.preview': es.settings.previewSpeak,
+};
+
 /** Resuelve una clave + parámetros a su clave de manifiesto y texto exacto. */
 export function resolveVoiceLine(key: VoiceKey, params: VoiceParams = {}): ResolvedVoiceLine | null {
+  if (Object.prototype.hasOwnProperty.call(FIXED_VOICE_TEXTS, key)) {
+    return fixed(key as FixedVoiceKey, FIXED_VOICE_TEXTS[key as FixedVoiceKey]);
+  }
   switch (key) {
-    case 'praise.correct':
-      return fixed('praise.correct', es.dominar.correct);
-    case 'retry.tryAgain':
-      return fixed('retry.tryAgain', es.dominar.retry);
-    case 'settings.voiceOn':
-      return fixed('settings.voiceOn', es.settings.voiceOnConfirm);
-    case 'settings.preview':
-      return fixed('settings.preview', es.settings.previewSpeak);
-    case 'summary.complete':
-      return fixed('summary.complete', es.resumen.speak);
     case 'hatch': {
       const table = params.table;
       if (!isIntIn(table, 1, 10)) return null;
@@ -192,7 +248,7 @@ export function resolveVoiceLine(key: VoiceKey, params: VoiceParams = {}): Resol
       };
     }
     default:
-      return resolveFact(key, params);
+      return resolveFact(key as FactVoiceKey, params);
   }
 }
 
