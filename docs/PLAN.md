@@ -65,6 +65,17 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [ ] Automatic quality scaling (DPR cap, lower particles if FPS drops).
 - [ ] **Done means:** flawless touch play on phone portrait, phone landscape and tablet.
 
+### M3.5 — Más atractivo: explicaciones vivas y mundo con energía *(owner feedback: "hay que hacerlo más atractivo. Las explicaciones son demasiado monótonas")*
+*Owner: WebGL Dev + WebGL UI; direction by WebGL Game Designer*
+
+- [ ] **Ver as a 3-beat mini-story with call-and-response**, not a flat narration: (1) hook by the table's dragon mascot ("¡Mira! Tres cajitas…"), (2) count-together with beat-synced eggs and rising xylophone notes, (3) "cuenta conmigo" pause (drumroll beat so the kid says the total first) → reveal with pop + confetti. Rotate 2–3 scripted variants per fact so repeats never sound identical.
+- [ ] **Expressive voice with roles & energy:** livelier narrator takes (higher rate/pitch, smiling delivery) + distinct dragon/celebration lines; regenerate clips with the fixed UTF-8 pipeline (v2 takes, keep v1 files as fallback or replace) and refresh `docs/voice-samples/` so the owner can pick energy level.
+- [ ] **Procedural music & musical counting:** gentle Web Audio background loop (marimba/ukulele-like), xylophone count-up synced to eggs, reveal drumroll, per-table melodic flavor; respects sound toggle/mute.
+- [ ] **Lively stage & animations:** bobbing/blinking eggs, crates that wiggle when filled, dragon audience reactions (jump/clap/sad-hop), per-table light/color mood, array lighting row by row with big bouncing numbers, zoom beats on the total; reduced-motion keeps it calm.
+- [ ] **World feel on the map & Guardería:** winding path of 10 stops, idle-animated hatched dragons, pulsing flag on the next recommended table, collectible dragon cards with name + "poder" (e.g. "Trío, el dragón que agrupa de 3 en 3").
+- [ ] **Reward juice:** varied cheers, "¡Racha!" moment for 3 in a row, dragon high-five at session end, sticker/card reward.
+- [ ] **Done means:** the Ver explanation makes a 7-year-old smile and want "otra vez"; owner sees and hears a clearly livelier game on phone and tablet; tests + headless checks pass; live.
+
 ### M4 — QA, performance & v1.0 launch
 *Owner: WebGL Debugger Optimizer, release approved by WebGL Game Designer*
 

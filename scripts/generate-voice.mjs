@@ -352,6 +352,15 @@ export function resolveEdgeLauncher(options = {}) {
   );
 }
 
+/** Entorno del helper: fuerza UTF-8 en Python aunque la locale de Windows sea cp1252. */
+export function edgeHelperEnv(baseEnv = process.env) {
+  return {
+    ...baseEnv,
+    PYTHONUTF8: '1',
+    PYTHONIOENCODING: 'utf-8',
+  };
+}
+
 /** Proceso Python persistente que sintetiza trabajos edge-tts en paralelo. */
 export async function createEdgeWorker(options = {}) {
   const launcher = options.launcher ?? resolveEdgeLauncher();
@@ -373,7 +382,11 @@ export async function createEdgeWorker(options = {}) {
 
   const start = () => {
     stderrTail = '';
-    const proc = spawn(launcher.cmd, launcher.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    const proc = spawn(launcher.cmd, launcher.args, {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+      env: edgeHelperEnv(),
+    });
     child = proc;
     readyPromise = new Promise((resolveReady, rejectReady) => {
       let isReady = false;
@@ -453,6 +466,29 @@ export async function createEdgeWorker(options = {}) {
     }
   };
 
+  /** Prueba de ida y vuelta UTF-8 sin red (modo dryRun del helper). */
+  const echo = async (text) => {
+    await ready();
+    const proc = child;
+    if (!proc) throw new Error('edge-tts helper no disponible');
+    const id = nextId;
+    nextId += 1;
+    const result = await new Promise((resolveJob, rejectJob) => {
+      pending.set(id, { resolve: resolveJob, reject: rejectJob });
+      try {
+        proc.stdin.write(`${JSON.stringify({ id, text, dryRun: true })}\n`);
+      } catch (error) {
+        pending.delete(id);
+        rejectJob(error);
+      }
+    });
+    if (!result.ok) throw new Error(result.error || 'edge-tts echo falló');
+    return {
+      text: typeof result.text === 'string' ? result.text : '',
+      stdinEncoding: typeof result.stdinEncoding === 'string' ? result.stdinEncoding : '',
+    };
+  };
+
   const close = async () => {
     if (closed) return;
     closed = true;
@@ -488,7 +524,7 @@ export async function createEdgeWorker(options = {}) {
     await rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   };
 
-  return { synthesize, close, ready, getVersion: () => version };
+  return { synthesize, echo, close, ready, getVersion: () => version };
 }
 
 async function withEdgeRetry(fn, onRetry, attempts = 4) {

@@ -20,6 +20,9 @@ import {
   DEFAULT_VOICE,
   EDGE_STYLES,
   buildCatalog,
+  createEdgeWorker,
+  edgeHelperEnv,
+  resolveEdgeLauncher,
   synthesizeSpeech,
 } from '../../scripts/generate-voice.mjs';
 
@@ -643,6 +646,39 @@ describe('reproductor de voz: clips, cola, cancelación y fallback', () => {
     expect(fallbackStop).toHaveBeenCalled();
     resolvers[resolvers.length - 1]?.();
     player.dispose();
+  });
+});
+
+describe('helper edge-tts: tubería UTF-8 de extremo a extremo', () => {
+  const edgeHelperReady = (() => {
+    try {
+      resolveEdgeLauncher();
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+
+  it('el generador arranca Python con UTF-8 forzado en el entorno', () => {
+    expect(edgeHelperEnv({ PATH: 'x' })).toMatchObject({
+      PATH: 'x',
+      PYTHONUTF8: '1',
+      PYTHONIOENCODING: 'utf-8',
+    });
+  });
+
+  it.skipIf(!edgeHelperReady)('recibe acentos y signos exactos por la tubería real', async () => {
+    const text = '¿Cuánto es tres por cuatro? ¡Ñandú!';
+    const worker = await createEdgeWorker();
+    try {
+      const echoed = await worker.echo(text);
+      expect(echoed.text).toBe(text);
+      expect(echoed.text).not.toContain('Ã');
+      expect(echoed.text).not.toContain('Â');
+      expect(echoed.stdinEncoding.toLowerCase()).toContain('utf-8');
+    } finally {
+      await worker.close();
+    }
   });
 });
 

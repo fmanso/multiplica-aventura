@@ -36,6 +36,13 @@ export function buildCatalog(options?: { allTables?: boolean }): CatalogEntry[];
 export function transcodeMp3(input: Buffer, bitrate?: string): Promise<Buffer>;
 export function hasFfmpeg(): boolean;
 
+export function resolveEdgeLauncher(options?: { python?: string }): {
+  cmd: string;
+  args: string[];
+  kind: string;
+};
+export function edgeHelperEnv(baseEnv?: Record<string, string | undefined>): Record<string, string | undefined>;
+
 export function createEdgeWorker(options?: Record<string, unknown>): Promise<{
   synthesize(options: {
     text: string;
@@ -44,6 +51,7 @@ export function createEdgeWorker(options?: Record<string, unknown>): Promise<{
     pitch?: string;
     volume?: string;
   }): Promise<Buffer>;
+  echo(text: string): Promise<{ text: string; stdinEncoding: string }>;
   ready(): Promise<void>;
   close(): Promise<void>;
   getVersion(): string | null;
