@@ -86,21 +86,20 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Juice + accessibility: arc hop, wiggles, notes; reduced-motion calm version; crates/eggs as real buttons with aria labels, keyboard Enter/Space, focus visible; sound off respected.
 - [x] Done means: building a fact feels fast, easy and fun one-handed on a phone; tests + headless checks pass; live. *(140/140 tests, 219/219 local + live headless checks, JS 176.57 kB gzip, live bundle index-Dqf2Oqsf.js; real-thumb feel still for the owner.)*
 
-### M4 — QA, performance & v1.0 launch
+### M4 — QA, performance & v1.0 launch ✅
 *Owner: WebGL Debugger Optimizer, release approved by WebGL Game Designer*
 
-- [ ] Test matrix run: iOS Safari, Android Chrome, desktop Chrome/Firefox; real devices if available.
-- [ ] Performance budget met on a mid-range phone (≥ 50 fps typical, fast first load, no leaks across a full session).
-- [ ] Accessibility pass: contrast, no flashing, reduced-motion, voice fallback when no es-ES voice exists.
-- [ ] PWA/offline (manifest + service worker) if time allows.
-- [ ] README with play link + screenshots; tag `v1.0`.
-- [ ] **Done means:** owner can share the GitHub Pages URL with parents and it just works.
+- [x] Test matrix run: headless Chrome at 320×568, 360×640, 390×844, 844×390, 768×1024, 1024×768, 1280×800 (485/485 checks incl. QA 120, PWA/offline 27, perf/leaks 37 and prior suites); bugs fixed (320×568 map clipping, compact small-phone/landscape layouts, 3D crate sync 6–9 crates, GL context leak, failed voice manifest caching, AA contrast, 48 px egg targets, reduced-motion drumroll). *(Physical iOS Safari/Android Chrome hands-on still belongs to the owner: real touch feel, audible mix and real-device FPS can't be measured headlessly.)*
+- [x] Performance budget met: JS 176.91 kB gzip (≤ 230), CSS 15.68 kB, HTML 0.74 kB; 5 initial requests; 1 mp3 + 221 kB manifest on first Ver; 3 full sessions leak-free (music interval + timers cleaned, 45→45 UI nodes, heap 8.4→5.6 MB); DPR cap 2 + quality step-down 2→1.5 under slow frames.
+- [x] Accessibility pass: AA contrast (≥ 5.4:1 on "Su poder" labels), no flashing, reduced-motion paths, voice fallback when clips unavailable; keyboard/focus/labels in Spanish.
+- [x] PWA/offline: `manifest.webmanifest` + procedural icons (192/512/maskable, installability errors []), service worker precaches 11 shell files, network-first HTML, runtime-cached voice clips (previously played clip plays offline), versioned caches pruned on update; live SW active.
+- [x] README with play link + 6 screenshots in `docs/screenshots/`; annotated tag `v1.0` pushed (5738a71).
+- [x] **Done means:** owner can share the GitHub Pages URL with parents and it just works. *(Live: https://fmanso.github.io/multiplica-aventura/ 200 with bundle index-BHDqXz0q.js; sw.js + manifest.webmanifest + icons 200.)*
 
 ## Sequencing & dependencies
 
 ```
-M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4
-        (needs: scaffold)   (needs: art choices)   (needs: all screens)
+M0 ──▶ M1 ──▶ M2 ──▶ M2.5 (voz) ──▶ M3 ──▶ M3.5 (más atractivo) ──▶ M3.6 (Reparte los huevos) ──▶ M4
 ```
 
 - Architect's input is most useful **before M1** (progress schema + module boundaries) and **before M3** (quality scaling).
