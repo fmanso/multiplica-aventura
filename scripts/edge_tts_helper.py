@@ -21,6 +21,16 @@ import json
 import os
 import sys
 
+# En Windows, cuando stdin/stdout son tuberías, Python usa la codificación
+# regional (cp1252 en esta máquina) en vez de UTF-8. Node escribe JSON UTF-8:
+# sin esto llegan textos como "Â¿CuÃ¡nto es tres por cuatro?" y edge-tts
+# pronuncia basura. Forzamos UTF-8 en los tres flujos antes de leer nada.
+for _stream in (sys.stdin, sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:  # pragma: no cover - flujos no estándar
+        pass
+
 try:
     import edge_tts
 except Exception as exc:  # pragma: no cover - startup diagnostics
@@ -43,11 +53,22 @@ def emit(payload: dict) -> None:
 
 async def synthesize(job: dict) -> dict:
     job_id = job.get("id")
+    # Modo de prueba sin red: devuelve el texto recibido para comprobar que la
+    # tubería Node → Python conserva acentos y signos (UTF-8).
+    if job.get("dryRun"):
+        return {
+            "id": job_id,
+            "ok": True,
+            "dryRun": True,
+            "text": str(job.get("text", "")),
+            "stdinEncoding": getattr(sys.stdin, "encoding", ""),
+        }
     out_path = job.get("out")
-    tmp_path = f"{out_path}.part"
+    tmp_path = ""
     try:
         if not out_path:
             raise ValueError("falta out")
+        tmp_path = f"{out_path}.part"
         text = str(job.get("text", ""))
         voice = str(job.get("voice", "es-ES-ElviraNeural"))
         if not text:
