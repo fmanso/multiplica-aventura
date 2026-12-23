@@ -1,5 +1,4267 @@
 {
   "version": 1,
-  "voice": "pending",
-  "clips": {}
+  "provider": "edge",
+  "voice": "es-ES-ElviraNeural",
+  "engine": "edge-tts 7.4.2",
+  "encoding": "mp3 mono 24 kHz 32k (silence-trimmed)",
+  "bitrate": "32k",
+  "styles": {
+    "narrator": {
+      "rate": "-4%",
+      "pitch": "+4Hz",
+      "volume": "+0%"
+    },
+    "celebrate": {
+      "rate": "+6%",
+      "pitch": "+10Hz",
+      "volume": "+0%"
+    },
+    "gentle": {
+      "rate": "-6%",
+      "pitch": "+2Hz",
+      "volume": "+0%"
+    }
+  },
+  "clips": {
+    "array.10x1": {
+      "file": "array.10x1.mp3",
+      "text": "Diez filas de una columna: diez"
+    },
+    "array.10x10": {
+      "file": "array.10x10.mp3",
+      "text": "Diez filas de diez columnas: cien"
+    },
+    "array.10x2": {
+      "file": "array.10x2.mp3",
+      "text": "Diez filas de dos columnas: veinte"
+    },
+    "array.10x3": {
+      "file": "array.10x3.mp3",
+      "text": "Diez filas de tres columnas: treinta"
+    },
+    "array.10x4": {
+      "file": "array.10x4.mp3",
+      "text": "Diez filas de cuatro columnas: cuarenta"
+    },
+    "array.10x5": {
+      "file": "array.10x5.mp3",
+      "text": "Diez filas de cinco columnas: cincuenta"
+    },
+    "array.10x6": {
+      "file": "array.10x6.mp3",
+      "text": "Diez filas de seis columnas: sesenta"
+    },
+    "array.10x7": {
+      "file": "array.10x7.mp3",
+      "text": "Diez filas de siete columnas: setenta"
+    },
+    "array.10x8": {
+      "file": "array.10x8.mp3",
+      "text": "Diez filas de ocho columnas: ochenta"
+    },
+    "array.10x9": {
+      "file": "array.10x9.mp3",
+      "text": "Diez filas de nueve columnas: noventa"
+    },
+    "array.1x1": {
+      "file": "array.1x1.mp3",
+      "text": "Una fila de una columna: uno"
+    },
+    "array.1x10": {
+      "file": "array.1x10.mp3",
+      "text": "Una fila de diez columnas: diez"
+    },
+    "array.1x2": {
+      "file": "array.1x2.mp3",
+      "text": "Una fila de dos columnas: dos"
+    },
+    "array.1x3": {
+      "file": "array.1x3.mp3",
+      "text": "Una fila de tres columnas: tres"
+    },
+    "array.1x4": {
+      "file": "array.1x4.mp3",
+      "text": "Una fila de cuatro columnas: cuatro"
+    },
+    "array.1x5": {
+      "file": "array.1x5.mp3",
+      "text": "Una fila de cinco columnas: cinco"
+    },
+    "array.1x6": {
+      "file": "array.1x6.mp3",
+      "text": "Una fila de seis columnas: seis"
+    },
+    "array.1x7": {
+      "file": "array.1x7.mp3",
+      "text": "Una fila de siete columnas: siete"
+    },
+    "array.1x8": {
+      "file": "array.1x8.mp3",
+      "text": "Una fila de ocho columnas: ocho"
+    },
+    "array.1x9": {
+      "file": "array.1x9.mp3",
+      "text": "Una fila de nueve columnas: nueve"
+    },
+    "array.2x1": {
+      "file": "array.2x1.mp3",
+      "text": "Dos filas de una columna: dos"
+    },
+    "array.2x10": {
+      "file": "array.2x10.mp3",
+      "text": "Dos filas de diez columnas: veinte"
+    },
+    "array.2x2": {
+      "file": "array.2x2.mp3",
+      "text": "Dos filas de dos columnas: cuatro"
+    },
+    "array.2x3": {
+      "file": "array.2x3.mp3",
+      "text": "Dos filas de tres columnas: seis"
+    },
+    "array.2x4": {
+      "file": "array.2x4.mp3",
+      "text": "Dos filas de cuatro columnas: ocho"
+    },
+    "array.2x5": {
+      "file": "array.2x5.mp3",
+      "text": "Dos filas de cinco columnas: diez"
+    },
+    "array.2x6": {
+      "file": "array.2x6.mp3",
+      "text": "Dos filas de seis columnas: doce"
+    },
+    "array.2x7": {
+      "file": "array.2x7.mp3",
+      "text": "Dos filas de siete columnas: catorce"
+    },
+    "array.2x8": {
+      "file": "array.2x8.mp3",
+      "text": "Dos filas de ocho columnas: dieciséis"
+    },
+    "array.2x9": {
+      "file": "array.2x9.mp3",
+      "text": "Dos filas de nueve columnas: dieciocho"
+    },
+    "array.3x1": {
+      "file": "array.3x1.mp3",
+      "text": "Tres filas de una columna: tres"
+    },
+    "array.3x10": {
+      "file": "array.3x10.mp3",
+      "text": "Tres filas de diez columnas: treinta"
+    },
+    "array.3x2": {
+      "file": "array.3x2.mp3",
+      "text": "Tres filas de dos columnas: seis"
+    },
+    "array.3x3": {
+      "file": "array.3x3.mp3",
+      "text": "Tres filas de tres columnas: nueve"
+    },
+    "array.3x4": {
+      "file": "array.3x4.mp3",
+      "text": "Tres filas de cuatro columnas: doce"
+    },
+    "array.3x5": {
+      "file": "array.3x5.mp3",
+      "text": "Tres filas de cinco columnas: quince"
+    },
+    "array.3x6": {
+      "file": "array.3x6.mp3",
+      "text": "Tres filas de seis columnas: dieciocho"
+    },
+    "array.3x7": {
+      "file": "array.3x7.mp3",
+      "text": "Tres filas de siete columnas: veintiuno"
+    },
+    "array.3x8": {
+      "file": "array.3x8.mp3",
+      "text": "Tres filas de ocho columnas: veinticuatro"
+    },
+    "array.3x9": {
+      "file": "array.3x9.mp3",
+      "text": "Tres filas de nueve columnas: veintisiete"
+    },
+    "array.4x1": {
+      "file": "array.4x1.mp3",
+      "text": "Cuatro filas de una columna: cuatro"
+    },
+    "array.4x10": {
+      "file": "array.4x10.mp3",
+      "text": "Cuatro filas de diez columnas: cuarenta"
+    },
+    "array.4x2": {
+      "file": "array.4x2.mp3",
+      "text": "Cuatro filas de dos columnas: ocho"
+    },
+    "array.4x3": {
+      "file": "array.4x3.mp3",
+      "text": "Cuatro filas de tres columnas: doce"
+    },
+    "array.4x4": {
+      "file": "array.4x4.mp3",
+      "text": "Cuatro filas de cuatro columnas: dieciséis"
+    },
+    "array.4x5": {
+      "file": "array.4x5.mp3",
+      "text": "Cuatro filas de cinco columnas: veinte"
+    },
+    "array.4x6": {
+      "file": "array.4x6.mp3",
+      "text": "Cuatro filas de seis columnas: veinticuatro"
+    },
+    "array.4x7": {
+      "file": "array.4x7.mp3",
+      "text": "Cuatro filas de siete columnas: veintiocho"
+    },
+    "array.4x8": {
+      "file": "array.4x8.mp3",
+      "text": "Cuatro filas de ocho columnas: treinta y dos"
+    },
+    "array.4x9": {
+      "file": "array.4x9.mp3",
+      "text": "Cuatro filas de nueve columnas: treinta y seis"
+    },
+    "array.5x1": {
+      "file": "array.5x1.mp3",
+      "text": "Cinco filas de una columna: cinco"
+    },
+    "array.5x10": {
+      "file": "array.5x10.mp3",
+      "text": "Cinco filas de diez columnas: cincuenta"
+    },
+    "array.5x2": {
+      "file": "array.5x2.mp3",
+      "text": "Cinco filas de dos columnas: diez"
+    },
+    "array.5x3": {
+      "file": "array.5x3.mp3",
+      "text": "Cinco filas de tres columnas: quince"
+    },
+    "array.5x4": {
+      "file": "array.5x4.mp3",
+      "text": "Cinco filas de cuatro columnas: veinte"
+    },
+    "array.5x5": {
+      "file": "array.5x5.mp3",
+      "text": "Cinco filas de cinco columnas: veinticinco"
+    },
+    "array.5x6": {
+      "file": "array.5x6.mp3",
+      "text": "Cinco filas de seis columnas: treinta"
+    },
+    "array.5x7": {
+      "file": "array.5x7.mp3",
+      "text": "Cinco filas de siete columnas: treinta y cinco"
+    },
+    "array.5x8": {
+      "file": "array.5x8.mp3",
+      "text": "Cinco filas de ocho columnas: cuarenta"
+    },
+    "array.5x9": {
+      "file": "array.5x9.mp3",
+      "text": "Cinco filas de nueve columnas: cuarenta y cinco"
+    },
+    "array.6x1": {
+      "file": "array.6x1.mp3",
+      "text": "Seis filas de una columna: seis"
+    },
+    "array.6x10": {
+      "file": "array.6x10.mp3",
+      "text": "Seis filas de diez columnas: sesenta"
+    },
+    "array.6x2": {
+      "file": "array.6x2.mp3",
+      "text": "Seis filas de dos columnas: doce"
+    },
+    "array.6x3": {
+      "file": "array.6x3.mp3",
+      "text": "Seis filas de tres columnas: dieciocho"
+    },
+    "array.6x4": {
+      "file": "array.6x4.mp3",
+      "text": "Seis filas de cuatro columnas: veinticuatro"
+    },
+    "array.6x5": {
+      "file": "array.6x5.mp3",
+      "text": "Seis filas de cinco columnas: treinta"
+    },
+    "array.6x6": {
+      "file": "array.6x6.mp3",
+      "text": "Seis filas de seis columnas: treinta y seis"
+    },
+    "array.6x7": {
+      "file": "array.6x7.mp3",
+      "text": "Seis filas de siete columnas: cuarenta y dos"
+    },
+    "array.6x8": {
+      "file": "array.6x8.mp3",
+      "text": "Seis filas de ocho columnas: cuarenta y ocho"
+    },
+    "array.6x9": {
+      "file": "array.6x9.mp3",
+      "text": "Seis filas de nueve columnas: cincuenta y cuatro"
+    },
+    "array.7x1": {
+      "file": "array.7x1.mp3",
+      "text": "Siete filas de una columna: siete"
+    },
+    "array.7x10": {
+      "file": "array.7x10.mp3",
+      "text": "Siete filas de diez columnas: setenta"
+    },
+    "array.7x2": {
+      "file": "array.7x2.mp3",
+      "text": "Siete filas de dos columnas: catorce"
+    },
+    "array.7x3": {
+      "file": "array.7x3.mp3",
+      "text": "Siete filas de tres columnas: veintiuno"
+    },
+    "array.7x4": {
+      "file": "array.7x4.mp3",
+      "text": "Siete filas de cuatro columnas: veintiocho"
+    },
+    "array.7x5": {
+      "file": "array.7x5.mp3",
+      "text": "Siete filas de cinco columnas: treinta y cinco"
+    },
+    "array.7x6": {
+      "file": "array.7x6.mp3",
+      "text": "Siete filas de seis columnas: cuarenta y dos"
+    },
+    "array.7x7": {
+      "file": "array.7x7.mp3",
+      "text": "Siete filas de siete columnas: cuarenta y nueve"
+    },
+    "array.7x8": {
+      "file": "array.7x8.mp3",
+      "text": "Siete filas de ocho columnas: cincuenta y seis"
+    },
+    "array.7x9": {
+      "file": "array.7x9.mp3",
+      "text": "Siete filas de nueve columnas: sesenta y tres"
+    },
+    "array.8x1": {
+      "file": "array.8x1.mp3",
+      "text": "Ocho filas de una columna: ocho"
+    },
+    "array.8x10": {
+      "file": "array.8x10.mp3",
+      "text": "Ocho filas de diez columnas: ochenta"
+    },
+    "array.8x2": {
+      "file": "array.8x2.mp3",
+      "text": "Ocho filas de dos columnas: dieciséis"
+    },
+    "array.8x3": {
+      "file": "array.8x3.mp3",
+      "text": "Ocho filas de tres columnas: veinticuatro"
+    },
+    "array.8x4": {
+      "file": "array.8x4.mp3",
+      "text": "Ocho filas de cuatro columnas: treinta y dos"
+    },
+    "array.8x5": {
+      "file": "array.8x5.mp3",
+      "text": "Ocho filas de cinco columnas: cuarenta"
+    },
+    "array.8x6": {
+      "file": "array.8x6.mp3",
+      "text": "Ocho filas de seis columnas: cuarenta y ocho"
+    },
+    "array.8x7": {
+      "file": "array.8x7.mp3",
+      "text": "Ocho filas de siete columnas: cincuenta y seis"
+    },
+    "array.8x8": {
+      "file": "array.8x8.mp3",
+      "text": "Ocho filas de ocho columnas: sesenta y cuatro"
+    },
+    "array.8x9": {
+      "file": "array.8x9.mp3",
+      "text": "Ocho filas de nueve columnas: setenta y dos"
+    },
+    "array.9x1": {
+      "file": "array.9x1.mp3",
+      "text": "Nueve filas de una columna: nueve"
+    },
+    "array.9x10": {
+      "file": "array.9x10.mp3",
+      "text": "Nueve filas de diez columnas: noventa"
+    },
+    "array.9x2": {
+      "file": "array.9x2.mp3",
+      "text": "Nueve filas de dos columnas: dieciocho"
+    },
+    "array.9x3": {
+      "file": "array.9x3.mp3",
+      "text": "Nueve filas de tres columnas: veintisiete"
+    },
+    "array.9x4": {
+      "file": "array.9x4.mp3",
+      "text": "Nueve filas de cuatro columnas: treinta y seis"
+    },
+    "array.9x5": {
+      "file": "array.9x5.mp3",
+      "text": "Nueve filas de cinco columnas: cuarenta y cinco"
+    },
+    "array.9x6": {
+      "file": "array.9x6.mp3",
+      "text": "Nueve filas de seis columnas: cincuenta y cuatro"
+    },
+    "array.9x7": {
+      "file": "array.9x7.mp3",
+      "text": "Nueve filas de siete columnas: sesenta y tres"
+    },
+    "array.9x8": {
+      "file": "array.9x8.mp3",
+      "text": "Nueve filas de ocho columnas: setenta y dos"
+    },
+    "array.9x9": {
+      "file": "array.9x9.mp3",
+      "text": "Nueve filas de nueve columnas: ochenta y uno"
+    },
+    "build.hintEven.10x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.10x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.10x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.10x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.10x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.10x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.10x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.10x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.10x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.10x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.1x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.1x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.1x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.1x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.1x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.1x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.1x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.1x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.1x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.1x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.2x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.2x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.2x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.2x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.2x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.2x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.2x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.2x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.2x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.2x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.3x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.3x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.3x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.3x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.3x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.3x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.3x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.3x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.3x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.3x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.4x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.4x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.4x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.4x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.4x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.4x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.4x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.4x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.4x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.4x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.5x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.5x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.5x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.5x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.5x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.5x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.5x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.5x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.5x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.5x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.6x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.6x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.6x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.6x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.6x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.6x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.6x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.6x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.6x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.6x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.7x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.7x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.7x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.7x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.7x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.7x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.7x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.7x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.7x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.7x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.8x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.8x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.8x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.8x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.8x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.8x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.8x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.8x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.8x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.8x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintEven.9x1": {
+      "file": "build.hintEven.3x1.mp3",
+      "text": "Casi: todas las cajas necesitan 1 huevo."
+    },
+    "build.hintEven.9x10": {
+      "file": "build.hintEven.3x10.mp3",
+      "text": "Casi: todas las cajas necesitan 10 huevos."
+    },
+    "build.hintEven.9x2": {
+      "file": "build.hintEven.3x2.mp3",
+      "text": "Casi: todas las cajas necesitan 2 huevos."
+    },
+    "build.hintEven.9x3": {
+      "file": "build.hintEven.3x3.mp3",
+      "text": "Casi: todas las cajas necesitan 3 huevos."
+    },
+    "build.hintEven.9x4": {
+      "file": "build.hintEven.3x4.mp3",
+      "text": "Casi: todas las cajas necesitan 4 huevos."
+    },
+    "build.hintEven.9x5": {
+      "file": "build.hintEven.3x5.mp3",
+      "text": "Casi: todas las cajas necesitan 5 huevos."
+    },
+    "build.hintEven.9x6": {
+      "file": "build.hintEven.3x6.mp3",
+      "text": "Casi: todas las cajas necesitan 6 huevos."
+    },
+    "build.hintEven.9x7": {
+      "file": "build.hintEven.3x7.mp3",
+      "text": "Casi: todas las cajas necesitan 7 huevos."
+    },
+    "build.hintEven.9x8": {
+      "file": "build.hintEven.3x8.mp3",
+      "text": "Casi: todas las cajas necesitan 8 huevos."
+    },
+    "build.hintEven.9x9": {
+      "file": "build.hintEven.3x9.mp3",
+      "text": "Casi: todas las cajas necesitan 9 huevos."
+    },
+    "build.hintOver.1.1": {
+      "file": "build.hintOver.1.1.mp3",
+      "text": "En la caja 1 sobra 1 huevo."
+    },
+    "build.hintOver.1.2": {
+      "file": "build.hintOver.1.2.mp3",
+      "text": "En la caja 1 sobran 2 huevos."
+    },
+    "build.hintOver.1.3": {
+      "file": "build.hintOver.1.3.mp3",
+      "text": "En la caja 1 sobran 3 huevos."
+    },
+    "build.hintOver.1.4": {
+      "file": "build.hintOver.1.4.mp3",
+      "text": "En la caja 1 sobran 4 huevos."
+    },
+    "build.hintOver.1.5": {
+      "file": "build.hintOver.1.5.mp3",
+      "text": "En la caja 1 sobran 5 huevos."
+    },
+    "build.hintOver.2.1": {
+      "file": "build.hintOver.2.1.mp3",
+      "text": "En la caja 2 sobra 1 huevo."
+    },
+    "build.hintOver.2.2": {
+      "file": "build.hintOver.2.2.mp3",
+      "text": "En la caja 2 sobran 2 huevos."
+    },
+    "build.hintOver.2.3": {
+      "file": "build.hintOver.2.3.mp3",
+      "text": "En la caja 2 sobran 3 huevos."
+    },
+    "build.hintOver.2.4": {
+      "file": "build.hintOver.2.4.mp3",
+      "text": "En la caja 2 sobran 4 huevos."
+    },
+    "build.hintOver.2.5": {
+      "file": "build.hintOver.2.5.mp3",
+      "text": "En la caja 2 sobran 5 huevos."
+    },
+    "build.hintOver.3.1": {
+      "file": "build.hintOver.3.1.mp3",
+      "text": "En la caja 3 sobra 1 huevo."
+    },
+    "build.hintOver.3.2": {
+      "file": "build.hintOver.3.2.mp3",
+      "text": "En la caja 3 sobran 2 huevos."
+    },
+    "build.hintOver.3.3": {
+      "file": "build.hintOver.3.3.mp3",
+      "text": "En la caja 3 sobran 3 huevos."
+    },
+    "build.hintOver.3.4": {
+      "file": "build.hintOver.3.4.mp3",
+      "text": "En la caja 3 sobran 4 huevos."
+    },
+    "build.hintOver.3.5": {
+      "file": "build.hintOver.3.5.mp3",
+      "text": "En la caja 3 sobran 5 huevos."
+    },
+    "build.hintShort.1.1": {
+      "file": "build.hintShort.1.1.mp3",
+      "text": "En la caja 1 falta 1 huevo."
+    },
+    "build.hintShort.1.10": {
+      "file": "build.hintShort.1.10.mp3",
+      "text": "En la caja 1 faltan 10 huevos."
+    },
+    "build.hintShort.1.2": {
+      "file": "build.hintShort.1.2.mp3",
+      "text": "En la caja 1 faltan 2 huevos."
+    },
+    "build.hintShort.1.3": {
+      "file": "build.hintShort.1.3.mp3",
+      "text": "En la caja 1 faltan 3 huevos."
+    },
+    "build.hintShort.1.4": {
+      "file": "build.hintShort.1.4.mp3",
+      "text": "En la caja 1 faltan 4 huevos."
+    },
+    "build.hintShort.1.5": {
+      "file": "build.hintShort.1.5.mp3",
+      "text": "En la caja 1 faltan 5 huevos."
+    },
+    "build.hintShort.1.6": {
+      "file": "build.hintShort.1.6.mp3",
+      "text": "En la caja 1 faltan 6 huevos."
+    },
+    "build.hintShort.1.7": {
+      "file": "build.hintShort.1.7.mp3",
+      "text": "En la caja 1 faltan 7 huevos."
+    },
+    "build.hintShort.1.8": {
+      "file": "build.hintShort.1.8.mp3",
+      "text": "En la caja 1 faltan 8 huevos."
+    },
+    "build.hintShort.1.9": {
+      "file": "build.hintShort.1.9.mp3",
+      "text": "En la caja 1 faltan 9 huevos."
+    },
+    "build.hintShort.2.1": {
+      "file": "build.hintShort.2.1.mp3",
+      "text": "En la caja 2 falta 1 huevo."
+    },
+    "build.hintShort.2.10": {
+      "file": "build.hintShort.2.10.mp3",
+      "text": "En la caja 2 faltan 10 huevos."
+    },
+    "build.hintShort.2.2": {
+      "file": "build.hintShort.2.2.mp3",
+      "text": "En la caja 2 faltan 2 huevos."
+    },
+    "build.hintShort.2.3": {
+      "file": "build.hintShort.2.3.mp3",
+      "text": "En la caja 2 faltan 3 huevos."
+    },
+    "build.hintShort.2.4": {
+      "file": "build.hintShort.2.4.mp3",
+      "text": "En la caja 2 faltan 4 huevos."
+    },
+    "build.hintShort.2.5": {
+      "file": "build.hintShort.2.5.mp3",
+      "text": "En la caja 2 faltan 5 huevos."
+    },
+    "build.hintShort.2.6": {
+      "file": "build.hintShort.2.6.mp3",
+      "text": "En la caja 2 faltan 6 huevos."
+    },
+    "build.hintShort.2.7": {
+      "file": "build.hintShort.2.7.mp3",
+      "text": "En la caja 2 faltan 7 huevos."
+    },
+    "build.hintShort.2.8": {
+      "file": "build.hintShort.2.8.mp3",
+      "text": "En la caja 2 faltan 8 huevos."
+    },
+    "build.hintShort.2.9": {
+      "file": "build.hintShort.2.9.mp3",
+      "text": "En la caja 2 faltan 9 huevos."
+    },
+    "build.hintShort.3.1": {
+      "file": "build.hintShort.3.1.mp3",
+      "text": "En la caja 3 falta 1 huevo."
+    },
+    "build.hintShort.3.10": {
+      "file": "build.hintShort.3.10.mp3",
+      "text": "En la caja 3 faltan 10 huevos."
+    },
+    "build.hintShort.3.2": {
+      "file": "build.hintShort.3.2.mp3",
+      "text": "En la caja 3 faltan 2 huevos."
+    },
+    "build.hintShort.3.3": {
+      "file": "build.hintShort.3.3.mp3",
+      "text": "En la caja 3 faltan 3 huevos."
+    },
+    "build.hintShort.3.4": {
+      "file": "build.hintShort.3.4.mp3",
+      "text": "En la caja 3 faltan 4 huevos."
+    },
+    "build.hintShort.3.5": {
+      "file": "build.hintShort.3.5.mp3",
+      "text": "En la caja 3 faltan 5 huevos."
+    },
+    "build.hintShort.3.6": {
+      "file": "build.hintShort.3.6.mp3",
+      "text": "En la caja 3 faltan 6 huevos."
+    },
+    "build.hintShort.3.7": {
+      "file": "build.hintShort.3.7.mp3",
+      "text": "En la caja 3 faltan 7 huevos."
+    },
+    "build.hintShort.3.8": {
+      "file": "build.hintShort.3.8.mp3",
+      "text": "En la caja 3 faltan 8 huevos."
+    },
+    "build.hintShort.3.9": {
+      "file": "build.hintShort.3.9.mp3",
+      "text": "En la caja 3 faltan 9 huevos."
+    },
+    "build.instruction.10x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.10x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.10x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.10x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.10x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.10x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.10x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.10x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.10x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.10x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.1x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.1x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.1x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.1x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.1x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.1x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.1x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.1x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.1x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.1x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.2x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.2x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.2x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.2x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.2x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.2x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.2x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.2x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.2x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.2x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.3x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.3x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.3x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.3x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.3x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.3x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.3x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.3x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.3x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.3x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.4x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.4x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.4x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.4x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.4x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.4x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.4x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.4x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.4x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.4x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.5x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.5x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.5x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.5x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.5x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.5x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.5x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.5x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.5x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.5x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.6x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.6x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.6x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.6x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.6x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.6x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.6x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.6x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.6x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.6x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.7x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.7x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.7x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.7x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.7x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.7x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.7x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.7x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.7x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.7x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.8x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.8x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.8x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.8x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.8x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.8x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.8x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.8x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.8x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.8x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.instruction.9x1": {
+      "file": "build.instruction.3x1.mp3",
+      "text": "Pon uno huevo en cada caja"
+    },
+    "build.instruction.9x10": {
+      "file": "build.instruction.3x10.mp3",
+      "text": "Pon diez huevos en cada caja"
+    },
+    "build.instruction.9x2": {
+      "file": "build.instruction.3x2.mp3",
+      "text": "Pon dos huevos en cada caja"
+    },
+    "build.instruction.9x3": {
+      "file": "build.instruction.3x3.mp3",
+      "text": "Pon tres huevos en cada caja"
+    },
+    "build.instruction.9x4": {
+      "file": "build.instruction.3x4.mp3",
+      "text": "Pon cuatro huevos en cada caja"
+    },
+    "build.instruction.9x5": {
+      "file": "build.instruction.3x5.mp3",
+      "text": "Pon cinco huevos en cada caja"
+    },
+    "build.instruction.9x6": {
+      "file": "build.instruction.3x6.mp3",
+      "text": "Pon seis huevos en cada caja"
+    },
+    "build.instruction.9x7": {
+      "file": "build.instruction.3x7.mp3",
+      "text": "Pon siete huevos en cada caja"
+    },
+    "build.instruction.9x8": {
+      "file": "build.instruction.3x8.mp3",
+      "text": "Pon ocho huevos en cada caja"
+    },
+    "build.instruction.9x9": {
+      "file": "build.instruction.3x9.mp3",
+      "text": "Pon nueve huevos en cada caja"
+    },
+    "build.success.10x1": {
+      "file": "build.success.10x1.mp3",
+      "text": "¡Muy bien! Diez por uno es diez"
+    },
+    "build.success.10x10": {
+      "file": "build.success.10x10.mp3",
+      "text": "¡Muy bien! Diez por diez es cien"
+    },
+    "build.success.10x2": {
+      "file": "build.success.10x2.mp3",
+      "text": "¡Muy bien! Diez por dos es veinte"
+    },
+    "build.success.10x3": {
+      "file": "build.success.10x3.mp3",
+      "text": "¡Muy bien! Diez por tres es treinta"
+    },
+    "build.success.10x4": {
+      "file": "build.success.10x4.mp3",
+      "text": "¡Muy bien! Diez por cuatro es cuarenta"
+    },
+    "build.success.10x5": {
+      "file": "build.success.10x5.mp3",
+      "text": "¡Muy bien! Diez por cinco es cincuenta"
+    },
+    "build.success.10x6": {
+      "file": "build.success.10x6.mp3",
+      "text": "¡Muy bien! Diez por seis es sesenta"
+    },
+    "build.success.10x7": {
+      "file": "build.success.10x7.mp3",
+      "text": "¡Muy bien! Diez por siete es setenta"
+    },
+    "build.success.10x8": {
+      "file": "build.success.10x8.mp3",
+      "text": "¡Muy bien! Diez por ocho es ochenta"
+    },
+    "build.success.10x9": {
+      "file": "build.success.10x9.mp3",
+      "text": "¡Muy bien! Diez por nueve es noventa"
+    },
+    "build.success.1x1": {
+      "file": "build.success.1x1.mp3",
+      "text": "¡Muy bien! Uno por uno es uno"
+    },
+    "build.success.1x10": {
+      "file": "build.success.1x10.mp3",
+      "text": "¡Muy bien! Uno por diez es diez"
+    },
+    "build.success.1x2": {
+      "file": "build.success.1x2.mp3",
+      "text": "¡Muy bien! Uno por dos es dos"
+    },
+    "build.success.1x3": {
+      "file": "build.success.1x3.mp3",
+      "text": "¡Muy bien! Uno por tres es tres"
+    },
+    "build.success.1x4": {
+      "file": "build.success.1x4.mp3",
+      "text": "¡Muy bien! Uno por cuatro es cuatro"
+    },
+    "build.success.1x5": {
+      "file": "build.success.1x5.mp3",
+      "text": "¡Muy bien! Uno por cinco es cinco"
+    },
+    "build.success.1x6": {
+      "file": "build.success.1x6.mp3",
+      "text": "¡Muy bien! Uno por seis es seis"
+    },
+    "build.success.1x7": {
+      "file": "build.success.1x7.mp3",
+      "text": "¡Muy bien! Uno por siete es siete"
+    },
+    "build.success.1x8": {
+      "file": "build.success.1x8.mp3",
+      "text": "¡Muy bien! Uno por ocho es ocho"
+    },
+    "build.success.1x9": {
+      "file": "build.success.1x9.mp3",
+      "text": "¡Muy bien! Uno por nueve es nueve"
+    },
+    "build.success.2x1": {
+      "file": "build.success.2x1.mp3",
+      "text": "¡Muy bien! Dos por uno es dos"
+    },
+    "build.success.2x10": {
+      "file": "build.success.2x10.mp3",
+      "text": "¡Muy bien! Dos por diez es veinte"
+    },
+    "build.success.2x2": {
+      "file": "build.success.2x2.mp3",
+      "text": "¡Muy bien! Dos por dos es cuatro"
+    },
+    "build.success.2x3": {
+      "file": "build.success.2x3.mp3",
+      "text": "¡Muy bien! Dos por tres es seis"
+    },
+    "build.success.2x4": {
+      "file": "build.success.2x4.mp3",
+      "text": "¡Muy bien! Dos por cuatro es ocho"
+    },
+    "build.success.2x5": {
+      "file": "build.success.2x5.mp3",
+      "text": "¡Muy bien! Dos por cinco es diez"
+    },
+    "build.success.2x6": {
+      "file": "build.success.2x6.mp3",
+      "text": "¡Muy bien! Dos por seis es doce"
+    },
+    "build.success.2x7": {
+      "file": "build.success.2x7.mp3",
+      "text": "¡Muy bien! Dos por siete es catorce"
+    },
+    "build.success.2x8": {
+      "file": "build.success.2x8.mp3",
+      "text": "¡Muy bien! Dos por ocho es dieciséis"
+    },
+    "build.success.2x9": {
+      "file": "build.success.2x9.mp3",
+      "text": "¡Muy bien! Dos por nueve es dieciocho"
+    },
+    "build.success.3x1": {
+      "file": "build.success.3x1.mp3",
+      "text": "¡Muy bien! Tres por uno es tres"
+    },
+    "build.success.3x10": {
+      "file": "build.success.3x10.mp3",
+      "text": "¡Muy bien! Tres por diez es treinta"
+    },
+    "build.success.3x2": {
+      "file": "build.success.3x2.mp3",
+      "text": "¡Muy bien! Tres por dos es seis"
+    },
+    "build.success.3x3": {
+      "file": "build.success.3x3.mp3",
+      "text": "¡Muy bien! Tres por tres es nueve"
+    },
+    "build.success.3x4": {
+      "file": "build.success.3x4.mp3",
+      "text": "¡Muy bien! Tres por cuatro es doce"
+    },
+    "build.success.3x5": {
+      "file": "build.success.3x5.mp3",
+      "text": "¡Muy bien! Tres por cinco es quince"
+    },
+    "build.success.3x6": {
+      "file": "build.success.3x6.mp3",
+      "text": "¡Muy bien! Tres por seis es dieciocho"
+    },
+    "build.success.3x7": {
+      "file": "build.success.3x7.mp3",
+      "text": "¡Muy bien! Tres por siete es veintiuno"
+    },
+    "build.success.3x8": {
+      "file": "build.success.3x8.mp3",
+      "text": "¡Muy bien! Tres por ocho es veinticuatro"
+    },
+    "build.success.3x9": {
+      "file": "build.success.3x9.mp3",
+      "text": "¡Muy bien! Tres por nueve es veintisiete"
+    },
+    "build.success.4x1": {
+      "file": "build.success.4x1.mp3",
+      "text": "¡Muy bien! Cuatro por uno es cuatro"
+    },
+    "build.success.4x10": {
+      "file": "build.success.4x10.mp3",
+      "text": "¡Muy bien! Cuatro por diez es cuarenta"
+    },
+    "build.success.4x2": {
+      "file": "build.success.4x2.mp3",
+      "text": "¡Muy bien! Cuatro por dos es ocho"
+    },
+    "build.success.4x3": {
+      "file": "build.success.4x3.mp3",
+      "text": "¡Muy bien! Cuatro por tres es doce"
+    },
+    "build.success.4x4": {
+      "file": "build.success.4x4.mp3",
+      "text": "¡Muy bien! Cuatro por cuatro es dieciséis"
+    },
+    "build.success.4x5": {
+      "file": "build.success.4x5.mp3",
+      "text": "¡Muy bien! Cuatro por cinco es veinte"
+    },
+    "build.success.4x6": {
+      "file": "build.success.4x6.mp3",
+      "text": "¡Muy bien! Cuatro por seis es veinticuatro"
+    },
+    "build.success.4x7": {
+      "file": "build.success.4x7.mp3",
+      "text": "¡Muy bien! Cuatro por siete es veintiocho"
+    },
+    "build.success.4x8": {
+      "file": "build.success.4x8.mp3",
+      "text": "¡Muy bien! Cuatro por ocho es treinta y dos"
+    },
+    "build.success.4x9": {
+      "file": "build.success.4x9.mp3",
+      "text": "¡Muy bien! Cuatro por nueve es treinta y seis"
+    },
+    "build.success.5x1": {
+      "file": "build.success.5x1.mp3",
+      "text": "¡Muy bien! Cinco por uno es cinco"
+    },
+    "build.success.5x10": {
+      "file": "build.success.5x10.mp3",
+      "text": "¡Muy bien! Cinco por diez es cincuenta"
+    },
+    "build.success.5x2": {
+      "file": "build.success.5x2.mp3",
+      "text": "¡Muy bien! Cinco por dos es diez"
+    },
+    "build.success.5x3": {
+      "file": "build.success.5x3.mp3",
+      "text": "¡Muy bien! Cinco por tres es quince"
+    },
+    "build.success.5x4": {
+      "file": "build.success.5x4.mp3",
+      "text": "¡Muy bien! Cinco por cuatro es veinte"
+    },
+    "build.success.5x5": {
+      "file": "build.success.5x5.mp3",
+      "text": "¡Muy bien! Cinco por cinco es veinticinco"
+    },
+    "build.success.5x6": {
+      "file": "build.success.5x6.mp3",
+      "text": "¡Muy bien! Cinco por seis es treinta"
+    },
+    "build.success.5x7": {
+      "file": "build.success.5x7.mp3",
+      "text": "¡Muy bien! Cinco por siete es treinta y cinco"
+    },
+    "build.success.5x8": {
+      "file": "build.success.5x8.mp3",
+      "text": "¡Muy bien! Cinco por ocho es cuarenta"
+    },
+    "build.success.5x9": {
+      "file": "build.success.5x9.mp3",
+      "text": "¡Muy bien! Cinco por nueve es cuarenta y cinco"
+    },
+    "build.success.6x1": {
+      "file": "build.success.6x1.mp3",
+      "text": "¡Muy bien! Seis por uno es seis"
+    },
+    "build.success.6x10": {
+      "file": "build.success.6x10.mp3",
+      "text": "¡Muy bien! Seis por diez es sesenta"
+    },
+    "build.success.6x2": {
+      "file": "build.success.6x2.mp3",
+      "text": "¡Muy bien! Seis por dos es doce"
+    },
+    "build.success.6x3": {
+      "file": "build.success.6x3.mp3",
+      "text": "¡Muy bien! Seis por tres es dieciocho"
+    },
+    "build.success.6x4": {
+      "file": "build.success.6x4.mp3",
+      "text": "¡Muy bien! Seis por cuatro es veinticuatro"
+    },
+    "build.success.6x5": {
+      "file": "build.success.6x5.mp3",
+      "text": "¡Muy bien! Seis por cinco es treinta"
+    },
+    "build.success.6x6": {
+      "file": "build.success.6x6.mp3",
+      "text": "¡Muy bien! Seis por seis es treinta y seis"
+    },
+    "build.success.6x7": {
+      "file": "build.success.6x7.mp3",
+      "text": "¡Muy bien! Seis por siete es cuarenta y dos"
+    },
+    "build.success.6x8": {
+      "file": "build.success.6x8.mp3",
+      "text": "¡Muy bien! Seis por ocho es cuarenta y ocho"
+    },
+    "build.success.6x9": {
+      "file": "build.success.6x9.mp3",
+      "text": "¡Muy bien! Seis por nueve es cincuenta y cuatro"
+    },
+    "build.success.7x1": {
+      "file": "build.success.7x1.mp3",
+      "text": "¡Muy bien! Siete por uno es siete"
+    },
+    "build.success.7x10": {
+      "file": "build.success.7x10.mp3",
+      "text": "¡Muy bien! Siete por diez es setenta"
+    },
+    "build.success.7x2": {
+      "file": "build.success.7x2.mp3",
+      "text": "¡Muy bien! Siete por dos es catorce"
+    },
+    "build.success.7x3": {
+      "file": "build.success.7x3.mp3",
+      "text": "¡Muy bien! Siete por tres es veintiuno"
+    },
+    "build.success.7x4": {
+      "file": "build.success.7x4.mp3",
+      "text": "¡Muy bien! Siete por cuatro es veintiocho"
+    },
+    "build.success.7x5": {
+      "file": "build.success.7x5.mp3",
+      "text": "¡Muy bien! Siete por cinco es treinta y cinco"
+    },
+    "build.success.7x6": {
+      "file": "build.success.7x6.mp3",
+      "text": "¡Muy bien! Siete por seis es cuarenta y dos"
+    },
+    "build.success.7x7": {
+      "file": "build.success.7x7.mp3",
+      "text": "¡Muy bien! Siete por siete es cuarenta y nueve"
+    },
+    "build.success.7x8": {
+      "file": "build.success.7x8.mp3",
+      "text": "¡Muy bien! Siete por ocho es cincuenta y seis"
+    },
+    "build.success.7x9": {
+      "file": "build.success.7x9.mp3",
+      "text": "¡Muy bien! Siete por nueve es sesenta y tres"
+    },
+    "build.success.8x1": {
+      "file": "build.success.8x1.mp3",
+      "text": "¡Muy bien! Ocho por uno es ocho"
+    },
+    "build.success.8x10": {
+      "file": "build.success.8x10.mp3",
+      "text": "¡Muy bien! Ocho por diez es ochenta"
+    },
+    "build.success.8x2": {
+      "file": "build.success.8x2.mp3",
+      "text": "¡Muy bien! Ocho por dos es dieciséis"
+    },
+    "build.success.8x3": {
+      "file": "build.success.8x3.mp3",
+      "text": "¡Muy bien! Ocho por tres es veinticuatro"
+    },
+    "build.success.8x4": {
+      "file": "build.success.8x4.mp3",
+      "text": "¡Muy bien! Ocho por cuatro es treinta y dos"
+    },
+    "build.success.8x5": {
+      "file": "build.success.8x5.mp3",
+      "text": "¡Muy bien! Ocho por cinco es cuarenta"
+    },
+    "build.success.8x6": {
+      "file": "build.success.8x6.mp3",
+      "text": "¡Muy bien! Ocho por seis es cuarenta y ocho"
+    },
+    "build.success.8x7": {
+      "file": "build.success.8x7.mp3",
+      "text": "¡Muy bien! Ocho por siete es cincuenta y seis"
+    },
+    "build.success.8x8": {
+      "file": "build.success.8x8.mp3",
+      "text": "¡Muy bien! Ocho por ocho es sesenta y cuatro"
+    },
+    "build.success.8x9": {
+      "file": "build.success.8x9.mp3",
+      "text": "¡Muy bien! Ocho por nueve es setenta y dos"
+    },
+    "build.success.9x1": {
+      "file": "build.success.9x1.mp3",
+      "text": "¡Muy bien! Nueve por uno es nueve"
+    },
+    "build.success.9x10": {
+      "file": "build.success.9x10.mp3",
+      "text": "¡Muy bien! Nueve por diez es noventa"
+    },
+    "build.success.9x2": {
+      "file": "build.success.9x2.mp3",
+      "text": "¡Muy bien! Nueve por dos es dieciocho"
+    },
+    "build.success.9x3": {
+      "file": "build.success.9x3.mp3",
+      "text": "¡Muy bien! Nueve por tres es veintisiete"
+    },
+    "build.success.9x4": {
+      "file": "build.success.9x4.mp3",
+      "text": "¡Muy bien! Nueve por cuatro es treinta y seis"
+    },
+    "build.success.9x5": {
+      "file": "build.success.9x5.mp3",
+      "text": "¡Muy bien! Nueve por cinco es cuarenta y cinco"
+    },
+    "build.success.9x6": {
+      "file": "build.success.9x6.mp3",
+      "text": "¡Muy bien! Nueve por seis es cincuenta y cuatro"
+    },
+    "build.success.9x7": {
+      "file": "build.success.9x7.mp3",
+      "text": "¡Muy bien! Nueve por siete es sesenta y tres"
+    },
+    "build.success.9x8": {
+      "file": "build.success.9x8.mp3",
+      "text": "¡Muy bien! Nueve por ocho es setenta y dos"
+    },
+    "build.success.9x9": {
+      "file": "build.success.9x9.mp3",
+      "text": "¡Muy bien! Nueve por nueve es ochenta y uno"
+    },
+    "exclaim.10x1": {
+      "file": "exclaim.10x1.mp3",
+      "text": "¡Diez!"
+    },
+    "exclaim.10x10": {
+      "file": "exclaim.10x10.mp3",
+      "text": "¡Cien!"
+    },
+    "exclaim.10x2": {
+      "file": "exclaim.10x2.mp3",
+      "text": "¡Veinte!"
+    },
+    "exclaim.10x3": {
+      "file": "exclaim.3x10.mp3",
+      "text": "¡Treinta!"
+    },
+    "exclaim.10x4": {
+      "file": "exclaim.10x4.mp3",
+      "text": "¡Cuarenta!"
+    },
+    "exclaim.10x5": {
+      "file": "exclaim.10x5.mp3",
+      "text": "¡Cincuenta!"
+    },
+    "exclaim.10x6": {
+      "file": "exclaim.10x6.mp3",
+      "text": "¡Sesenta!"
+    },
+    "exclaim.10x7": {
+      "file": "exclaim.10x7.mp3",
+      "text": "¡Setenta!"
+    },
+    "exclaim.10x8": {
+      "file": "exclaim.10x8.mp3",
+      "text": "¡Ochenta!"
+    },
+    "exclaim.10x9": {
+      "file": "exclaim.10x9.mp3",
+      "text": "¡Noventa!"
+    },
+    "exclaim.1x1": {
+      "file": "exclaim.1x1.mp3",
+      "text": "¡Uno!"
+    },
+    "exclaim.1x10": {
+      "file": "exclaim.10x1.mp3",
+      "text": "¡Diez!"
+    },
+    "exclaim.1x2": {
+      "file": "exclaim.1x2.mp3",
+      "text": "¡Dos!"
+    },
+    "exclaim.1x3": {
+      "file": "exclaim.3x1.mp3",
+      "text": "¡Tres!"
+    },
+    "exclaim.1x4": {
+      "file": "exclaim.1x4.mp3",
+      "text": "¡Cuatro!"
+    },
+    "exclaim.1x5": {
+      "file": "exclaim.1x5.mp3",
+      "text": "¡Cinco!"
+    },
+    "exclaim.1x6": {
+      "file": "exclaim.3x2.mp3",
+      "text": "¡Seis!"
+    },
+    "exclaim.1x7": {
+      "file": "exclaim.1x7.mp3",
+      "text": "¡Siete!"
+    },
+    "exclaim.1x8": {
+      "file": "exclaim.1x8.mp3",
+      "text": "¡Ocho!"
+    },
+    "exclaim.1x9": {
+      "file": "exclaim.3x3.mp3",
+      "text": "¡Nueve!"
+    },
+    "exclaim.2x1": {
+      "file": "exclaim.1x2.mp3",
+      "text": "¡Dos!"
+    },
+    "exclaim.2x10": {
+      "file": "exclaim.10x2.mp3",
+      "text": "¡Veinte!"
+    },
+    "exclaim.2x2": {
+      "file": "exclaim.1x4.mp3",
+      "text": "¡Cuatro!"
+    },
+    "exclaim.2x3": {
+      "file": "exclaim.3x2.mp3",
+      "text": "¡Seis!"
+    },
+    "exclaim.2x4": {
+      "file": "exclaim.1x8.mp3",
+      "text": "¡Ocho!"
+    },
+    "exclaim.2x5": {
+      "file": "exclaim.10x1.mp3",
+      "text": "¡Diez!"
+    },
+    "exclaim.2x6": {
+      "file": "exclaim.3x4.mp3",
+      "text": "¡Doce!"
+    },
+    "exclaim.2x7": {
+      "file": "exclaim.2x7.mp3",
+      "text": "¡Catorce!"
+    },
+    "exclaim.2x8": {
+      "file": "exclaim.2x8.mp3",
+      "text": "¡Dieciséis!"
+    },
+    "exclaim.2x9": {
+      "file": "exclaim.3x6.mp3",
+      "text": "¡Dieciocho!"
+    },
+    "exclaim.3x1": {
+      "file": "exclaim.3x1.mp3",
+      "text": "¡Tres!"
+    },
+    "exclaim.3x10": {
+      "file": "exclaim.3x10.mp3",
+      "text": "¡Treinta!"
+    },
+    "exclaim.3x2": {
+      "file": "exclaim.3x2.mp3",
+      "text": "¡Seis!"
+    },
+    "exclaim.3x3": {
+      "file": "exclaim.3x3.mp3",
+      "text": "¡Nueve!"
+    },
+    "exclaim.3x4": {
+      "file": "exclaim.3x4.mp3",
+      "text": "¡Doce!"
+    },
+    "exclaim.3x5": {
+      "file": "exclaim.3x5.mp3",
+      "text": "¡Quince!"
+    },
+    "exclaim.3x6": {
+      "file": "exclaim.3x6.mp3",
+      "text": "¡Dieciocho!"
+    },
+    "exclaim.3x7": {
+      "file": "exclaim.3x7.mp3",
+      "text": "¡Veintiuno!"
+    },
+    "exclaim.3x8": {
+      "file": "exclaim.3x8.mp3",
+      "text": "¡Veinticuatro!"
+    },
+    "exclaim.3x9": {
+      "file": "exclaim.3x9.mp3",
+      "text": "¡Veintisiete!"
+    },
+    "exclaim.4x1": {
+      "file": "exclaim.1x4.mp3",
+      "text": "¡Cuatro!"
+    },
+    "exclaim.4x10": {
+      "file": "exclaim.10x4.mp3",
+      "text": "¡Cuarenta!"
+    },
+    "exclaim.4x2": {
+      "file": "exclaim.1x8.mp3",
+      "text": "¡Ocho!"
+    },
+    "exclaim.4x3": {
+      "file": "exclaim.3x4.mp3",
+      "text": "¡Doce!"
+    },
+    "exclaim.4x4": {
+      "file": "exclaim.2x8.mp3",
+      "text": "¡Dieciséis!"
+    },
+    "exclaim.4x5": {
+      "file": "exclaim.10x2.mp3",
+      "text": "¡Veinte!"
+    },
+    "exclaim.4x6": {
+      "file": "exclaim.3x8.mp3",
+      "text": "¡Veinticuatro!"
+    },
+    "exclaim.4x7": {
+      "file": "exclaim.4x7.mp3",
+      "text": "¡Veintiocho!"
+    },
+    "exclaim.4x8": {
+      "file": "exclaim.4x8.mp3",
+      "text": "¡Treinta y dos!"
+    },
+    "exclaim.4x9": {
+      "file": "exclaim.4x9.mp3",
+      "text": "¡Treinta y seis!"
+    },
+    "exclaim.5x1": {
+      "file": "exclaim.1x5.mp3",
+      "text": "¡Cinco!"
+    },
+    "exclaim.5x10": {
+      "file": "exclaim.10x5.mp3",
+      "text": "¡Cincuenta!"
+    },
+    "exclaim.5x2": {
+      "file": "exclaim.10x1.mp3",
+      "text": "¡Diez!"
+    },
+    "exclaim.5x3": {
+      "file": "exclaim.3x5.mp3",
+      "text": "¡Quince!"
+    },
+    "exclaim.5x4": {
+      "file": "exclaim.10x2.mp3",
+      "text": "¡Veinte!"
+    },
+    "exclaim.5x5": {
+      "file": "exclaim.5x5.mp3",
+      "text": "¡Veinticinco!"
+    },
+    "exclaim.5x6": {
+      "file": "exclaim.3x10.mp3",
+      "text": "¡Treinta!"
+    },
+    "exclaim.5x7": {
+      "file": "exclaim.5x7.mp3",
+      "text": "¡Treinta y cinco!"
+    },
+    "exclaim.5x8": {
+      "file": "exclaim.10x4.mp3",
+      "text": "¡Cuarenta!"
+    },
+    "exclaim.5x9": {
+      "file": "exclaim.5x9.mp3",
+      "text": "¡Cuarenta y cinco!"
+    },
+    "exclaim.6x1": {
+      "file": "exclaim.3x2.mp3",
+      "text": "¡Seis!"
+    },
+    "exclaim.6x10": {
+      "file": "exclaim.10x6.mp3",
+      "text": "¡Sesenta!"
+    },
+    "exclaim.6x2": {
+      "file": "exclaim.3x4.mp3",
+      "text": "¡Doce!"
+    },
+    "exclaim.6x3": {
+      "file": "exclaim.3x6.mp3",
+      "text": "¡Dieciocho!"
+    },
+    "exclaim.6x4": {
+      "file": "exclaim.3x8.mp3",
+      "text": "¡Veinticuatro!"
+    },
+    "exclaim.6x5": {
+      "file": "exclaim.3x10.mp3",
+      "text": "¡Treinta!"
+    },
+    "exclaim.6x6": {
+      "file": "exclaim.4x9.mp3",
+      "text": "¡Treinta y seis!"
+    },
+    "exclaim.6x7": {
+      "file": "exclaim.6x7.mp3",
+      "text": "¡Cuarenta y dos!"
+    },
+    "exclaim.6x8": {
+      "file": "exclaim.6x8.mp3",
+      "text": "¡Cuarenta y ocho!"
+    },
+    "exclaim.6x9": {
+      "file": "exclaim.6x9.mp3",
+      "text": "¡Cincuenta y cuatro!"
+    },
+    "exclaim.7x1": {
+      "file": "exclaim.1x7.mp3",
+      "text": "¡Siete!"
+    },
+    "exclaim.7x10": {
+      "file": "exclaim.10x7.mp3",
+      "text": "¡Setenta!"
+    },
+    "exclaim.7x2": {
+      "file": "exclaim.2x7.mp3",
+      "text": "¡Catorce!"
+    },
+    "exclaim.7x3": {
+      "file": "exclaim.3x7.mp3",
+      "text": "¡Veintiuno!"
+    },
+    "exclaim.7x4": {
+      "file": "exclaim.4x7.mp3",
+      "text": "¡Veintiocho!"
+    },
+    "exclaim.7x5": {
+      "file": "exclaim.5x7.mp3",
+      "text": "¡Treinta y cinco!"
+    },
+    "exclaim.7x6": {
+      "file": "exclaim.6x7.mp3",
+      "text": "¡Cuarenta y dos!"
+    },
+    "exclaim.7x7": {
+      "file": "exclaim.7x7.mp3",
+      "text": "¡Cuarenta y nueve!"
+    },
+    "exclaim.7x8": {
+      "file": "exclaim.7x8.mp3",
+      "text": "¡Cincuenta y seis!"
+    },
+    "exclaim.7x9": {
+      "file": "exclaim.7x9.mp3",
+      "text": "¡Sesenta y tres!"
+    },
+    "exclaim.8x1": {
+      "file": "exclaim.1x8.mp3",
+      "text": "¡Ocho!"
+    },
+    "exclaim.8x10": {
+      "file": "exclaim.10x8.mp3",
+      "text": "¡Ochenta!"
+    },
+    "exclaim.8x2": {
+      "file": "exclaim.2x8.mp3",
+      "text": "¡Dieciséis!"
+    },
+    "exclaim.8x3": {
+      "file": "exclaim.3x8.mp3",
+      "text": "¡Veinticuatro!"
+    },
+    "exclaim.8x4": {
+      "file": "exclaim.4x8.mp3",
+      "text": "¡Treinta y dos!"
+    },
+    "exclaim.8x5": {
+      "file": "exclaim.10x4.mp3",
+      "text": "¡Cuarenta!"
+    },
+    "exclaim.8x6": {
+      "file": "exclaim.6x8.mp3",
+      "text": "¡Cuarenta y ocho!"
+    },
+    "exclaim.8x7": {
+      "file": "exclaim.7x8.mp3",
+      "text": "¡Cincuenta y seis!"
+    },
+    "exclaim.8x8": {
+      "file": "exclaim.8x8.mp3",
+      "text": "¡Sesenta y cuatro!"
+    },
+    "exclaim.8x9": {
+      "file": "exclaim.8x9.mp3",
+      "text": "¡Setenta y dos!"
+    },
+    "exclaim.9x1": {
+      "file": "exclaim.3x3.mp3",
+      "text": "¡Nueve!"
+    },
+    "exclaim.9x10": {
+      "file": "exclaim.10x9.mp3",
+      "text": "¡Noventa!"
+    },
+    "exclaim.9x2": {
+      "file": "exclaim.3x6.mp3",
+      "text": "¡Dieciocho!"
+    },
+    "exclaim.9x3": {
+      "file": "exclaim.3x9.mp3",
+      "text": "¡Veintisiete!"
+    },
+    "exclaim.9x4": {
+      "file": "exclaim.4x9.mp3",
+      "text": "¡Treinta y seis!"
+    },
+    "exclaim.9x5": {
+      "file": "exclaim.5x9.mp3",
+      "text": "¡Cuarenta y cinco!"
+    },
+    "exclaim.9x6": {
+      "file": "exclaim.6x9.mp3",
+      "text": "¡Cincuenta y cuatro!"
+    },
+    "exclaim.9x7": {
+      "file": "exclaim.7x9.mp3",
+      "text": "¡Sesenta y tres!"
+    },
+    "exclaim.9x8": {
+      "file": "exclaim.8x9.mp3",
+      "text": "¡Setenta y dos!"
+    },
+    "exclaim.9x9": {
+      "file": "exclaim.9x9.mp3",
+      "text": "¡Ochenta y uno!"
+    },
+    "groups.10x1": {
+      "file": "groups.10x1.mp3",
+      "text": "Diez grupos de uno…"
+    },
+    "groups.10x10": {
+      "file": "groups.10x10.mp3",
+      "text": "Diez grupos de diez…"
+    },
+    "groups.10x2": {
+      "file": "groups.10x2.mp3",
+      "text": "Diez grupos de dos…"
+    },
+    "groups.10x3": {
+      "file": "groups.10x3.mp3",
+      "text": "Diez grupos de tres…"
+    },
+    "groups.10x4": {
+      "file": "groups.10x4.mp3",
+      "text": "Diez grupos de cuatro…"
+    },
+    "groups.10x5": {
+      "file": "groups.10x5.mp3",
+      "text": "Diez grupos de cinco…"
+    },
+    "groups.10x6": {
+      "file": "groups.10x6.mp3",
+      "text": "Diez grupos de seis…"
+    },
+    "groups.10x7": {
+      "file": "groups.10x7.mp3",
+      "text": "Diez grupos de siete…"
+    },
+    "groups.10x8": {
+      "file": "groups.10x8.mp3",
+      "text": "Diez grupos de ocho…"
+    },
+    "groups.10x9": {
+      "file": "groups.10x9.mp3",
+      "text": "Diez grupos de nueve…"
+    },
+    "groups.1x1": {
+      "file": "groups.1x1.mp3",
+      "text": "Un grupo de uno…"
+    },
+    "groups.1x10": {
+      "file": "groups.1x10.mp3",
+      "text": "Un grupo de diez…"
+    },
+    "groups.1x2": {
+      "file": "groups.1x2.mp3",
+      "text": "Un grupo de dos…"
+    },
+    "groups.1x3": {
+      "file": "groups.1x3.mp3",
+      "text": "Un grupo de tres…"
+    },
+    "groups.1x4": {
+      "file": "groups.1x4.mp3",
+      "text": "Un grupo de cuatro…"
+    },
+    "groups.1x5": {
+      "file": "groups.1x5.mp3",
+      "text": "Un grupo de cinco…"
+    },
+    "groups.1x6": {
+      "file": "groups.1x6.mp3",
+      "text": "Un grupo de seis…"
+    },
+    "groups.1x7": {
+      "file": "groups.1x7.mp3",
+      "text": "Un grupo de siete…"
+    },
+    "groups.1x8": {
+      "file": "groups.1x8.mp3",
+      "text": "Un grupo de ocho…"
+    },
+    "groups.1x9": {
+      "file": "groups.1x9.mp3",
+      "text": "Un grupo de nueve…"
+    },
+    "groups.2x1": {
+      "file": "groups.2x1.mp3",
+      "text": "Dos grupos de uno…"
+    },
+    "groups.2x10": {
+      "file": "groups.2x10.mp3",
+      "text": "Dos grupos de diez…"
+    },
+    "groups.2x2": {
+      "file": "groups.2x2.mp3",
+      "text": "Dos grupos de dos…"
+    },
+    "groups.2x3": {
+      "file": "groups.2x3.mp3",
+      "text": "Dos grupos de tres…"
+    },
+    "groups.2x4": {
+      "file": "groups.2x4.mp3",
+      "text": "Dos grupos de cuatro…"
+    },
+    "groups.2x5": {
+      "file": "groups.2x5.mp3",
+      "text": "Dos grupos de cinco…"
+    },
+    "groups.2x6": {
+      "file": "groups.2x6.mp3",
+      "text": "Dos grupos de seis…"
+    },
+    "groups.2x7": {
+      "file": "groups.2x7.mp3",
+      "text": "Dos grupos de siete…"
+    },
+    "groups.2x8": {
+      "file": "groups.2x8.mp3",
+      "text": "Dos grupos de ocho…"
+    },
+    "groups.2x9": {
+      "file": "groups.2x9.mp3",
+      "text": "Dos grupos de nueve…"
+    },
+    "groups.3x1": {
+      "file": "groups.3x1.mp3",
+      "text": "Tres grupos de uno…"
+    },
+    "groups.3x10": {
+      "file": "groups.3x10.mp3",
+      "text": "Tres grupos de diez…"
+    },
+    "groups.3x2": {
+      "file": "groups.3x2.mp3",
+      "text": "Tres grupos de dos…"
+    },
+    "groups.3x3": {
+      "file": "groups.3x3.mp3",
+      "text": "Tres grupos de tres…"
+    },
+    "groups.3x4": {
+      "file": "groups.3x4.mp3",
+      "text": "Tres grupos de cuatro…"
+    },
+    "groups.3x5": {
+      "file": "groups.3x5.mp3",
+      "text": "Tres grupos de cinco…"
+    },
+    "groups.3x6": {
+      "file": "groups.3x6.mp3",
+      "text": "Tres grupos de seis…"
+    },
+    "groups.3x7": {
+      "file": "groups.3x7.mp3",
+      "text": "Tres grupos de siete…"
+    },
+    "groups.3x8": {
+      "file": "groups.3x8.mp3",
+      "text": "Tres grupos de ocho…"
+    },
+    "groups.3x9": {
+      "file": "groups.3x9.mp3",
+      "text": "Tres grupos de nueve…"
+    },
+    "groups.4x1": {
+      "file": "groups.4x1.mp3",
+      "text": "Cuatro grupos de uno…"
+    },
+    "groups.4x10": {
+      "file": "groups.4x10.mp3",
+      "text": "Cuatro grupos de diez…"
+    },
+    "groups.4x2": {
+      "file": "groups.4x2.mp3",
+      "text": "Cuatro grupos de dos…"
+    },
+    "groups.4x3": {
+      "file": "groups.4x3.mp3",
+      "text": "Cuatro grupos de tres…"
+    },
+    "groups.4x4": {
+      "file": "groups.4x4.mp3",
+      "text": "Cuatro grupos de cuatro…"
+    },
+    "groups.4x5": {
+      "file": "groups.4x5.mp3",
+      "text": "Cuatro grupos de cinco…"
+    },
+    "groups.4x6": {
+      "file": "groups.4x6.mp3",
+      "text": "Cuatro grupos de seis…"
+    },
+    "groups.4x7": {
+      "file": "groups.4x7.mp3",
+      "text": "Cuatro grupos de siete…"
+    },
+    "groups.4x8": {
+      "file": "groups.4x8.mp3",
+      "text": "Cuatro grupos de ocho…"
+    },
+    "groups.4x9": {
+      "file": "groups.4x9.mp3",
+      "text": "Cuatro grupos de nueve…"
+    },
+    "groups.5x1": {
+      "file": "groups.5x1.mp3",
+      "text": "Cinco grupos de uno…"
+    },
+    "groups.5x10": {
+      "file": "groups.5x10.mp3",
+      "text": "Cinco grupos de diez…"
+    },
+    "groups.5x2": {
+      "file": "groups.5x2.mp3",
+      "text": "Cinco grupos de dos…"
+    },
+    "groups.5x3": {
+      "file": "groups.5x3.mp3",
+      "text": "Cinco grupos de tres…"
+    },
+    "groups.5x4": {
+      "file": "groups.5x4.mp3",
+      "text": "Cinco grupos de cuatro…"
+    },
+    "groups.5x5": {
+      "file": "groups.5x5.mp3",
+      "text": "Cinco grupos de cinco…"
+    },
+    "groups.5x6": {
+      "file": "groups.5x6.mp3",
+      "text": "Cinco grupos de seis…"
+    },
+    "groups.5x7": {
+      "file": "groups.5x7.mp3",
+      "text": "Cinco grupos de siete…"
+    },
+    "groups.5x8": {
+      "file": "groups.5x8.mp3",
+      "text": "Cinco grupos de ocho…"
+    },
+    "groups.5x9": {
+      "file": "groups.5x9.mp3",
+      "text": "Cinco grupos de nueve…"
+    },
+    "groups.6x1": {
+      "file": "groups.6x1.mp3",
+      "text": "Seis grupos de uno…"
+    },
+    "groups.6x10": {
+      "file": "groups.6x10.mp3",
+      "text": "Seis grupos de diez…"
+    },
+    "groups.6x2": {
+      "file": "groups.6x2.mp3",
+      "text": "Seis grupos de dos…"
+    },
+    "groups.6x3": {
+      "file": "groups.6x3.mp3",
+      "text": "Seis grupos de tres…"
+    },
+    "groups.6x4": {
+      "file": "groups.6x4.mp3",
+      "text": "Seis grupos de cuatro…"
+    },
+    "groups.6x5": {
+      "file": "groups.6x5.mp3",
+      "text": "Seis grupos de cinco…"
+    },
+    "groups.6x6": {
+      "file": "groups.6x6.mp3",
+      "text": "Seis grupos de seis…"
+    },
+    "groups.6x7": {
+      "file": "groups.6x7.mp3",
+      "text": "Seis grupos de siete…"
+    },
+    "groups.6x8": {
+      "file": "groups.6x8.mp3",
+      "text": "Seis grupos de ocho…"
+    },
+    "groups.6x9": {
+      "file": "groups.6x9.mp3",
+      "text": "Seis grupos de nueve…"
+    },
+    "groups.7x1": {
+      "file": "groups.7x1.mp3",
+      "text": "Siete grupos de uno…"
+    },
+    "groups.7x10": {
+      "file": "groups.7x10.mp3",
+      "text": "Siete grupos de diez…"
+    },
+    "groups.7x2": {
+      "file": "groups.7x2.mp3",
+      "text": "Siete grupos de dos…"
+    },
+    "groups.7x3": {
+      "file": "groups.7x3.mp3",
+      "text": "Siete grupos de tres…"
+    },
+    "groups.7x4": {
+      "file": "groups.7x4.mp3",
+      "text": "Siete grupos de cuatro…"
+    },
+    "groups.7x5": {
+      "file": "groups.7x5.mp3",
+      "text": "Siete grupos de cinco…"
+    },
+    "groups.7x6": {
+      "file": "groups.7x6.mp3",
+      "text": "Siete grupos de seis…"
+    },
+    "groups.7x7": {
+      "file": "groups.7x7.mp3",
+      "text": "Siete grupos de siete…"
+    },
+    "groups.7x8": {
+      "file": "groups.7x8.mp3",
+      "text": "Siete grupos de ocho…"
+    },
+    "groups.7x9": {
+      "file": "groups.7x9.mp3",
+      "text": "Siete grupos de nueve…"
+    },
+    "groups.8x1": {
+      "file": "groups.8x1.mp3",
+      "text": "Ocho grupos de uno…"
+    },
+    "groups.8x10": {
+      "file": "groups.8x10.mp3",
+      "text": "Ocho grupos de diez…"
+    },
+    "groups.8x2": {
+      "file": "groups.8x2.mp3",
+      "text": "Ocho grupos de dos…"
+    },
+    "groups.8x3": {
+      "file": "groups.8x3.mp3",
+      "text": "Ocho grupos de tres…"
+    },
+    "groups.8x4": {
+      "file": "groups.8x4.mp3",
+      "text": "Ocho grupos de cuatro…"
+    },
+    "groups.8x5": {
+      "file": "groups.8x5.mp3",
+      "text": "Ocho grupos de cinco…"
+    },
+    "groups.8x6": {
+      "file": "groups.8x6.mp3",
+      "text": "Ocho grupos de seis…"
+    },
+    "groups.8x7": {
+      "file": "groups.8x7.mp3",
+      "text": "Ocho grupos de siete…"
+    },
+    "groups.8x8": {
+      "file": "groups.8x8.mp3",
+      "text": "Ocho grupos de ocho…"
+    },
+    "groups.8x9": {
+      "file": "groups.8x9.mp3",
+      "text": "Ocho grupos de nueve…"
+    },
+    "groups.9x1": {
+      "file": "groups.9x1.mp3",
+      "text": "Nueve grupos de uno…"
+    },
+    "groups.9x10": {
+      "file": "groups.9x10.mp3",
+      "text": "Nueve grupos de diez…"
+    },
+    "groups.9x2": {
+      "file": "groups.9x2.mp3",
+      "text": "Nueve grupos de dos…"
+    },
+    "groups.9x3": {
+      "file": "groups.9x3.mp3",
+      "text": "Nueve grupos de tres…"
+    },
+    "groups.9x4": {
+      "file": "groups.9x4.mp3",
+      "text": "Nueve grupos de cuatro…"
+    },
+    "groups.9x5": {
+      "file": "groups.9x5.mp3",
+      "text": "Nueve grupos de cinco…"
+    },
+    "groups.9x6": {
+      "file": "groups.9x6.mp3",
+      "text": "Nueve grupos de seis…"
+    },
+    "groups.9x7": {
+      "file": "groups.9x7.mp3",
+      "text": "Nueve grupos de siete…"
+    },
+    "groups.9x8": {
+      "file": "groups.9x8.mp3",
+      "text": "Nueve grupos de ocho…"
+    },
+    "groups.9x9": {
+      "file": "groups.9x9.mp3",
+      "text": "Nueve grupos de nueve…"
+    },
+    "hatch.1": {
+      "file": "hatch.1.mp3",
+      "text": "¡Nació Unito! Es el de los unos. ¡Lo has cuidado genial!"
+    },
+    "hatch.10": {
+      "file": "hatch.10.mp3",
+      "text": "¡Nació Diezito! Es el de los dieces. ¡Lo has cuidado genial!"
+    },
+    "hatch.2": {
+      "file": "hatch.2.mp3",
+      "text": "¡Nació Dosito! Es el de los doses. ¡Lo has cuidado genial!"
+    },
+    "hatch.3": {
+      "file": "hatch.3.mp3",
+      "text": "¡Nació Trío! Es el de los tríos. ¡Lo has cuidado genial!"
+    },
+    "hatch.4": {
+      "file": "hatch.4.mp3",
+      "text": "¡Nació Cuatrito! Es el de los cuatros. ¡Lo has cuidado genial!"
+    },
+    "hatch.5": {
+      "file": "hatch.5.mp3",
+      "text": "¡Nació Cinquito! Es el de los cincos. ¡Lo has cuidado genial!"
+    },
+    "hatch.6": {
+      "file": "hatch.6.mp3",
+      "text": "¡Nació Seisito! Es el de los seises. ¡Lo has cuidado genial!"
+    },
+    "hatch.7": {
+      "file": "hatch.7.mp3",
+      "text": "¡Nació Sietito! Es el de los sietes. ¡Lo has cuidado genial!"
+    },
+    "hatch.8": {
+      "file": "hatch.8.mp3",
+      "text": "¡Nació Ochito! Es el de los ochos. ¡Lo has cuidado genial!"
+    },
+    "hatch.9": {
+      "file": "hatch.9.mp3",
+      "text": "¡Nació Nuevito! Es el de los nueves. ¡Lo has cuidado genial!"
+    },
+    "hint.count.10x1": {
+      "file": "hint.count.10x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez"
+    },
+    "hint.count.10x10": {
+      "file": "hint.count.10x10.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta, ochenta y uno, ochenta y dos, ochenta y tres, ochenta y cuatro, ochenta y cinco, ochenta y seis, ochenta y siete, ochenta y ocho, ochenta y nueve, noventa, noventa y uno, noventa y dos, noventa y tres, noventa y cuatro, noventa y cinco, noventa y seis, noventa y siete, noventa y ocho, noventa y nueve, cien"
+    },
+    "hint.count.10x2": {
+      "file": "hint.count.10x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte"
+    },
+    "hint.count.10x3": {
+      "file": "hint.count.3x10.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta"
+    },
+    "hint.count.10x4": {
+      "file": "hint.count.10x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta"
+    },
+    "hint.count.10x5": {
+      "file": "hint.count.10x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta"
+    },
+    "hint.count.10x6": {
+      "file": "hint.count.10x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta"
+    },
+    "hint.count.10x7": {
+      "file": "hint.count.10x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta"
+    },
+    "hint.count.10x8": {
+      "file": "hint.count.10x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta"
+    },
+    "hint.count.10x9": {
+      "file": "hint.count.10x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta, ochenta y uno, ochenta y dos, ochenta y tres, ochenta y cuatro, ochenta y cinco, ochenta y seis, ochenta y siete, ochenta y ocho, ochenta y nueve, noventa"
+    },
+    "hint.count.1x1": {
+      "file": "hint.count.1x1.mp3",
+      "text": "Cuenta conmigo: uno"
+    },
+    "hint.count.1x10": {
+      "file": "hint.count.10x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez"
+    },
+    "hint.count.1x2": {
+      "file": "hint.count.1x2.mp3",
+      "text": "Cuenta conmigo: uno, dos"
+    },
+    "hint.count.1x3": {
+      "file": "hint.count.3x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres"
+    },
+    "hint.count.1x4": {
+      "file": "hint.count.1x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro"
+    },
+    "hint.count.1x5": {
+      "file": "hint.count.1x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco"
+    },
+    "hint.count.1x6": {
+      "file": "hint.count.3x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis"
+    },
+    "hint.count.1x7": {
+      "file": "hint.count.1x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete"
+    },
+    "hint.count.1x8": {
+      "file": "hint.count.1x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho"
+    },
+    "hint.count.1x9": {
+      "file": "hint.count.3x3.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve"
+    },
+    "hint.count.2x1": {
+      "file": "hint.count.1x2.mp3",
+      "text": "Cuenta conmigo: uno, dos"
+    },
+    "hint.count.2x10": {
+      "file": "hint.count.10x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte"
+    },
+    "hint.count.2x2": {
+      "file": "hint.count.1x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro"
+    },
+    "hint.count.2x3": {
+      "file": "hint.count.3x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis"
+    },
+    "hint.count.2x4": {
+      "file": "hint.count.1x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho"
+    },
+    "hint.count.2x5": {
+      "file": "hint.count.10x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez"
+    },
+    "hint.count.2x6": {
+      "file": "hint.count.3x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce"
+    },
+    "hint.count.2x7": {
+      "file": "hint.count.2x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce"
+    },
+    "hint.count.2x8": {
+      "file": "hint.count.2x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis"
+    },
+    "hint.count.2x9": {
+      "file": "hint.count.3x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho"
+    },
+    "hint.count.3x1": {
+      "file": "hint.count.3x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres"
+    },
+    "hint.count.3x10": {
+      "file": "hint.count.3x10.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta"
+    },
+    "hint.count.3x2": {
+      "file": "hint.count.3x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis"
+    },
+    "hint.count.3x3": {
+      "file": "hint.count.3x3.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve"
+    },
+    "hint.count.3x4": {
+      "file": "hint.count.3x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce"
+    },
+    "hint.count.3x5": {
+      "file": "hint.count.3x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince"
+    },
+    "hint.count.3x6": {
+      "file": "hint.count.3x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho"
+    },
+    "hint.count.3x7": {
+      "file": "hint.count.3x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno"
+    },
+    "hint.count.3x8": {
+      "file": "hint.count.3x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro"
+    },
+    "hint.count.3x9": {
+      "file": "hint.count.3x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete"
+    },
+    "hint.count.4x1": {
+      "file": "hint.count.1x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro"
+    },
+    "hint.count.4x10": {
+      "file": "hint.count.10x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta"
+    },
+    "hint.count.4x2": {
+      "file": "hint.count.1x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho"
+    },
+    "hint.count.4x3": {
+      "file": "hint.count.3x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce"
+    },
+    "hint.count.4x4": {
+      "file": "hint.count.2x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis"
+    },
+    "hint.count.4x5": {
+      "file": "hint.count.10x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte"
+    },
+    "hint.count.4x6": {
+      "file": "hint.count.3x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro"
+    },
+    "hint.count.4x7": {
+      "file": "hint.count.4x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho"
+    },
+    "hint.count.4x8": {
+      "file": "hint.count.4x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos"
+    },
+    "hint.count.4x9": {
+      "file": "hint.count.4x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis"
+    },
+    "hint.count.5x1": {
+      "file": "hint.count.1x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco"
+    },
+    "hint.count.5x10": {
+      "file": "hint.count.10x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta"
+    },
+    "hint.count.5x2": {
+      "file": "hint.count.10x1.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez"
+    },
+    "hint.count.5x3": {
+      "file": "hint.count.3x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince"
+    },
+    "hint.count.5x4": {
+      "file": "hint.count.10x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte"
+    },
+    "hint.count.5x5": {
+      "file": "hint.count.5x5.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco"
+    },
+    "hint.count.5x6": {
+      "file": "hint.count.3x10.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta"
+    },
+    "hint.count.5x7": {
+      "file": "hint.count.5x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco"
+    },
+    "hint.count.5x8": {
+      "file": "hint.count.10x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta"
+    },
+    "hint.count.5x9": {
+      "file": "hint.count.5x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco"
+    },
+    "hint.count.6x1": {
+      "file": "hint.count.3x2.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis"
+    },
+    "hint.count.6x10": {
+      "file": "hint.count.10x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta"
+    },
+    "hint.count.6x2": {
+      "file": "hint.count.3x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce"
+    },
+    "hint.count.6x3": {
+      "file": "hint.count.3x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho"
+    },
+    "hint.count.6x4": {
+      "file": "hint.count.3x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro"
+    },
+    "hint.count.6x5": {
+      "file": "hint.count.3x10.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta"
+    },
+    "hint.count.6x6": {
+      "file": "hint.count.4x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis"
+    },
+    "hint.count.6x7": {
+      "file": "hint.count.6x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos"
+    },
+    "hint.count.6x8": {
+      "file": "hint.count.6x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho"
+    },
+    "hint.count.6x9": {
+      "file": "hint.count.6x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro"
+    },
+    "hint.count.7x1": {
+      "file": "hint.count.1x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete"
+    },
+    "hint.count.7x10": {
+      "file": "hint.count.10x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta"
+    },
+    "hint.count.7x2": {
+      "file": "hint.count.2x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce"
+    },
+    "hint.count.7x3": {
+      "file": "hint.count.3x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno"
+    },
+    "hint.count.7x4": {
+      "file": "hint.count.4x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho"
+    },
+    "hint.count.7x5": {
+      "file": "hint.count.5x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco"
+    },
+    "hint.count.7x6": {
+      "file": "hint.count.6x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos"
+    },
+    "hint.count.7x7": {
+      "file": "hint.count.7x7.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve"
+    },
+    "hint.count.7x8": {
+      "file": "hint.count.7x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis"
+    },
+    "hint.count.7x9": {
+      "file": "hint.count.7x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres"
+    },
+    "hint.count.8x1": {
+      "file": "hint.count.1x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho"
+    },
+    "hint.count.8x10": {
+      "file": "hint.count.10x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta"
+    },
+    "hint.count.8x2": {
+      "file": "hint.count.2x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis"
+    },
+    "hint.count.8x3": {
+      "file": "hint.count.3x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro"
+    },
+    "hint.count.8x4": {
+      "file": "hint.count.4x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos"
+    },
+    "hint.count.8x5": {
+      "file": "hint.count.10x4.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta"
+    },
+    "hint.count.8x6": {
+      "file": "hint.count.6x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho"
+    },
+    "hint.count.8x7": {
+      "file": "hint.count.7x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis"
+    },
+    "hint.count.8x8": {
+      "file": "hint.count.8x8.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro"
+    },
+    "hint.count.8x9": {
+      "file": "hint.count.8x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos"
+    },
+    "hint.count.9x1": {
+      "file": "hint.count.3x3.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve"
+    },
+    "hint.count.9x10": {
+      "file": "hint.count.10x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta, ochenta y uno, ochenta y dos, ochenta y tres, ochenta y cuatro, ochenta y cinco, ochenta y seis, ochenta y siete, ochenta y ocho, ochenta y nueve, noventa"
+    },
+    "hint.count.9x2": {
+      "file": "hint.count.3x6.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho"
+    },
+    "hint.count.9x3": {
+      "file": "hint.count.3x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete"
+    },
+    "hint.count.9x4": {
+      "file": "hint.count.4x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis"
+    },
+    "hint.count.9x5": {
+      "file": "hint.count.5x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco"
+    },
+    "hint.count.9x6": {
+      "file": "hint.count.6x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro"
+    },
+    "hint.count.9x7": {
+      "file": "hint.count.7x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres"
+    },
+    "hint.count.9x8": {
+      "file": "hint.count.8x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos"
+    },
+    "hint.count.9x9": {
+      "file": "hint.count.9x9.mp3",
+      "text": "Cuenta conmigo: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte, veintiuno, veintidós, veintitrés, veinticuatro, veinticinco, veintiséis, veintisiete, veintiocho, veintinueve, treinta, treinta y uno, treinta y dos, treinta y tres, treinta y cuatro, treinta y cinco, treinta y seis, treinta y siete, treinta y ocho, treinta y nueve, cuarenta, cuarenta y uno, cuarenta y dos, cuarenta y tres, cuarenta y cuatro, cuarenta y cinco, cuarenta y seis, cuarenta y siete, cuarenta y ocho, cuarenta y nueve, cincuenta, cincuenta y uno, cincuenta y dos, cincuenta y tres, cincuenta y cuatro, cincuenta y cinco, cincuenta y seis, cincuenta y siete, cincuenta y ocho, cincuenta y nueve, sesenta, sesenta y uno, sesenta y dos, sesenta y tres, sesenta y cuatro, sesenta y cinco, sesenta y seis, sesenta y siete, sesenta y ocho, sesenta y nueve, setenta, setenta y uno, setenta y dos, setenta y tres, setenta y cuatro, setenta y cinco, setenta y seis, setenta y siete, setenta y ocho, setenta y nueve, ochenta, ochenta y uno"
+    },
+    "hint.groups.10x1": {
+      "file": "hint.groups.10x1.mp3",
+      "text": "Mira: diez grupos de uno"
+    },
+    "hint.groups.10x10": {
+      "file": "hint.groups.10x10.mp3",
+      "text": "Mira: diez grupos de diez"
+    },
+    "hint.groups.10x2": {
+      "file": "hint.groups.10x2.mp3",
+      "text": "Mira: diez grupos de dos"
+    },
+    "hint.groups.10x3": {
+      "file": "hint.groups.10x3.mp3",
+      "text": "Mira: diez grupos de tres"
+    },
+    "hint.groups.10x4": {
+      "file": "hint.groups.10x4.mp3",
+      "text": "Mira: diez grupos de cuatro"
+    },
+    "hint.groups.10x5": {
+      "file": "hint.groups.10x5.mp3",
+      "text": "Mira: diez grupos de cinco"
+    },
+    "hint.groups.10x6": {
+      "file": "hint.groups.10x6.mp3",
+      "text": "Mira: diez grupos de seis"
+    },
+    "hint.groups.10x7": {
+      "file": "hint.groups.10x7.mp3",
+      "text": "Mira: diez grupos de siete"
+    },
+    "hint.groups.10x8": {
+      "file": "hint.groups.10x8.mp3",
+      "text": "Mira: diez grupos de ocho"
+    },
+    "hint.groups.10x9": {
+      "file": "hint.groups.10x9.mp3",
+      "text": "Mira: diez grupos de nueve"
+    },
+    "hint.groups.1x1": {
+      "file": "hint.groups.1x1.mp3",
+      "text": "Mira: un grupo de uno"
+    },
+    "hint.groups.1x10": {
+      "file": "hint.groups.1x10.mp3",
+      "text": "Mira: un grupo de diez"
+    },
+    "hint.groups.1x2": {
+      "file": "hint.groups.1x2.mp3",
+      "text": "Mira: un grupo de dos"
+    },
+    "hint.groups.1x3": {
+      "file": "hint.groups.1x3.mp3",
+      "text": "Mira: un grupo de tres"
+    },
+    "hint.groups.1x4": {
+      "file": "hint.groups.1x4.mp3",
+      "text": "Mira: un grupo de cuatro"
+    },
+    "hint.groups.1x5": {
+      "file": "hint.groups.1x5.mp3",
+      "text": "Mira: un grupo de cinco"
+    },
+    "hint.groups.1x6": {
+      "file": "hint.groups.1x6.mp3",
+      "text": "Mira: un grupo de seis"
+    },
+    "hint.groups.1x7": {
+      "file": "hint.groups.1x7.mp3",
+      "text": "Mira: un grupo de siete"
+    },
+    "hint.groups.1x8": {
+      "file": "hint.groups.1x8.mp3",
+      "text": "Mira: un grupo de ocho"
+    },
+    "hint.groups.1x9": {
+      "file": "hint.groups.1x9.mp3",
+      "text": "Mira: un grupo de nueve"
+    },
+    "hint.groups.2x1": {
+      "file": "hint.groups.2x1.mp3",
+      "text": "Mira: dos grupos de uno"
+    },
+    "hint.groups.2x10": {
+      "file": "hint.groups.2x10.mp3",
+      "text": "Mira: dos grupos de diez"
+    },
+    "hint.groups.2x2": {
+      "file": "hint.groups.2x2.mp3",
+      "text": "Mira: dos grupos de dos"
+    },
+    "hint.groups.2x3": {
+      "file": "hint.groups.2x3.mp3",
+      "text": "Mira: dos grupos de tres"
+    },
+    "hint.groups.2x4": {
+      "file": "hint.groups.2x4.mp3",
+      "text": "Mira: dos grupos de cuatro"
+    },
+    "hint.groups.2x5": {
+      "file": "hint.groups.2x5.mp3",
+      "text": "Mira: dos grupos de cinco"
+    },
+    "hint.groups.2x6": {
+      "file": "hint.groups.2x6.mp3",
+      "text": "Mira: dos grupos de seis"
+    },
+    "hint.groups.2x7": {
+      "file": "hint.groups.2x7.mp3",
+      "text": "Mira: dos grupos de siete"
+    },
+    "hint.groups.2x8": {
+      "file": "hint.groups.2x8.mp3",
+      "text": "Mira: dos grupos de ocho"
+    },
+    "hint.groups.2x9": {
+      "file": "hint.groups.2x9.mp3",
+      "text": "Mira: dos grupos de nueve"
+    },
+    "hint.groups.3x1": {
+      "file": "hint.groups.3x1.mp3",
+      "text": "Mira: tres grupos de uno"
+    },
+    "hint.groups.3x10": {
+      "file": "hint.groups.3x10.mp3",
+      "text": "Mira: tres grupos de diez"
+    },
+    "hint.groups.3x2": {
+      "file": "hint.groups.3x2.mp3",
+      "text": "Mira: tres grupos de dos"
+    },
+    "hint.groups.3x3": {
+      "file": "hint.groups.3x3.mp3",
+      "text": "Mira: tres grupos de tres"
+    },
+    "hint.groups.3x4": {
+      "file": "hint.groups.3x4.mp3",
+      "text": "Mira: tres grupos de cuatro"
+    },
+    "hint.groups.3x5": {
+      "file": "hint.groups.3x5.mp3",
+      "text": "Mira: tres grupos de cinco"
+    },
+    "hint.groups.3x6": {
+      "file": "hint.groups.3x6.mp3",
+      "text": "Mira: tres grupos de seis"
+    },
+    "hint.groups.3x7": {
+      "file": "hint.groups.3x7.mp3",
+      "text": "Mira: tres grupos de siete"
+    },
+    "hint.groups.3x8": {
+      "file": "hint.groups.3x8.mp3",
+      "text": "Mira: tres grupos de ocho"
+    },
+    "hint.groups.3x9": {
+      "file": "hint.groups.3x9.mp3",
+      "text": "Mira: tres grupos de nueve"
+    },
+    "hint.groups.4x1": {
+      "file": "hint.groups.4x1.mp3",
+      "text": "Mira: cuatro grupos de uno"
+    },
+    "hint.groups.4x10": {
+      "file": "hint.groups.4x10.mp3",
+      "text": "Mira: cuatro grupos de diez"
+    },
+    "hint.groups.4x2": {
+      "file": "hint.groups.4x2.mp3",
+      "text": "Mira: cuatro grupos de dos"
+    },
+    "hint.groups.4x3": {
+      "file": "hint.groups.4x3.mp3",
+      "text": "Mira: cuatro grupos de tres"
+    },
+    "hint.groups.4x4": {
+      "file": "hint.groups.4x4.mp3",
+      "text": "Mira: cuatro grupos de cuatro"
+    },
+    "hint.groups.4x5": {
+      "file": "hint.groups.4x5.mp3",
+      "text": "Mira: cuatro grupos de cinco"
+    },
+    "hint.groups.4x6": {
+      "file": "hint.groups.4x6.mp3",
+      "text": "Mira: cuatro grupos de seis"
+    },
+    "hint.groups.4x7": {
+      "file": "hint.groups.4x7.mp3",
+      "text": "Mira: cuatro grupos de siete"
+    },
+    "hint.groups.4x8": {
+      "file": "hint.groups.4x8.mp3",
+      "text": "Mira: cuatro grupos de ocho"
+    },
+    "hint.groups.4x9": {
+      "file": "hint.groups.4x9.mp3",
+      "text": "Mira: cuatro grupos de nueve"
+    },
+    "hint.groups.5x1": {
+      "file": "hint.groups.5x1.mp3",
+      "text": "Mira: cinco grupos de uno"
+    },
+    "hint.groups.5x10": {
+      "file": "hint.groups.5x10.mp3",
+      "text": "Mira: cinco grupos de diez"
+    },
+    "hint.groups.5x2": {
+      "file": "hint.groups.5x2.mp3",
+      "text": "Mira: cinco grupos de dos"
+    },
+    "hint.groups.5x3": {
+      "file": "hint.groups.5x3.mp3",
+      "text": "Mira: cinco grupos de tres"
+    },
+    "hint.groups.5x4": {
+      "file": "hint.groups.5x4.mp3",
+      "text": "Mira: cinco grupos de cuatro"
+    },
+    "hint.groups.5x5": {
+      "file": "hint.groups.5x5.mp3",
+      "text": "Mira: cinco grupos de cinco"
+    },
+    "hint.groups.5x6": {
+      "file": "hint.groups.5x6.mp3",
+      "text": "Mira: cinco grupos de seis"
+    },
+    "hint.groups.5x7": {
+      "file": "hint.groups.5x7.mp3",
+      "text": "Mira: cinco grupos de siete"
+    },
+    "hint.groups.5x8": {
+      "file": "hint.groups.5x8.mp3",
+      "text": "Mira: cinco grupos de ocho"
+    },
+    "hint.groups.5x9": {
+      "file": "hint.groups.5x9.mp3",
+      "text": "Mira: cinco grupos de nueve"
+    },
+    "hint.groups.6x1": {
+      "file": "hint.groups.6x1.mp3",
+      "text": "Mira: seis grupos de uno"
+    },
+    "hint.groups.6x10": {
+      "file": "hint.groups.6x10.mp3",
+      "text": "Mira: seis grupos de diez"
+    },
+    "hint.groups.6x2": {
+      "file": "hint.groups.6x2.mp3",
+      "text": "Mira: seis grupos de dos"
+    },
+    "hint.groups.6x3": {
+      "file": "hint.groups.6x3.mp3",
+      "text": "Mira: seis grupos de tres"
+    },
+    "hint.groups.6x4": {
+      "file": "hint.groups.6x4.mp3",
+      "text": "Mira: seis grupos de cuatro"
+    },
+    "hint.groups.6x5": {
+      "file": "hint.groups.6x5.mp3",
+      "text": "Mira: seis grupos de cinco"
+    },
+    "hint.groups.6x6": {
+      "file": "hint.groups.6x6.mp3",
+      "text": "Mira: seis grupos de seis"
+    },
+    "hint.groups.6x7": {
+      "file": "hint.groups.6x7.mp3",
+      "text": "Mira: seis grupos de siete"
+    },
+    "hint.groups.6x8": {
+      "file": "hint.groups.6x8.mp3",
+      "text": "Mira: seis grupos de ocho"
+    },
+    "hint.groups.6x9": {
+      "file": "hint.groups.6x9.mp3",
+      "text": "Mira: seis grupos de nueve"
+    },
+    "hint.groups.7x1": {
+      "file": "hint.groups.7x1.mp3",
+      "text": "Mira: siete grupos de uno"
+    },
+    "hint.groups.7x10": {
+      "file": "hint.groups.7x10.mp3",
+      "text": "Mira: siete grupos de diez"
+    },
+    "hint.groups.7x2": {
+      "file": "hint.groups.7x2.mp3",
+      "text": "Mira: siete grupos de dos"
+    },
+    "hint.groups.7x3": {
+      "file": "hint.groups.7x3.mp3",
+      "text": "Mira: siete grupos de tres"
+    },
+    "hint.groups.7x4": {
+      "file": "hint.groups.7x4.mp3",
+      "text": "Mira: siete grupos de cuatro"
+    },
+    "hint.groups.7x5": {
+      "file": "hint.groups.7x5.mp3",
+      "text": "Mira: siete grupos de cinco"
+    },
+    "hint.groups.7x6": {
+      "file": "hint.groups.7x6.mp3",
+      "text": "Mira: siete grupos de seis"
+    },
+    "hint.groups.7x7": {
+      "file": "hint.groups.7x7.mp3",
+      "text": "Mira: siete grupos de siete"
+    },
+    "hint.groups.7x8": {
+      "file": "hint.groups.7x8.mp3",
+      "text": "Mira: siete grupos de ocho"
+    },
+    "hint.groups.7x9": {
+      "file": "hint.groups.7x9.mp3",
+      "text": "Mira: siete grupos de nueve"
+    },
+    "hint.groups.8x1": {
+      "file": "hint.groups.8x1.mp3",
+      "text": "Mira: ocho grupos de uno"
+    },
+    "hint.groups.8x10": {
+      "file": "hint.groups.8x10.mp3",
+      "text": "Mira: ocho grupos de diez"
+    },
+    "hint.groups.8x2": {
+      "file": "hint.groups.8x2.mp3",
+      "text": "Mira: ocho grupos de dos"
+    },
+    "hint.groups.8x3": {
+      "file": "hint.groups.8x3.mp3",
+      "text": "Mira: ocho grupos de tres"
+    },
+    "hint.groups.8x4": {
+      "file": "hint.groups.8x4.mp3",
+      "text": "Mira: ocho grupos de cuatro"
+    },
+    "hint.groups.8x5": {
+      "file": "hint.groups.8x5.mp3",
+      "text": "Mira: ocho grupos de cinco"
+    },
+    "hint.groups.8x6": {
+      "file": "hint.groups.8x6.mp3",
+      "text": "Mira: ocho grupos de seis"
+    },
+    "hint.groups.8x7": {
+      "file": "hint.groups.8x7.mp3",
+      "text": "Mira: ocho grupos de siete"
+    },
+    "hint.groups.8x8": {
+      "file": "hint.groups.8x8.mp3",
+      "text": "Mira: ocho grupos de ocho"
+    },
+    "hint.groups.8x9": {
+      "file": "hint.groups.8x9.mp3",
+      "text": "Mira: ocho grupos de nueve"
+    },
+    "hint.groups.9x1": {
+      "file": "hint.groups.9x1.mp3",
+      "text": "Mira: nueve grupos de uno"
+    },
+    "hint.groups.9x10": {
+      "file": "hint.groups.9x10.mp3",
+      "text": "Mira: nueve grupos de diez"
+    },
+    "hint.groups.9x2": {
+      "file": "hint.groups.9x2.mp3",
+      "text": "Mira: nueve grupos de dos"
+    },
+    "hint.groups.9x3": {
+      "file": "hint.groups.9x3.mp3",
+      "text": "Mira: nueve grupos de tres"
+    },
+    "hint.groups.9x4": {
+      "file": "hint.groups.9x4.mp3",
+      "text": "Mira: nueve grupos de cuatro"
+    },
+    "hint.groups.9x5": {
+      "file": "hint.groups.9x5.mp3",
+      "text": "Mira: nueve grupos de cinco"
+    },
+    "hint.groups.9x6": {
+      "file": "hint.groups.9x6.mp3",
+      "text": "Mira: nueve grupos de seis"
+    },
+    "hint.groups.9x7": {
+      "file": "hint.groups.9x7.mp3",
+      "text": "Mira: nueve grupos de siete"
+    },
+    "hint.groups.9x8": {
+      "file": "hint.groups.9x8.mp3",
+      "text": "Mira: nueve grupos de ocho"
+    },
+    "hint.groups.9x9": {
+      "file": "hint.groups.9x9.mp3",
+      "text": "Mira: nueve grupos de nueve"
+    },
+    "hint.solution.10x1": {
+      "file": "hint.solution.10x1.mp3",
+      "text": "Diez por uno es diez"
+    },
+    "hint.solution.10x10": {
+      "file": "hint.solution.10x10.mp3",
+      "text": "Diez por diez es cien"
+    },
+    "hint.solution.10x2": {
+      "file": "hint.solution.10x2.mp3",
+      "text": "Diez por dos es veinte"
+    },
+    "hint.solution.10x3": {
+      "file": "hint.solution.10x3.mp3",
+      "text": "Diez por tres es treinta"
+    },
+    "hint.solution.10x4": {
+      "file": "hint.solution.10x4.mp3",
+      "text": "Diez por cuatro es cuarenta"
+    },
+    "hint.solution.10x5": {
+      "file": "hint.solution.10x5.mp3",
+      "text": "Diez por cinco es cincuenta"
+    },
+    "hint.solution.10x6": {
+      "file": "hint.solution.10x6.mp3",
+      "text": "Diez por seis es sesenta"
+    },
+    "hint.solution.10x7": {
+      "file": "hint.solution.10x7.mp3",
+      "text": "Diez por siete es setenta"
+    },
+    "hint.solution.10x8": {
+      "file": "hint.solution.10x8.mp3",
+      "text": "Diez por ocho es ochenta"
+    },
+    "hint.solution.10x9": {
+      "file": "hint.solution.10x9.mp3",
+      "text": "Diez por nueve es noventa"
+    },
+    "hint.solution.1x1": {
+      "file": "hint.solution.1x1.mp3",
+      "text": "Uno por uno es uno"
+    },
+    "hint.solution.1x10": {
+      "file": "hint.solution.1x10.mp3",
+      "text": "Uno por diez es diez"
+    },
+    "hint.solution.1x2": {
+      "file": "hint.solution.1x2.mp3",
+      "text": "Uno por dos es dos"
+    },
+    "hint.solution.1x3": {
+      "file": "hint.solution.1x3.mp3",
+      "text": "Uno por tres es tres"
+    },
+    "hint.solution.1x4": {
+      "file": "hint.solution.1x4.mp3",
+      "text": "Uno por cuatro es cuatro"
+    },
+    "hint.solution.1x5": {
+      "file": "hint.solution.1x5.mp3",
+      "text": "Uno por cinco es cinco"
+    },
+    "hint.solution.1x6": {
+      "file": "hint.solution.1x6.mp3",
+      "text": "Uno por seis es seis"
+    },
+    "hint.solution.1x7": {
+      "file": "hint.solution.1x7.mp3",
+      "text": "Uno por siete es siete"
+    },
+    "hint.solution.1x8": {
+      "file": "hint.solution.1x8.mp3",
+      "text": "Uno por ocho es ocho"
+    },
+    "hint.solution.1x9": {
+      "file": "hint.solution.1x9.mp3",
+      "text": "Uno por nueve es nueve"
+    },
+    "hint.solution.2x1": {
+      "file": "hint.solution.2x1.mp3",
+      "text": "Dos por uno es dos"
+    },
+    "hint.solution.2x10": {
+      "file": "hint.solution.2x10.mp3",
+      "text": "Dos por diez es veinte"
+    },
+    "hint.solution.2x2": {
+      "file": "hint.solution.2x2.mp3",
+      "text": "Dos por dos es cuatro"
+    },
+    "hint.solution.2x3": {
+      "file": "hint.solution.2x3.mp3",
+      "text": "Dos por tres es seis"
+    },
+    "hint.solution.2x4": {
+      "file": "hint.solution.2x4.mp3",
+      "text": "Dos por cuatro es ocho"
+    },
+    "hint.solution.2x5": {
+      "file": "hint.solution.2x5.mp3",
+      "text": "Dos por cinco es diez"
+    },
+    "hint.solution.2x6": {
+      "file": "hint.solution.2x6.mp3",
+      "text": "Dos por seis es doce"
+    },
+    "hint.solution.2x7": {
+      "file": "hint.solution.2x7.mp3",
+      "text": "Dos por siete es catorce"
+    },
+    "hint.solution.2x8": {
+      "file": "hint.solution.2x8.mp3",
+      "text": "Dos por ocho es dieciséis"
+    },
+    "hint.solution.2x9": {
+      "file": "hint.solution.2x9.mp3",
+      "text": "Dos por nueve es dieciocho"
+    },
+    "hint.solution.3x1": {
+      "file": "hint.solution.3x1.mp3",
+      "text": "Tres por uno es tres"
+    },
+    "hint.solution.3x10": {
+      "file": "hint.solution.3x10.mp3",
+      "text": "Tres por diez es treinta"
+    },
+    "hint.solution.3x2": {
+      "file": "hint.solution.3x2.mp3",
+      "text": "Tres por dos es seis"
+    },
+    "hint.solution.3x3": {
+      "file": "hint.solution.3x3.mp3",
+      "text": "Tres por tres es nueve"
+    },
+    "hint.solution.3x4": {
+      "file": "hint.solution.3x4.mp3",
+      "text": "Tres por cuatro es doce"
+    },
+    "hint.solution.3x5": {
+      "file": "hint.solution.3x5.mp3",
+      "text": "Tres por cinco es quince"
+    },
+    "hint.solution.3x6": {
+      "file": "hint.solution.3x6.mp3",
+      "text": "Tres por seis es dieciocho"
+    },
+    "hint.solution.3x7": {
+      "file": "hint.solution.3x7.mp3",
+      "text": "Tres por siete es veintiuno"
+    },
+    "hint.solution.3x8": {
+      "file": "hint.solution.3x8.mp3",
+      "text": "Tres por ocho es veinticuatro"
+    },
+    "hint.solution.3x9": {
+      "file": "hint.solution.3x9.mp3",
+      "text": "Tres por nueve es veintisiete"
+    },
+    "hint.solution.4x1": {
+      "file": "hint.solution.4x1.mp3",
+      "text": "Cuatro por uno es cuatro"
+    },
+    "hint.solution.4x10": {
+      "file": "hint.solution.4x10.mp3",
+      "text": "Cuatro por diez es cuarenta"
+    },
+    "hint.solution.4x2": {
+      "file": "hint.solution.4x2.mp3",
+      "text": "Cuatro por dos es ocho"
+    },
+    "hint.solution.4x3": {
+      "file": "hint.solution.4x3.mp3",
+      "text": "Cuatro por tres es doce"
+    },
+    "hint.solution.4x4": {
+      "file": "hint.solution.4x4.mp3",
+      "text": "Cuatro por cuatro es dieciséis"
+    },
+    "hint.solution.4x5": {
+      "file": "hint.solution.4x5.mp3",
+      "text": "Cuatro por cinco es veinte"
+    },
+    "hint.solution.4x6": {
+      "file": "hint.solution.4x6.mp3",
+      "text": "Cuatro por seis es veinticuatro"
+    },
+    "hint.solution.4x7": {
+      "file": "hint.solution.4x7.mp3",
+      "text": "Cuatro por siete es veintiocho"
+    },
+    "hint.solution.4x8": {
+      "file": "hint.solution.4x8.mp3",
+      "text": "Cuatro por ocho es treinta y dos"
+    },
+    "hint.solution.4x9": {
+      "file": "hint.solution.4x9.mp3",
+      "text": "Cuatro por nueve es treinta y seis"
+    },
+    "hint.solution.5x1": {
+      "file": "hint.solution.5x1.mp3",
+      "text": "Cinco por uno es cinco"
+    },
+    "hint.solution.5x10": {
+      "file": "hint.solution.5x10.mp3",
+      "text": "Cinco por diez es cincuenta"
+    },
+    "hint.solution.5x2": {
+      "file": "hint.solution.5x2.mp3",
+      "text": "Cinco por dos es diez"
+    },
+    "hint.solution.5x3": {
+      "file": "hint.solution.5x3.mp3",
+      "text": "Cinco por tres es quince"
+    },
+    "hint.solution.5x4": {
+      "file": "hint.solution.5x4.mp3",
+      "text": "Cinco por cuatro es veinte"
+    },
+    "hint.solution.5x5": {
+      "file": "hint.solution.5x5.mp3",
+      "text": "Cinco por cinco es veinticinco"
+    },
+    "hint.solution.5x6": {
+      "file": "hint.solution.5x6.mp3",
+      "text": "Cinco por seis es treinta"
+    },
+    "hint.solution.5x7": {
+      "file": "hint.solution.5x7.mp3",
+      "text": "Cinco por siete es treinta y cinco"
+    },
+    "hint.solution.5x8": {
+      "file": "hint.solution.5x8.mp3",
+      "text": "Cinco por ocho es cuarenta"
+    },
+    "hint.solution.5x9": {
+      "file": "hint.solution.5x9.mp3",
+      "text": "Cinco por nueve es cuarenta y cinco"
+    },
+    "hint.solution.6x1": {
+      "file": "hint.solution.6x1.mp3",
+      "text": "Seis por uno es seis"
+    },
+    "hint.solution.6x10": {
+      "file": "hint.solution.6x10.mp3",
+      "text": "Seis por diez es sesenta"
+    },
+    "hint.solution.6x2": {
+      "file": "hint.solution.6x2.mp3",
+      "text": "Seis por dos es doce"
+    },
+    "hint.solution.6x3": {
+      "file": "hint.solution.6x3.mp3",
+      "text": "Seis por tres es dieciocho"
+    },
+    "hint.solution.6x4": {
+      "file": "hint.solution.6x4.mp3",
+      "text": "Seis por cuatro es veinticuatro"
+    },
+    "hint.solution.6x5": {
+      "file": "hint.solution.6x5.mp3",
+      "text": "Seis por cinco es treinta"
+    },
+    "hint.solution.6x6": {
+      "file": "hint.solution.6x6.mp3",
+      "text": "Seis por seis es treinta y seis"
+    },
+    "hint.solution.6x7": {
+      "file": "hint.solution.6x7.mp3",
+      "text": "Seis por siete es cuarenta y dos"
+    },
+    "hint.solution.6x8": {
+      "file": "hint.solution.6x8.mp3",
+      "text": "Seis por ocho es cuarenta y ocho"
+    },
+    "hint.solution.6x9": {
+      "file": "hint.solution.6x9.mp3",
+      "text": "Seis por nueve es cincuenta y cuatro"
+    },
+    "hint.solution.7x1": {
+      "file": "hint.solution.7x1.mp3",
+      "text": "Siete por uno es siete"
+    },
+    "hint.solution.7x10": {
+      "file": "hint.solution.7x10.mp3",
+      "text": "Siete por diez es setenta"
+    },
+    "hint.solution.7x2": {
+      "file": "hint.solution.7x2.mp3",
+      "text": "Siete por dos es catorce"
+    },
+    "hint.solution.7x3": {
+      "file": "hint.solution.7x3.mp3",
+      "text": "Siete por tres es veintiuno"
+    },
+    "hint.solution.7x4": {
+      "file": "hint.solution.7x4.mp3",
+      "text": "Siete por cuatro es veintiocho"
+    },
+    "hint.solution.7x5": {
+      "file": "hint.solution.7x5.mp3",
+      "text": "Siete por cinco es treinta y cinco"
+    },
+    "hint.solution.7x6": {
+      "file": "hint.solution.7x6.mp3",
+      "text": "Siete por seis es cuarenta y dos"
+    },
+    "hint.solution.7x7": {
+      "file": "hint.solution.7x7.mp3",
+      "text": "Siete por siete es cuarenta y nueve"
+    },
+    "hint.solution.7x8": {
+      "file": "hint.solution.7x8.mp3",
+      "text": "Siete por ocho es cincuenta y seis"
+    },
+    "hint.solution.7x9": {
+      "file": "hint.solution.7x9.mp3",
+      "text": "Siete por nueve es sesenta y tres"
+    },
+    "hint.solution.8x1": {
+      "file": "hint.solution.8x1.mp3",
+      "text": "Ocho por uno es ocho"
+    },
+    "hint.solution.8x10": {
+      "file": "hint.solution.8x10.mp3",
+      "text": "Ocho por diez es ochenta"
+    },
+    "hint.solution.8x2": {
+      "file": "hint.solution.8x2.mp3",
+      "text": "Ocho por dos es dieciséis"
+    },
+    "hint.solution.8x3": {
+      "file": "hint.solution.8x3.mp3",
+      "text": "Ocho por tres es veinticuatro"
+    },
+    "hint.solution.8x4": {
+      "file": "hint.solution.8x4.mp3",
+      "text": "Ocho por cuatro es treinta y dos"
+    },
+    "hint.solution.8x5": {
+      "file": "hint.solution.8x5.mp3",
+      "text": "Ocho por cinco es cuarenta"
+    },
+    "hint.solution.8x6": {
+      "file": "hint.solution.8x6.mp3",
+      "text": "Ocho por seis es cuarenta y ocho"
+    },
+    "hint.solution.8x7": {
+      "file": "hint.solution.8x7.mp3",
+      "text": "Ocho por siete es cincuenta y seis"
+    },
+    "hint.solution.8x8": {
+      "file": "hint.solution.8x8.mp3",
+      "text": "Ocho por ocho es sesenta y cuatro"
+    },
+    "hint.solution.8x9": {
+      "file": "hint.solution.8x9.mp3",
+      "text": "Ocho por nueve es setenta y dos"
+    },
+    "hint.solution.9x1": {
+      "file": "hint.solution.9x1.mp3",
+      "text": "Nueve por uno es nueve"
+    },
+    "hint.solution.9x10": {
+      "file": "hint.solution.9x10.mp3",
+      "text": "Nueve por diez es noventa"
+    },
+    "hint.solution.9x2": {
+      "file": "hint.solution.9x2.mp3",
+      "text": "Nueve por dos es dieciocho"
+    },
+    "hint.solution.9x3": {
+      "file": "hint.solution.9x3.mp3",
+      "text": "Nueve por tres es veintisiete"
+    },
+    "hint.solution.9x4": {
+      "file": "hint.solution.9x4.mp3",
+      "text": "Nueve por cuatro es treinta y seis"
+    },
+    "hint.solution.9x5": {
+      "file": "hint.solution.9x5.mp3",
+      "text": "Nueve por cinco es cuarenta y cinco"
+    },
+    "hint.solution.9x6": {
+      "file": "hint.solution.9x6.mp3",
+      "text": "Nueve por seis es cincuenta y cuatro"
+    },
+    "hint.solution.9x7": {
+      "file": "hint.solution.9x7.mp3",
+      "text": "Nueve por siete es sesenta y tres"
+    },
+    "hint.solution.9x8": {
+      "file": "hint.solution.9x8.mp3",
+      "text": "Nueve por ocho es setenta y dos"
+    },
+    "hint.solution.9x9": {
+      "file": "hint.solution.9x9.mp3",
+      "text": "Nueve por nueve es ochenta y uno"
+    },
+    "praise.correct": {
+      "file": "praise.correct.mp3",
+      "text": "¡Muy bien!"
+    },
+    "question.10x1": {
+      "file": "question.10x1.mp3",
+      "text": "¿Cuánto es diez por uno?"
+    },
+    "question.10x10": {
+      "file": "question.10x10.mp3",
+      "text": "¿Cuánto es diez por diez?"
+    },
+    "question.10x2": {
+      "file": "question.10x2.mp3",
+      "text": "¿Cuánto es diez por dos?"
+    },
+    "question.10x3": {
+      "file": "question.10x3.mp3",
+      "text": "¿Cuánto es diez por tres?"
+    },
+    "question.10x4": {
+      "file": "question.10x4.mp3",
+      "text": "¿Cuánto es diez por cuatro?"
+    },
+    "question.10x5": {
+      "file": "question.10x5.mp3",
+      "text": "¿Cuánto es diez por cinco?"
+    },
+    "question.10x6": {
+      "file": "question.10x6.mp3",
+      "text": "¿Cuánto es diez por seis?"
+    },
+    "question.10x7": {
+      "file": "question.10x7.mp3",
+      "text": "¿Cuánto es diez por siete?"
+    },
+    "question.10x8": {
+      "file": "question.10x8.mp3",
+      "text": "¿Cuánto es diez por ocho?"
+    },
+    "question.10x9": {
+      "file": "question.10x9.mp3",
+      "text": "¿Cuánto es diez por nueve?"
+    },
+    "question.1x1": {
+      "file": "question.1x1.mp3",
+      "text": "¿Cuánto es uno por uno?"
+    },
+    "question.1x10": {
+      "file": "question.1x10.mp3",
+      "text": "¿Cuánto es uno por diez?"
+    },
+    "question.1x2": {
+      "file": "question.1x2.mp3",
+      "text": "¿Cuánto es uno por dos?"
+    },
+    "question.1x3": {
+      "file": "question.1x3.mp3",
+      "text": "¿Cuánto es uno por tres?"
+    },
+    "question.1x4": {
+      "file": "question.1x4.mp3",
+      "text": "¿Cuánto es uno por cuatro?"
+    },
+    "question.1x5": {
+      "file": "question.1x5.mp3",
+      "text": "¿Cuánto es uno por cinco?"
+    },
+    "question.1x6": {
+      "file": "question.1x6.mp3",
+      "text": "¿Cuánto es uno por seis?"
+    },
+    "question.1x7": {
+      "file": "question.1x7.mp3",
+      "text": "¿Cuánto es uno por siete?"
+    },
+    "question.1x8": {
+      "file": "question.1x8.mp3",
+      "text": "¿Cuánto es uno por ocho?"
+    },
+    "question.1x9": {
+      "file": "question.1x9.mp3",
+      "text": "¿Cuánto es uno por nueve?"
+    },
+    "question.2x1": {
+      "file": "question.2x1.mp3",
+      "text": "¿Cuánto es dos por uno?"
+    },
+    "question.2x10": {
+      "file": "question.2x10.mp3",
+      "text": "¿Cuánto es dos por diez?"
+    },
+    "question.2x2": {
+      "file": "question.2x2.mp3",
+      "text": "¿Cuánto es dos por dos?"
+    },
+    "question.2x3": {
+      "file": "question.2x3.mp3",
+      "text": "¿Cuánto es dos por tres?"
+    },
+    "question.2x4": {
+      "file": "question.2x4.mp3",
+      "text": "¿Cuánto es dos por cuatro?"
+    },
+    "question.2x5": {
+      "file": "question.2x5.mp3",
+      "text": "¿Cuánto es dos por cinco?"
+    },
+    "question.2x6": {
+      "file": "question.2x6.mp3",
+      "text": "¿Cuánto es dos por seis?"
+    },
+    "question.2x7": {
+      "file": "question.2x7.mp3",
+      "text": "¿Cuánto es dos por siete?"
+    },
+    "question.2x8": {
+      "file": "question.2x8.mp3",
+      "text": "¿Cuánto es dos por ocho?"
+    },
+    "question.2x9": {
+      "file": "question.2x9.mp3",
+      "text": "¿Cuánto es dos por nueve?"
+    },
+    "question.3x1": {
+      "file": "question.3x1.mp3",
+      "text": "¿Cuánto es tres por uno?"
+    },
+    "question.3x10": {
+      "file": "question.3x10.mp3",
+      "text": "¿Cuánto es tres por diez?"
+    },
+    "question.3x2": {
+      "file": "question.3x2.mp3",
+      "text": "¿Cuánto es tres por dos?"
+    },
+    "question.3x3": {
+      "file": "question.3x3.mp3",
+      "text": "¿Cuánto es tres por tres?"
+    },
+    "question.3x4": {
+      "file": "question.3x4.mp3",
+      "text": "¿Cuánto es tres por cuatro?"
+    },
+    "question.3x5": {
+      "file": "question.3x5.mp3",
+      "text": "¿Cuánto es tres por cinco?"
+    },
+    "question.3x6": {
+      "file": "question.3x6.mp3",
+      "text": "¿Cuánto es tres por seis?"
+    },
+    "question.3x7": {
+      "file": "question.3x7.mp3",
+      "text": "¿Cuánto es tres por siete?"
+    },
+    "question.3x8": {
+      "file": "question.3x8.mp3",
+      "text": "¿Cuánto es tres por ocho?"
+    },
+    "question.3x9": {
+      "file": "question.3x9.mp3",
+      "text": "¿Cuánto es tres por nueve?"
+    },
+    "question.4x1": {
+      "file": "question.4x1.mp3",
+      "text": "¿Cuánto es cuatro por uno?"
+    },
+    "question.4x10": {
+      "file": "question.4x10.mp3",
+      "text": "¿Cuánto es cuatro por diez?"
+    },
+    "question.4x2": {
+      "file": "question.4x2.mp3",
+      "text": "¿Cuánto es cuatro por dos?"
+    },
+    "question.4x3": {
+      "file": "question.4x3.mp3",
+      "text": "¿Cuánto es cuatro por tres?"
+    },
+    "question.4x4": {
+      "file": "question.4x4.mp3",
+      "text": "¿Cuánto es cuatro por cuatro?"
+    },
+    "question.4x5": {
+      "file": "question.4x5.mp3",
+      "text": "¿Cuánto es cuatro por cinco?"
+    },
+    "question.4x6": {
+      "file": "question.4x6.mp3",
+      "text": "¿Cuánto es cuatro por seis?"
+    },
+    "question.4x7": {
+      "file": "question.4x7.mp3",
+      "text": "¿Cuánto es cuatro por siete?"
+    },
+    "question.4x8": {
+      "file": "question.4x8.mp3",
+      "text": "¿Cuánto es cuatro por ocho?"
+    },
+    "question.4x9": {
+      "file": "question.4x9.mp3",
+      "text": "¿Cuánto es cuatro por nueve?"
+    },
+    "question.5x1": {
+      "file": "question.5x1.mp3",
+      "text": "¿Cuánto es cinco por uno?"
+    },
+    "question.5x10": {
+      "file": "question.5x10.mp3",
+      "text": "¿Cuánto es cinco por diez?"
+    },
+    "question.5x2": {
+      "file": "question.5x2.mp3",
+      "text": "¿Cuánto es cinco por dos?"
+    },
+    "question.5x3": {
+      "file": "question.5x3.mp3",
+      "text": "¿Cuánto es cinco por tres?"
+    },
+    "question.5x4": {
+      "file": "question.5x4.mp3",
+      "text": "¿Cuánto es cinco por cuatro?"
+    },
+    "question.5x5": {
+      "file": "question.5x5.mp3",
+      "text": "¿Cuánto es cinco por cinco?"
+    },
+    "question.5x6": {
+      "file": "question.5x6.mp3",
+      "text": "¿Cuánto es cinco por seis?"
+    },
+    "question.5x7": {
+      "file": "question.5x7.mp3",
+      "text": "¿Cuánto es cinco por siete?"
+    },
+    "question.5x8": {
+      "file": "question.5x8.mp3",
+      "text": "¿Cuánto es cinco por ocho?"
+    },
+    "question.5x9": {
+      "file": "question.5x9.mp3",
+      "text": "¿Cuánto es cinco por nueve?"
+    },
+    "question.6x1": {
+      "file": "question.6x1.mp3",
+      "text": "¿Cuánto es seis por uno?"
+    },
+    "question.6x10": {
+      "file": "question.6x10.mp3",
+      "text": "¿Cuánto es seis por diez?"
+    },
+    "question.6x2": {
+      "file": "question.6x2.mp3",
+      "text": "¿Cuánto es seis por dos?"
+    },
+    "question.6x3": {
+      "file": "question.6x3.mp3",
+      "text": "¿Cuánto es seis por tres?"
+    },
+    "question.6x4": {
+      "file": "question.6x4.mp3",
+      "text": "¿Cuánto es seis por cuatro?"
+    },
+    "question.6x5": {
+      "file": "question.6x5.mp3",
+      "text": "¿Cuánto es seis por cinco?"
+    },
+    "question.6x6": {
+      "file": "question.6x6.mp3",
+      "text": "¿Cuánto es seis por seis?"
+    },
+    "question.6x7": {
+      "file": "question.6x7.mp3",
+      "text": "¿Cuánto es seis por siete?"
+    },
+    "question.6x8": {
+      "file": "question.6x8.mp3",
+      "text": "¿Cuánto es seis por ocho?"
+    },
+    "question.6x9": {
+      "file": "question.6x9.mp3",
+      "text": "¿Cuánto es seis por nueve?"
+    },
+    "question.7x1": {
+      "file": "question.7x1.mp3",
+      "text": "¿Cuánto es siete por uno?"
+    },
+    "question.7x10": {
+      "file": "question.7x10.mp3",
+      "text": "¿Cuánto es siete por diez?"
+    },
+    "question.7x2": {
+      "file": "question.7x2.mp3",
+      "text": "¿Cuánto es siete por dos?"
+    },
+    "question.7x3": {
+      "file": "question.7x3.mp3",
+      "text": "¿Cuánto es siete por tres?"
+    },
+    "question.7x4": {
+      "file": "question.7x4.mp3",
+      "text": "¿Cuánto es siete por cuatro?"
+    },
+    "question.7x5": {
+      "file": "question.7x5.mp3",
+      "text": "¿Cuánto es siete por cinco?"
+    },
+    "question.7x6": {
+      "file": "question.7x6.mp3",
+      "text": "¿Cuánto es siete por seis?"
+    },
+    "question.7x7": {
+      "file": "question.7x7.mp3",
+      "text": "¿Cuánto es siete por siete?"
+    },
+    "question.7x8": {
+      "file": "question.7x8.mp3",
+      "text": "¿Cuánto es siete por ocho?"
+    },
+    "question.7x9": {
+      "file": "question.7x9.mp3",
+      "text": "¿Cuánto es siete por nueve?"
+    },
+    "question.8x1": {
+      "file": "question.8x1.mp3",
+      "text": "¿Cuánto es ocho por uno?"
+    },
+    "question.8x10": {
+      "file": "question.8x10.mp3",
+      "text": "¿Cuánto es ocho por diez?"
+    },
+    "question.8x2": {
+      "file": "question.8x2.mp3",
+      "text": "¿Cuánto es ocho por dos?"
+    },
+    "question.8x3": {
+      "file": "question.8x3.mp3",
+      "text": "¿Cuánto es ocho por tres?"
+    },
+    "question.8x4": {
+      "file": "question.8x4.mp3",
+      "text": "¿Cuánto es ocho por cuatro?"
+    },
+    "question.8x5": {
+      "file": "question.8x5.mp3",
+      "text": "¿Cuánto es ocho por cinco?"
+    },
+    "question.8x6": {
+      "file": "question.8x6.mp3",
+      "text": "¿Cuánto es ocho por seis?"
+    },
+    "question.8x7": {
+      "file": "question.8x7.mp3",
+      "text": "¿Cuánto es ocho por siete?"
+    },
+    "question.8x8": {
+      "file": "question.8x8.mp3",
+      "text": "¿Cuánto es ocho por ocho?"
+    },
+    "question.8x9": {
+      "file": "question.8x9.mp3",
+      "text": "¿Cuánto es ocho por nueve?"
+    },
+    "question.9x1": {
+      "file": "question.9x1.mp3",
+      "text": "¿Cuánto es nueve por uno?"
+    },
+    "question.9x10": {
+      "file": "question.9x10.mp3",
+      "text": "¿Cuánto es nueve por diez?"
+    },
+    "question.9x2": {
+      "file": "question.9x2.mp3",
+      "text": "¿Cuánto es nueve por dos?"
+    },
+    "question.9x3": {
+      "file": "question.9x3.mp3",
+      "text": "¿Cuánto es nueve por tres?"
+    },
+    "question.9x4": {
+      "file": "question.9x4.mp3",
+      "text": "¿Cuánto es nueve por cuatro?"
+    },
+    "question.9x5": {
+      "file": "question.9x5.mp3",
+      "text": "¿Cuánto es nueve por cinco?"
+    },
+    "question.9x6": {
+      "file": "question.9x6.mp3",
+      "text": "¿Cuánto es nueve por seis?"
+    },
+    "question.9x7": {
+      "file": "question.9x7.mp3",
+      "text": "¿Cuánto es nueve por siete?"
+    },
+    "question.9x8": {
+      "file": "question.9x8.mp3",
+      "text": "¿Cuánto es nueve por ocho?"
+    },
+    "question.9x9": {
+      "file": "question.9x9.mp3",
+      "text": "¿Cuánto es nueve por nueve?"
+    },
+    "retry.tryAgain": {
+      "file": "retry.tryAgain.mp3",
+      "text": "¡Casi! Mira otra vez."
+    },
+    "settings.preview": {
+      "file": "settings.preview.mp3",
+      "text": "¡Hola! Vamos a jugar con los números. Tres grupos de cuatro… ¡doce!"
+    },
+    "settings.voiceOn": {
+      "file": "settings.voiceOn.mp3",
+      "text": "Voz activada"
+    },
+    "summary.complete": {
+      "file": "summary.complete.mp3",
+      "text": "¡Genial! Has cuidado muy bien los huevos. ¡Hasta mañana!"
+    }
+  }
 }
