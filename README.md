@@ -44,7 +44,8 @@ npm run deploy    # build and publish dist/ to the gh-pages branch
 - `src/scene/showcase.ts` — cached dragon portraits and the small 3D viewer used by the Guardería card
 - `src/audio/audio.ts` — procedural Web Audio SFX, gesture unlock and `speechSynthesis` fallback
 - `src/audio/voice.ts` — stable voice line catalog, parameter resolution, clip manifest/URLs and the Web Audio clip player (lazy cache, queue, cancel, fallback)
-- `scripts/generate-voice.mjs` — Azure OpenAI TTS clip generator (`npm run voice:generate`)
+- `scripts/generate-voice.mjs` — voice clip generator (`npm run voice:generate`; edge-tts by default, Azure OpenAI TTS optional)
+- `scripts/edge_tts_helper.py` + `scripts/requirements-voice.txt` — persistent free Microsoft Edge TTS worker (pinned `edge-tts==7.4.2`)
 - `src/ui/` — DOM overlay screens and icons
 - `src/i18n/es.ts` — every player-facing string (including the ten dragon names and descriptions)
 - `src/style.css` — responsive portrait/landscape styles, collection grid, safe areas, reduced motion
@@ -54,26 +55,31 @@ styles) is procedural/original: no external assets, CDNs, analytics or trackers.
 
 ## Voice generation (M2.5)
 
-Spoken lines live in `src/audio/voice.ts` as stable keys (`question.3x4`, `praise.correct`, `hatch.3`, …) that resolve to the exact Spanish text in `src/i18n/es.ts`. The generator turns them into small mono mp3 clips under `public/voice/es/` plus `manifest.json` (`key → { file, text }`) using Azure OpenAI `gpt-4o-mini-tts` (voice `coral` by default, with warm es-ES storyteller instructions; livelier/gentler variants for celebrations and hints).
+Spoken lines live in `src/audio/voice.ts` as stable keys (`question.3x4`, `praise.correct`, `hatch.3`, …) that resolve to the exact Spanish text in `src/i18n/es.ts`. The generator turns them into small mono mp3 clips under `public/voice/es/` plus `manifest.json` (`key → { file, text }`).
 
-Generation-time environment variables (**never committed**):
+- **Default provider: free Microsoft Edge neural voices (`edge-tts` 7.4.2)** — no Azure resource, account or key. Narrator: `es-ES-ElviraNeural` with `rate -4%`, `pitch +4Hz`; celebrations use a livelier `rate +6%`, `pitch +10Hz`; gentle hints use `rate -6%`, `pitch +2Hz` (all `volume +0%`).
+- Identical texts (for example `build.instruction.5x4` and `7x4`, or `hint.count.6x8` and `8x6`) share one mp3; the ×3 key is preferred as the canonical filename.
+- When `ffmpeg` is on PATH, edge clips (48 kbps) are re-encoded to 24 kHz mono 32 kbps mp3 for size; otherwise the original 48 kbps files are kept.
+- The committed set covers **all ×1..×10 tables**: 1060 manifest keys, 764 unique mp3 files, ~13.8 MB total.
+- **Optional provider: Azure OpenAI `gpt-4o-mini-tts`** (`--provider azure`, voice `coral`) using generation-time env vars only: `AZURE_API_BASE`, `AZURE_API_KEY`, `AZURE_API_VERSION`, and optionally `AZURE_TTS_DEPLOYMENT` (default `gpt-4o-mini-tts`). Secrets are never written to the repo.
 
-- `AZURE_API_BASE` — e.g. `https://<resource>.openai.azure.com`
-- `AZURE_API_KEY` — Azure OpenAI key (secret)
-- `AZURE_API_VERSION` — e.g. `2025-01-01-preview`
-- `AZURE_TTS_DEPLOYMENT` — optional, defaults to `gpt-4o-mini-tts` (the deployment must exist on that resource)
+Edge setup (once per machine, pinned version):
 
 ```bash
-npm run voice:generate                    # reachable ×3 set (151 clips) → public/voice/es/
-npm run voice:generate -- --all-tables    # adds every table ×1..×10 (1060 clips total)
-npm run voice:generate -- --samples       # 3 voice samples (coral, nova, shimmer) → docs/voice-samples/
-npm run voice:generate -- --check         # validates manifest + files offline
-npm run voice:check                       # same as --check
+python -m venv .venv-voice
+.venv-voice\Scripts\pip install -r scripts/requirements-voice.txt   # macOS/Linux: .venv-voice/bin/pip
+# The generator finds .venv-voice, or EDGE_TTS_PYTHON, system python with edge-tts, or uv.
 ```
 
-Optional flags: `--force` (regenerate even unchanged clips), `--voice coral|nova|…`, `--concurrency 3`, `--deployment <name>`. The script retries 429/5xx with backoff, validates that responses are audio, writes files atomically and prints clip count + total size.
+```bash
+npm run voice:generate                    # reachable ×3 + fixed set (151 keys) → public/voice/es/
+npm run voice:generate -- --all-tables    # every table ×1..×10 (1060 keys) → public/voice/es/
+npm run voice:generate -- --samples       # Elvira, Elvira lively, Álvaro, Ximena → docs/voice-samples/
+npm run voice:generate -- --check         # validates manifest + files offline (--all-tables for all 1060)
+npm run voice:check                       # same as --check on the ×3 set
+```
 
-The repo ships an empty `public/voice/es/manifest.json` (`"voice": "pending"`) until clips are generated; the app keeps working with the `speechSynthesis` fallback in that state. Once clips exist, the Vitest suite automatically verifies that every UI key has a manifest entry and a non-empty file.
+Optional flags: `--provider edge|azure`, `--voice es-ES-ElviraNeural|coral|…`, `--force`, `--concurrency 6`, `--deployment <name>`, `--voices a,b,c` (samples). The script keeps modest concurrency, retries failures with backoff, validates that responses are audio, writes files atomically, updates `manifest.json` even after partial failures (so the next run reuses whatever succeeded) and prints clip count + total size. If `manifest.json` is empty/missing or a clip fails, the app silently falls back to `speechSynthesis`. Vitest verifies every UI key resolves to a manifest entry and a non-empty file.
 
 ## Deploy
 
