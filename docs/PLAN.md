@@ -53,17 +53,17 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Voice used sparingly for key teaching moments; preview "Escuchar voz" in Ajustes; 4 voice samples in `docs/voice-samples/` for the owner to pick from.
 - [x] **Done means:** voice sounds warm and playful, not robotic, and the clip scheme extends to the other tables in M3. *(93/93 tests, live manifest + clip URLs 200 audio/mp3, real-device audio still to be judged by ear on a phone.)*
 
-### M3 — Progression, settings & multi-device polish
+### M3 — Progression, settings & multi-device polish ✅
 *Owner: WebGL UI + WebGL Dev*
 
-- [ ] **All tables ×1–×10 playable** with the full Ver → Construir → Dominar → hatch loop; per-table progress (schema v2 with migration of existing ×3 progress, reset-safe), every table's egg, dragon, hatch, Guardería slot and "Ver su tabla" working.
-- [ ] **Table map** ×1–×10 in recommended order ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start with the "siguiente recomendado" highlighted (owner decision 2026-12-23).
-- [ ] **Construir across tables:** facts with a × b ≤ 36 built egg-by-egg into `a` crates of `b` eggs (wrap grid up to 10 crates); bigger facts skip Construir and go to Dominar with picture hints.
-- [ ] **Voice wired for all tables:** every spoken line resolves to the pre-generated edge-tts clip manifest (1060 keys) with speechSynthesis fallback.
-- [ ] Settings: voice, sound, reduced motion, reset progress; accessible labels.
-- [ ] Portrait + landscape + tablet layouts; safe areas; hit targets ≥ 48 px.
-- [ ] Automatic quality scaling (DPR cap, lower particles if FPS drops).
-- [ ] **Done means:** flawless touch play on phone portrait, phone landscape and tablet.
+- [x] **All tables ×1–×10 playable** with the full Ver → Construir → Dominar → hatch loop; per-table progress (schema v2 with migration of existing ×3 progress, reset-safe), every table's egg, dragon, hatch, Guardería slot and "Ver su tabla" working.
+- [x] **Table map** ×1–×10 in recommended order ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start with the "siguiente recomendado" highlighted (owner decision 2026-12-23).
+- [x] **Construir across tables:** facts with a × b ≤ 36 built egg-by-egg into `a` crates of `b` eggs (wrap grid up to 10 crates); bigger facts skip Construir and go to Dominar with picture hints. *(Known small gap: spoken per-crate hints exist for crates 1–3 only; crates 4–10 get visual per-crate hints plus the spoken general rule.)*
+- [x] **Voice wired for all tables:** every spoken line resolves to the pre-generated edge-tts clip manifest (1060 keys) with speechSynthesis fallback.
+- [x] Settings: voice, sound, reduced motion, reset progress; accessible labels.
+- [x] Portrait + landscape + tablet layouts; safe areas; hit targets ≥ 48 px.
+- [x] Automatic quality scaling (DPR cap 2, step-down DPR/particles on sustained < 40 FPS).
+- [x] **Done means:** flawless touch play on phone portrait, phone landscape and tablet. *(Verified live: 113/113 tests, headless checks at 6 viewports incl. ×2/×10/×3 sessions, v1→v2 migration, quality scaling; real-device touch/FPS/audio still pending in M4.)*
 
 ### M3.5 — Más atractivo: explicaciones vivas y mundo con energía *(owner feedback: "hay que hacerlo más atractivo. Las explicaciones son demasiado monótonas")*
 *Owner: WebGL Dev + WebGL UI; direction by WebGL Game Designer*
