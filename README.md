@@ -99,7 +99,7 @@ The game is a static site published with GitHub Pages from the **`gh-pages` bran
 There is no GitHub Actions workflow on purpose: the local GitHub token lacks the `workflow` scope.
 
 - `npm run deploy` runs `npm run build` and pushes the contents of `dist/` (including `.nojekyll`)
-  to `gh-pages` with the `gh-pages` npm package.
+  to `gh-pages` with the `gh-pages` npm package. It clears only the hashed `assets` folder before copying (`--remove assets`): voice clip filenames are stable across releases, and removing the whole 1200+ file tree in one `git rm` exceeds Windows' command-line length limit.
 - `base` in [`vite.config.ts`](vite.config.ts) is `/multiplica-aventura/` so built assets resolve
   under the project-pages URL.
 - If Pages ever needs to be (re)enabled for the branch:

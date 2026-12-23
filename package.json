@@ -12,7 +12,7 @@
     "voice:generate": "node scripts/generate-voice.mjs",
     "voice:samples": "node scripts/generate-voice.mjs --samples",
     "voice:check": "node scripts/generate-voice.mjs --check",
-    "deploy": "npm run build && gh-pages -d dist --dotfiles"
+    "deploy": "npm run build && gh-pages -d dist --dotfiles --remove assets"
   },
   "dependencies": {
     "three": "^0.188.0"
