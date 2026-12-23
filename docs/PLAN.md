@@ -65,16 +65,16 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 - [x] Automatic quality scaling (DPR cap 2, step-down DPR/particles on sustained < 40 FPS).
 - [x] **Done means:** flawless touch play on phone portrait, phone landscape and tablet. *(Verified live: 113/113 tests, headless checks at 6 viewports incl. ×2/×10/×3 sessions, v1→v2 migration, quality scaling; real-device touch/FPS/audio still pending in M4.)*
 
-### M3.5 — Más atractivo: explicaciones vivas y mundo con energía *(owner feedback: "hay que hacerlo más atractivo. Las explicaciones son demasiado monótonas")*
+### M3.5 — Más atractivo: explicaciones vivas y mundo con energía ✅ *(owner feedback: "hay que hacerlo más atractivo. Las explicaciones son demasiado monótonas")*
 *Owner: WebGL Dev + WebGL UI; direction by WebGL Game Designer*
 
-- [ ] **Ver as a 3-beat mini-story with call-and-response**, not a flat narration: (1) hook by the table's dragon mascot ("¡Mira! Tres cajitas…"), (2) count-together with beat-synced eggs and rising xylophone notes, (3) "cuenta conmigo" pause (drumroll beat so the kid says the total first) → reveal with pop + confetti. Rotate 2–3 scripted variants per fact so repeats never sound identical.
-- [ ] **Expressive voice with roles & energy:** livelier narrator takes (higher rate/pitch, smiling delivery) + distinct dragon/celebration lines; regenerate clips with the fixed UTF-8 pipeline (v2 takes, keep v1 files as fallback or replace) and refresh `docs/voice-samples/` so the owner can pick energy level.
-- [ ] **Procedural music & musical counting:** gentle Web Audio background loop (marimba/ukulele-like), xylophone count-up synced to eggs, reveal drumroll, per-table melodic flavor; respects sound toggle/mute.
-- [ ] **Lively stage & animations:** bobbing/blinking eggs, crates that wiggle when filled, dragon audience reactions (jump/clap/sad-hop), per-table light/color mood, array lighting row by row with big bouncing numbers, zoom beats on the total; reduced-motion keeps it calm.
-- [ ] **World feel on the map & Guardería:** winding path of 10 stops, idle-animated hatched dragons, pulsing flag on the next recommended table, collectible dragon cards with name + "poder" (e.g. "Trío, el dragón que agrupa de 3 en 3").
-- [ ] **Reward juice:** varied cheers, "¡Racha!" moment for 3 in a row, dragon high-five at session end, sticker/card reward.
-- [ ] **Done means:** the Ver explanation makes a 7-year-old smile and want "otra vez"; owner sees and hears a clearly livelier game on phone and tablet; tests + headless checks pass; live.
+- [x] **Ver as a 3-beat mini-story with call-and-response**, not a flat narration: dragon hook, count-together with rising xylophone, "Cuenta tú" pause with drumroll → ta-da/confetti reveal, row-by-row array. Rotates 2 hook / 3 count / 2 total variants per fact + "Otra vez" replay picks another variant.
+- [x] **Expressive voice with roles & energy:** livelier narrator (Elvira +2%/+8Hz, story +5%/+10Hz, celebrate +8%/+13Hz, gentle −4%/+4Hz) + separate dragon voice (Ximena +8%/+10Hz, party +10%/+14Hz, soft +2%/+6Hz); 1577 manifest keys / 1223 mp3 / 15.49 MB; 6 refreshed samples in `docs/voice-samples/`.
+- [x] **Procedural music & musical counting:** gentle Web Audio background loop, xylophone count-up, drumroll, ta-da/confetti reveal, per-table melodic flavor; respects sound toggle/mute.
+- [x] **Lively stage & animations:** blinking egg faces, crate wiggles, dragon cheer/comfort reactions, per-table light mood, row-by-row array highlight, zoom beats; reduced-motion calm path.
+- [x] **World feel on the map & Guardería:** winding path of 10 stops with pulsing flag on the next recommended table; collectible dragon cards/stickers with names + "poder".
+- [x] **Reward juice:** rotated praise, "¡Racha!" at 3 in a row, dragon high-five summary, hatch card reward.
+- [x] **Done means:** the Ver explanation makes a 7-year-old smile and want "otra vez"; owner sees and hears a clearly livelier game on phone and tablet; tests + headless checks pass; live. *(121/121 tests, 82/82 headless checks local + live, JS 175.45 kB gzip, live bundle index-DzsM1WEe.js; audible mix and real-device FPS/touch still for the owner/M4.)*
 
 ### M4 — QA, performance & v1.0 launch
 *Owner: WebGL Debugger Optimizer, release approved by WebGL Game Designer*
