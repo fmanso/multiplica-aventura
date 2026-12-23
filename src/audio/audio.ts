@@ -1,10 +1,19 @@
 /**
- * Sonido y voz 100 % procedurales:
+ * Sonido procedural y voz:
  * - Efectos con Web Audio API (osciladores + envolventes suaves), sin archivos.
- * - Voz con speechSynthesis en es-ES; si no hay voz española o el navegador no
- *   la soporta, falla en silencio y la partida sigue con texto.
+ * - Voz con clips neuróticos pregrabados (ver `voice.ts`) que se cargan bajo
+ *   demanda y se reproducen por el mismo AudioContext; si faltan o fallan,
+ *   vuelve en silencio a `speechSynthesis` en es-ES (y si no hay voz española
+ *   o el navegador no la soporta, la partida sigue con texto).
  * Nada suena antes del primer gesto del jugador (`unlock`).
  */
+import {
+  createVoicePlayer,
+  type VoiceKey,
+  type VoiceParams,
+  type VoiceRequest,
+  type VoiceSpeakOptions,
+} from './voice';
 
 export type SfxName =
   | 'tap'
@@ -28,7 +37,10 @@ export interface AudioController {
   unlock(): void;
   setPrefs(prefs: AudioPrefs): void;
   sfx(name: SfxName): void;
-  speak(text: string, rate?: number): void;
+  /** Dice una línea del catálogo (clip pregrabado o, si falta, speechSynthesis). */
+  speakLine(key: VoiceKey, params?: VoiceParams, options?: VoiceSpeakOptions): void;
+  /** Dice varias líneas seguidas sin solaparse (p. ej. pistas por caja). */
+  speakLines(requests: VoiceRequest[], options?: VoiceSpeakOptions): void;
   stopSpeaking(): void;
 }
 
@@ -254,41 +266,78 @@ export function createAudio(initial: AudioPrefs): AudioController {
     );
   };
 
-  const speak = (text: string, rate = 0.95): void => {
-    if (!prefs.voice || !text) return;
-    const s = synth();
-    if (!s) return;
-    try {
-      if (typeof SpeechSynthesisUtterance === 'undefined') return;
-      let voices: SpeechSynthesisVoice[] = [];
-      try {
-        voices = s.getVoices();
-      } catch {
-        voices = [];
-      }
-      // Si el navegador ya conoce sus voces y ninguna es española, no hablamos:
-      // mejor texto tranquilo que una voz en otro idioma.
-      if (voices.length > 0 && !pickVoice(s)) return;
-      const voice = pickVoice(s);
-      s.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'es-ES';
-      if (voice) utterance.voice = voice;
-      utterance.rate = rate;
-      utterance.pitch = 1.08;
-      utterance.volume = 1;
-      s.speak(utterance);
-    } catch {
-      // la voz es opcional: falla en silencio
-    }
-  };
-
-  const stopSpeaking = (): void => {
+  const stopFallback = (): void => {
     try {
       synth()?.cancel();
     } catch {
       // nada
     }
+  };
+
+  /** Vuelta silenciosa a la voz del dispositivo; resuelve al terminar (o si no hay voz). */
+  const speakFallback = (text: string, rate = 0.95): Promise<void> =>
+    new Promise<void>((resolve) => {
+      if (!text) {
+        resolve();
+        return;
+      }
+      const s = synth();
+      if (!s) {
+        resolve();
+        return;
+      }
+      try {
+        if (typeof SpeechSynthesisUtterance === 'undefined') {
+          resolve();
+          return;
+        }
+        let voices: SpeechSynthesisVoice[] = [];
+        try {
+          voices = s.getVoices();
+        } catch {
+          voices = [];
+        }
+        const voice = pickVoice(s);
+        // Si el navegador ya conoce sus voces y ninguna es española, no hablamos:
+        // mejor texto tranquilo que una voz en otro idioma.
+        if (voices.length > 0 && !voice) {
+          resolve();
+          return;
+        }
+        let done = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const finish = (): void => {
+          if (done) return;
+          done = true;
+          if (timer !== undefined) clearTimeout(timer);
+          resolve();
+        };
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'es-ES';
+        if (voice) utterance.voice = voice;
+        utterance.rate = rate;
+        utterance.pitch = 1.08;
+        utterance.volume = 1;
+        utterance.onend = finish;
+        utterance.onerror = finish;
+        timer = setTimeout(finish, Math.min(20000, 1200 + text.length * 90));
+        s.speak(utterance);
+      } catch {
+        // la voz es opcional: falla en silencio
+        resolve();
+      }
+    });
+
+  const voicePlayer = createVoicePlayer({
+    getContext: () => ensureContext(),
+    getOutput: () => master,
+    fallbackSpeak: (text) => speakFallback(text),
+    fallbackStop: stopFallback,
+  });
+
+  const stopSpeaking = (): void => {
+    voicePlayer.stop();
+    stopFallback();
   };
 
   return {
@@ -298,7 +347,14 @@ export function createAudio(initial: AudioPrefs): AudioController {
       if (!prefs.voice) stopSpeaking();
     },
     sfx,
-    speak,
+    speakLine(key: VoiceKey, params?: VoiceParams, options?: VoiceSpeakOptions): void {
+      if (!prefs.voice) return;
+      voicePlayer.speakLine(key, params, options);
+    },
+    speakLines(requests: VoiceRequest[], options?: VoiceSpeakOptions): void {
+      if (!prefs.voice) return;
+      voicePlayer.speakLines(requests, options);
+    },
     stopSpeaking,
   };
 }

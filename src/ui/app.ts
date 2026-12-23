@@ -1,4 +1,5 @@
 import type { AudioController } from '../audio/audio';
+import type { VoiceRequest } from '../audio/voice';
 import {
   ACTIVE_TABLE,
   BUILD_COUNT,
@@ -525,7 +526,7 @@ export class App {
       equation.textContent = es.ver.arrayEquation(b);
       equation.setAttribute('aria-hidden', 'true');
       caption.textContent = es.ver.arrayLine(b);
-      this.audio.speak(es.ver.arraySpeak(b));
+      this.audio.speakLine('array', { a: ACTIVE_TABLE, b });
       gridEggs.forEach((egg, index) => {
         const row = Math.floor(index / b);
         this.schedule(110 + row * 180, () => egg.classList.remove('is-off'));
@@ -537,7 +538,7 @@ export class App {
     const groups = makePictureGroups(b, true, false);
     picture.append(groups.wrap);
     caption.textContent = es.ver.groupsLine(b);
-    this.audio.speak(es.ver.groupsLine(b));
+    this.audio.speakLine('groups', { a: ACTIVE_TABLE, b });
 
     const counts: [number, number, number] = [0, 0, 0];
     let order = 0;
@@ -566,7 +567,8 @@ export class App {
         ' ',
         el('span', { class: 'exclaim', text: es.ver.groupsExclaim(total) }),
       );
-      this.audio.speak(es.ver.groupsExclaim(total));
+      // Se encola tras “Tres grupos de…” para que no se pisen.
+      this.audio.speakLine('exclaim', { a: ACTIVE_TABLE, b }, { interrupt: false });
       this.schedule(950, switchToArray);
     });
   }
@@ -813,7 +815,7 @@ export class App {
         }
         const rect = card.getBoundingClientRect();
         this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.32, 18);
-        this.audio.speak(es.construir.successSpeak(b));
+        this.audio.speakLine('build.success', { a: ACTIVE_TABLE, b });
         refresh();
         crateEls.forEach((crateEl) => crateEl.classList.add('is-solved'));
         this.resetTimers();
@@ -826,24 +828,30 @@ export class App {
       }
       // El total coincide pero el reparto no: pistas amables por caja.
       const messages: string[] = [];
+      const hintLines: VoiceRequest[] = [];
       for (let c = 0; c < 3; c += 1) {
         const n = counts[c];
         if (n < b) {
           crateEls[c].classList.add('is-short');
           crateBadges[c].textContent = es.construir.shortBadge(b - n);
           messages.push(es.construir.hintShort(c + 1, b - n));
+          hintLines.push({ key: 'build.hintShort', params: { crate: c + 1, n: b - n } });
         } else if (n > b) {
           crateEls[c].classList.add('is-over');
           crateBadges[c].textContent = es.construir.overBadge(n - b);
           messages.push(es.construir.hintOver(c + 1, n - b));
+          hintLines.push({ key: 'build.hintOver', params: { crate: c + 1, n: n - b } });
         }
       }
-      const message = messages.length > 2 ? es.construir.hintEven(b) : messages.join(' ');
+      const allDiffer = messages.length > 2;
+      const message = allDiffer ? es.construir.hintEven(b) : messages.join(' ');
       feedback.textContent = message;
       feedback.className = 'build-feedback is-warn';
       this.wobble(feedback);
       this.audio.sfx('retry');
-      this.audio.speak(message);
+      this.audio.speakLines(
+        allDiffer ? [{ key: 'build.hintEven', params: { a: ACTIVE_TABLE, b } }] : hintLines,
+      );
     };
 
     const card = el('section', { class: 'card screen-construir', 'aria-labelledby': 'construir-title' }, [
@@ -864,7 +872,7 @@ export class App {
     ]);
     this.render(card);
     refresh();
-    this.audio.speak(es.construir.instructionSpeak(b));
+    this.audio.speakLine('build.instruction', { a: ACTIVE_TABLE, b });
   }
 
   // -------------------------------------------------------------- Dominar
@@ -901,7 +909,7 @@ export class App {
     listenBtn.addEventListener('click', () => {
       this.audio.unlock();
       this.audio.sfx('tap');
-      this.audio.speak(es.dominar.questionSpeak(b));
+      this.audio.speakLine('question', { a: ACTIVE_TABLE, b });
     });
 
     const feedback = el('p', { class: 'dominate-feedback', role: 'status', 'aria-live': 'polite' });
@@ -933,17 +941,21 @@ export class App {
       hintArea,
     ]);
 
-    const renderHint = (level: number): void => {
+    const renderHint = (level: number, withRetry = false): void => {
       this.resetTimers();
       this.audio.stopSpeaking();
       clear(hintArea);
       if (level <= 0) return;
+      const lead: VoiceRequest[] = withRetry ? [{ key: 'retry.tryAgain' }] : [];
 
       if (level === 1) {
         const groups = makePictureGroups(b, false, true);
         groups.wrap.classList.add('hint-groups');
         hintArea.append(groups.wrap, el('p', { class: 'hint-caption', text: es.dominar.hint1(b) }));
-        this.audio.speak(es.dominar.hint1Speak(b));
+        this.audio.speakLines([
+          ...lead,
+          { key: 'hint.groups', params: { a: ACTIVE_TABLE, b } },
+        ]);
         return;
       }
 
@@ -967,19 +979,23 @@ export class App {
         });
       }
 
-      const startCount = (speakText: string): void => {
+      const startCount = (lines: VoiceRequest[]): void => {
         this.runCountAnimation(groups.wrap, counter, total);
-        this.audio.speak(speakText);
+        this.audio.speakLines(lines);
       };
 
       recount.addEventListener('click', () => {
         this.audio.unlock();
         this.audio.sfx('tap');
         this.runCountAnimation(groups.wrap, counter, total);
-        this.audio.speak(es.dominar.hint2Speak(total));
+        this.audio.speakLine('hint.count', { a: ACTIVE_TABLE, b });
       });
 
-      startCount(level >= 3 ? es.dominar.hint3Speak(b) : es.dominar.hint2Speak(total));
+      const hintLine: VoiceRequest =
+        level >= 3
+          ? { key: 'hint.solution', params: { a: ACTIVE_TABLE, b } }
+          : { key: 'hint.count', params: { a: ACTIVE_TABLE, b } };
+      startCount([...lead, hintLine]);
     };
 
     const onAnswer = (value: number, btn: HTMLButtonElement): void => {
@@ -1005,7 +1021,7 @@ export class App {
         this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
         feedback.textContent = es.dominar.correct;
         feedback.className = 'dominate-feedback is-correct';
-        this.audio.speak(es.dominar.correct);
+        this.audio.speakLine('praise.correct');
         this.resetTimers();
         this.schedule(1150, () => {
           const next = engine.nextQuestion();
@@ -1022,11 +1038,11 @@ export class App {
       feedback.className = 'dominate-feedback is-retry';
       this.wobble(feedback);
       this.audio.sfx('retry');
-      renderHint(result.hintLevel);
+      renderHint(result.hintLevel, true);
     };
 
     this.render(card);
-    this.audio.speak(es.dominar.questionSpeak(b));
+    this.audio.speakLine('question', { a: ACTIVE_TABLE, b });
   }
 
   /** Cuenta los huevos de la pista uno a uno, con voz y resaltado suave. */
@@ -1144,7 +1160,7 @@ export class App {
       actions.hidden = false;
       if (withSound) {
         this.audio.sfx('hatch');
-        this.audio.speak(es.hatch.speak(info.name, info.nickname));
+        this.audio.speakLine('hatch', { table: ACTIVE_TABLE });
       }
       const rect = card.getBoundingClientRect();
       this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 26, true);
@@ -1196,7 +1212,7 @@ export class App {
     const hatched = isHatched(this.progress, ACTIVE_TABLE);
 
     this.audio.sfx('complete');
-    this.audio.speak(es.resumen.speak);
+    this.audio.speakLine('summary.complete');
     try {
       this.stage?.burst('sparkle');
     } catch {
@@ -1618,6 +1634,7 @@ export class App {
 
   private closeSettings(announce = true): void {
     if (!this.modalOpen || this.modalKind !== 'settings') return;
+    this.audio.stopSpeaking();
     this.modalOpen = false;
     this.modalKind = null;
     this.resetConfirmOpen = false;
@@ -1679,9 +1696,31 @@ export class App {
       ]);
     };
 
+    const voiceOn = this.progress.settings.voice;
+    const previewBtn = el('button', {
+      class: 'btn btn-secondary btn-small voice-preview-btn',
+      id: 'voice-preview-btn',
+      type: 'button',
+      'aria-label': es.settings.listenVoiceAria,
+      disabled: !voiceOn,
+    }, [createIcon('speaker', 18), el('span', { text: es.settings.listenVoice })]);
+    previewBtn.addEventListener('click', () => {
+      if (!this.progress.settings.voice) return;
+      this.audio.unlock();
+      this.audio.sfx('tap');
+      this.audio.speakLine('settings.preview');
+    });
+
     modal.append(
       makeSwitch('voice', es.settings.voice, es.settings.voiceHint),
       makeSwitch('sound', es.settings.sound, es.settings.soundHint),
+      el('div', { class: 'setting-row setting-preview' }, [
+        el('div', { class: 'setting-copy' }, [
+          el('strong', { text: es.settings.listenVoice }),
+          el('span', { text: es.settings.listenVoiceHint }),
+        ]),
+        previewBtn,
+      ]),
     );
 
     if (this.resetConfirmOpen) {
@@ -1771,7 +1810,7 @@ export class App {
         this.audio.sfx('chime');
       }
     } else if (next) {
-      this.audio.speak(es.settings.voiceOnConfirm);
+      this.audio.speakLine('settings.voiceOn');
     } else {
       this.audio.stopSpeaking();
     }

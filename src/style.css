@@ -2333,6 +2333,19 @@ body::before {
   color: var(--cocoa-soft);
 }
 
+.voice-preview-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+}
+
+.voice-preview-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;

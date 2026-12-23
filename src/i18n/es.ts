@@ -38,8 +38,29 @@ const numberWords = [
   'treinta',
 ] as const;
 
+const tensWords = [
+  '',
+  '',
+  'veinte',
+  'treinta',
+  'cuarenta',
+  'cincuenta',
+  'sesenta',
+  'setenta',
+  'ochenta',
+  'noventa',
+] as const;
+
 export function numberWord(n: number): string {
-  if (Number.isInteger(n) && n >= 0 && n < numberWords.length) return numberWords[n];
+  if (!Number.isInteger(n) || n < 0) return String(n);
+  if (n < numberWords.length) return numberWords[n];
+  if (n < 100) {
+    const tens = Math.floor(n / 10);
+    const ones = n % 10;
+    if (ones === 0) return tensWords[tens];
+    return `${tensWords[tens]} y ${numberWords[ones]}`;
+  }
+  if (n === 100) return 'cien';
   return String(n);
 }
 
@@ -48,8 +69,20 @@ function cap(text: string): string {
 }
 
 function countList(to: number): string {
-  const upTo = Math.max(1, Math.min(Math.floor(to), numberWords.length - 1));
-  return numberWords.slice(1, upTo + 1).join(', ');
+  const upTo = Math.max(1, Math.min(Math.floor(to), 100));
+  const words: string[] = [];
+  for (let n = 1; n <= upTo; n += 1) words.push(numberWord(n));
+  return words.join(', ');
+}
+
+function groupsPhrase(a: number, b: number): string {
+  return `${a === 1 ? 'Un grupo' : `${cap(numberWord(a))} grupos`} de ${numberWord(b)}…`;
+}
+
+function filasPhrase(a: number, b: number): string {
+  const rows = a === 1 ? 'Una fila' : `${cap(numberWord(a))} filas`;
+  const cols = b === 1 ? 'una columna' : `${numberWord(b)} columnas`;
+  return `${rows} de ${cols}`;
 }
 
 export interface DragonCopy {
@@ -171,15 +204,12 @@ export const es = {
   ver: {
     title: 'Mira y cuenta',
     eggProgress: (index: number, total: number) => `Huevo ${index} de ${total}`,
-    groupsLine: (b: number) => `${cap(numberWord(3))} grupos de ${numberWord(b)}…`,
+    groupsLine: (b: number, a = 3) => groupsPhrase(a, b),
     groupsExclaim: (total: number) => `¡${cap(numberWord(total))}!`,
-    groupsSpeak: (b: number) => `${cap(numberWord(3))} grupos de ${numberWord(b)}… ¡${numberWord(3 * b)}!`,
+    groupsSpeak: (b: number, a = 3) => `${groupsPhrase(a, b)} ¡${numberWord(a * b)}!`,
     arrayLine: (b: number) => (b === 1 ? '3 filas de 1 columna' : `3 filas de ${b} columnas`),
     arrayEquation: (b: number) => `3 × ${b} = ${3 * b}`,
-    arraySpeak: (b: number) =>
-      b === 1
-        ? `Tres filas de una columna: ${numberWord(3)}`
-        : `Tres filas de ${numberWord(b)} columnas: ${numberWord(3 * b)}`,
+    arraySpeak: (b: number, a = 3) => `${filasPhrase(a, b)}: ${numberWord(a * b)}`,
     groupAria: (index: number) => `Grupo ${index}`,
     cratesAria: (b: number) => `Tres grupos de ${b} huevos`,
     arrayAria: (b: number) => `Tres filas de ${b} huevos: ${3 * b} en total`,
@@ -215,7 +245,8 @@ export const es = {
     hintEven: (perCrate: number) =>
       perCrate === 1 ? 'Casi: todas las cajas necesitan 1 huevo.' : `Casi: todas las cajas necesitan ${perCrate} huevos.`,
     success: (b: number) => `¡Muy bien! 3 × ${b} = ${3 * b}`,
-    successSpeak: (b: number) => `¡Muy bien! ${cap(numberWord(3))} por ${numberWord(b)} es ${numberWord(3 * b)}`,
+    successSpeak: (b: number, a = 3) =>
+      `¡Muy bien! ${cap(numberWord(a))} por ${numberWord(b)} es ${numberWord(a * b)}`,
     shortBadge: (n: number) => `−${n}`,
     overBadge: (n: number) => `+${n}`,
   },
@@ -224,17 +255,19 @@ export const es = {
     questionProgress: (index: number, total: number) => `Pregunta ${index} de ${total}`,
     equation: (b: number) => `3 × ${b} = ?`,
     questionAria: (b: number) => `¿Cuánto es 3 por ${b}?`,
-    questionSpeak: (b: number) => `¿Cuánto es ${numberWord(3)} por ${numberWord(b)}?`,
+    questionSpeak: (b: number, a = 3) => `¿Cuánto es ${numberWord(a)} por ${numberWord(b)}?`,
     listenAriaLabel: 'Oír la pregunta',
     optionAria: (value: number) => `Respuesta ${value}`,
     correct: '¡Muy bien!',
     retry: '¡Casi! Mira otra vez.',
     hint1: (b: number) => `Mira: 3 grupos de ${b}`,
-    hint1Speak: (b: number) => `Mira: tres grupos de ${numberWord(b)}`,
+    hint1Speak: (b: number, a = 3) =>
+      `Mira: ${a === 1 ? 'un grupo' : `${numberWord(a)} grupos`} de ${numberWord(b)}`,
     hint2: 'Cuenta conmigo',
     hint2Speak: (total: number) => `Cuenta conmigo: ${countList(total)}`,
     hint3: (b: number) => `3 × ${b} = ${3 * b}`,
-    hint3Speak: (b: number) => `${cap(numberWord(3))} por ${numberWord(b)} es ${numberWord(3 * b)}`,
+    hint3Speak: (b: number, a = 3) =>
+      `${cap(numberWord(a))} por ${numberWord(b)} es ${numberWord(a * b)}`,
     recount: 'Cuenta otra vez',
     recountAria: 'Volver a contar los huevos',
   },
@@ -297,6 +330,10 @@ export const es = {
     title: 'Ajustes',
     voice: 'Voz',
     voiceHint: 'Lee las preguntas y los números en voz alta',
+    listenVoice: 'Escuchar voz',
+    listenVoiceAria: 'Escuchar una muestra de la voz del juego',
+    listenVoiceHint: 'Una muestra de la voz del juego',
+    previewSpeak: '¡Hola! Vamos a jugar con los números. Tres grupos de cuatro… ¡doce!',
     sound: 'Sonidos',
     soundHint: 'Sonidos suaves del juego',
     switchOn: 'Sí',
