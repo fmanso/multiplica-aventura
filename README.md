@@ -2,7 +2,7 @@
 
 A browser (WebGL) game **in Spanish** that teaches 7-year-olds multiplication: they **see** it, **build** it, then **beat** it.
 
-- **Language:** Spanish (es-ES), kid-level copy, optional spoken prompts (Web Speech API)
+- **Language:** Spanish (es-ES), kid-level copy, optional spoken prompts (neural TTS clips with Web Speech API fallback)
 - **Target devices:** phones and tablets, touch-first (portrait and landscape); also fine on desktop
 - **Stack:** Vite + TypeScript + Three.js, static build → GitHub Pages
 - **Live URL:** https://fmanso.github.io/multiplica-aventura/
@@ -33,7 +33,8 @@ npm run deploy    # build and publish dist/ to the gh-pages branch
 - **Mi guardería** (from Home, with a dragon counter) shows ten slots, one per table: hatched dragons with a mastery ring (facts mastered at box ≥ 4), the ×3 egg with its ready-egg progress, and the other nine tables as dark egg silhouettes marked *Próximamente*. Tapping a slot opens a small card with the dragon or egg in 3D, its name and description; for a hatched dragon, **Ver su tabla** lists its ×1..×10 facts to review together (read-only, no new gameplay).
 - **Ajustes** (gear) toggles voice and sounds and resets progress (with confirmation). The speaker button mutes/unmutes voice and sounds in one tap.
 - Progress lives under one versioned `localStorage` key (`multiplica-aventura/progress/v1`, unchanged from M1); corrupt or missing data falls back to a fresh state.
-- Audio is 100 % procedural: Web Audio API for soft generated effects (egg plop, chime, gentle retry, hatch fanfare, session-complete melody) after the first tap, plus `speechSynthesis` (es-ES) for voice with a silent fallback when no Spanish voice is available.
+- Sound effects are procedural with the Web Audio API (egg plop, chime, gentle retry, hatch fanfare, session-complete melody) after the first tap. Voice lines are small mp3 clips generated with a warm es-ES neural voice, listed in `public/voice/es/manifest.json`, lazy-loaded on first use and played through the same `AudioContext` (queued, cancellable, cached). If the manifest is empty or a clip is missing/fails, the game silently falls back to `speechSynthesis` (es-ES), and to no voice if the device has no Spanish voice.
+- **Ajustes** includes an **Escuchar voz** preview button (disabled when voice is off).
 
 ## Source layout
 
@@ -41,13 +42,38 @@ npm run deploy    # build and publish dist/ to the gh-pages branch
 - `src/scene/stage.ts` — procedural Three.js island, nest, egg/dragon, crates, signpost, shelf, particles, camera moods, hatch sequence
 - `src/scene/dragonModel.ts` — procedural low-poly dragon and egg variant generator (one per table)
 - `src/scene/showcase.ts` — cached dragon portraits and the small 3D viewer used by the Guardería card
-- `src/audio/audio.ts` — procedural Web Audio SFX and es-ES speech
+- `src/audio/audio.ts` — procedural Web Audio SFX, gesture unlock and `speechSynthesis` fallback
+- `src/audio/voice.ts` — stable voice line catalog, parameter resolution, clip manifest/URLs and the Web Audio clip player (lazy cache, queue, cancel, fallback)
+- `scripts/generate-voice.mjs` — Azure OpenAI TTS clip generator (`npm run voice:generate`)
 - `src/ui/` — DOM overlay screens and icons
 - `src/i18n/es.ts` — every player-facing string (including the ten dragon names and descriptions)
 - `src/style.css` — responsive portrait/landscape styles, collection grid, safe areas, reduced motion
 
 All user-facing text lives in [`src/i18n/es.ts`](src/i18n/es.ts). Everything else (3D stage, favicon,
 styles) is procedural/original: no external assets, CDNs, analytics or trackers.
+
+## Voice generation (M2.5)
+
+Spoken lines live in `src/audio/voice.ts` as stable keys (`question.3x4`, `praise.correct`, `hatch.3`, …) that resolve to the exact Spanish text in `src/i18n/es.ts`. The generator turns them into small mono mp3 clips under `public/voice/es/` plus `manifest.json` (`key → { file, text }`) using Azure OpenAI `gpt-4o-mini-tts` (voice `coral` by default, with warm es-ES storyteller instructions; livelier/gentler variants for celebrations and hints).
+
+Generation-time environment variables (**never committed**):
+
+- `AZURE_API_BASE` — e.g. `https://<resource>.openai.azure.com`
+- `AZURE_API_KEY` — Azure OpenAI key (secret)
+- `AZURE_API_VERSION` — e.g. `2025-01-01-preview`
+- `AZURE_TTS_DEPLOYMENT` — optional, defaults to `gpt-4o-mini-tts` (the deployment must exist on that resource)
+
+```bash
+npm run voice:generate                    # reachable ×3 set (151 clips) → public/voice/es/
+npm run voice:generate -- --all-tables    # adds every table ×1..×10 (1060 clips total)
+npm run voice:generate -- --samples       # 3 voice samples (coral, nova, shimmer) → docs/voice-samples/
+npm run voice:generate -- --check         # validates manifest + files offline
+npm run voice:check                       # same as --check
+```
+
+Optional flags: `--force` (regenerate even unchanged clips), `--voice coral|nova|…`, `--concurrency 3`, `--deployment <name>`. The script retries 429/5xx with backoff, validates that responses are audio, writes files atomically and prints clip count + total size.
+
+The repo ships an empty `public/voice/es/manifest.json` (`"voice": "pending"`) until clips are generated; the app keeps working with the `speechSynthesis` fallback in that state. Once clips exist, the Vitest suite automatically verifies that every UI key has a manifest entry and a non-empty file.
 
 ## Deploy
 
