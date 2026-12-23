@@ -14,14 +14,14 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 
 ## Milestones
 
-### M0 — Scaffold & live on GitHub Pages
+### M0 — Scaffold & live on GitHub Pages ✅
 *Owner: WebGL Dev (Architect to check the plan first if needed)*
 
-- [ ] Vite + TypeScript + Three.js project, `npm run dev` and `npm run build` work.
-- [ ] Mobile viewport, safe areas, touch-enabled canvas, no scroll-bounce during play.
-- [ ] First screen in Spanish: title **Multiplica Aventura**, tappable **Jugar** button, placeholder 3D stage.
-- [ ] Deploy: `npm run build` → `dist/` → published to `gh-pages` branch via `gh-pages` npm package (GitHub token has no `workflow` scope, so no Actions workflow). Pages enabled on that branch.
-- [ ] **Done means:** https://fmanso.github.io/multiplica-aventura/ loads on a phone and a tablet without console errors, shows the Spanish title screen, respects viewport.
+- [x] Vite + TypeScript + Three.js project, `npm run dev` and `npm run build` work.
+- [x] Mobile viewport, safe areas, touch-enabled canvas, no scroll-bounce during play.
+- [x] First screen in Spanish: title **Multiplica Aventura**, tappable **Jugar** button, placeholder 3D stage.
+- [x] Deploy: `npm run build` → `dist/` → published to `gh-pages` branch via `gh-pages` npm package (GitHub token has no `workflow` scope, so no Actions workflow). Pages enabled on that branch.
+- [x] **Done means:** https://fmanso.github.io/multiplica-aventura/ loads on a phone and a tablet without console errors, shows the Spanish title screen, respects viewport. *(Verified live: HTTP 200, headless Chrome at phone portrait/landscape, tablet and desktop, no app console errors.)*
 
 ### M1 — Vertical slice: one table end to end
 *Owner: WebGL Dev + WebGL UI; logic design reviewed by Architect*
