@@ -986,7 +986,7 @@ export class App {
       setBeat('turn', 1, es.ver.beatTurn);
       turnBadge.hidden = false;
       if (!reduce) this.retriggerClass(turnBadge, 'is-showing');
-      this.audio.sfx('drumroll');
+      if (!reduce) this.audio.sfx('drumroll');
       if (voiceOn) {
         const turnKey = verYourTurnKey(plan.count + plan.hook + playIndex);
         this.audio.speakLine(turnKey);

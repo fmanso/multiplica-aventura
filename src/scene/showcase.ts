@@ -258,6 +258,7 @@ export function createShowcase(canvas: HTMLCanvasElement, options: ShowcaseOptio
       kit.dispose();
       try {
         renderer.dispose();
+        renderer.forceContextLoss();
       } catch {
         // sin WebGL
       }

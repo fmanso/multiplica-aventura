@@ -697,6 +697,85 @@ describe('reproductor de voz: clips, cola, cancelación y fallback', () => {
     resolvers[resolvers.length - 1]?.();
     player.dispose();
   });
+
+  it('un fallo de red del manifiesto no se queda cacheado: reintenta y se recupera', async () => {
+    let attempts = 0;
+    const fetchImpl = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error('offline');
+      return jsonResponse({ version: 1, clips: {} });
+    });
+    const fallback = vi.fn(async () => undefined);
+    const player = createVoicePlayer({
+      base: '/multiplica-aventura/',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      fallbackSpeak: fallback,
+      fallbackStop: vi.fn(),
+    });
+    player.speakLine('retry.tryAgain');
+    await vi.waitFor(() => expect(fallback).toHaveBeenCalledTimes(1));
+    player.speakLine('retry.tryAgain');
+    await vi.waitFor(() => expect(fallback).toHaveBeenCalledTimes(2));
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fallback).toHaveBeenLastCalledWith(es.dominar.retry);
+    player.dispose();
+  });
+
+  it('un clip que falla puntualmente se vuelve a pedir en la siguiente reproducción', async () => {
+    let clipAttempts = 0;
+    const started: boolean[] = [];
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('manifest.json')) {
+        return jsonResponse({
+          version: 1,
+          clips: { 'praise.correct': { file: 'praise.correct.mp3', text: es.praise.correct } },
+        });
+      }
+      clipAttempts += 1;
+      if (clipAttempts === 1) return new Response('', { status: 503 });
+      return new Response(new Uint8Array(1024), { status: 200 });
+    });
+    const fakeBuffer = { duration: 0.1 } as AudioBuffer;
+    const fakeContext = {
+      state: 'running',
+      destination: {},
+      resume: vi.fn(async () => undefined),
+      async decodeAudioData() {
+        return fakeBuffer;
+      },
+      createBufferSource() {
+        const source = {
+          buffer: null as AudioBuffer | null,
+          onended: null as null | (() => void),
+          connect() {},
+          start() {
+            started.push(true);
+            setTimeout(() => source.onended?.(), 0);
+          },
+          stop() {},
+          disconnect() {},
+        };
+        return source;
+      },
+    };
+    const fallback = vi.fn(async () => undefined);
+    const player = createVoicePlayer({
+      base: '/',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      getContext: () => fakeContext as unknown as AudioContext,
+      fallbackSpeak: fallback,
+      fallbackStop: vi.fn(),
+    });
+    player.speakLine('praise.correct');
+    await vi.waitFor(() => expect(fallback).toHaveBeenCalledTimes(1));
+    expect(clipAttempts).toBe(1);
+    player.speakLine('praise.correct');
+    await vi.waitFor(() => expect(started.length).toBe(1));
+    expect(clipAttempts).toBe(2);
+    expect(fallback).toHaveBeenCalledTimes(1);
+    player.dispose();
+  });
 });
 
 describe('helper edge-tts: tubería UTF-8 de extremo a extremo', () => {

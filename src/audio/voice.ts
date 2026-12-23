@@ -354,7 +354,7 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
 
   const loadManifest = (): Promise<VoiceManifest | null> => {
     if (!manifestPromise) {
-      manifestPromise = (async () => {
+      const pending = (async (): Promise<VoiceManifest | null> => {
         try {
           const response = await doFetch(voiceManifestUrl(base));
           if (!response.ok) return null;
@@ -364,6 +364,12 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
           return null;
         }
       })();
+      manifestPromise = pending;
+      // Si falló (p. ej. sin conexión), reintentar en la próxima llamada en vez
+      // de quedarse sin voz para siempre durante esta pestaña.
+      void pending.then((manifest) => {
+        if (!manifest && manifestPromise === pending) manifestPromise = null;
+      });
     }
     return manifestPromise;
   };
@@ -407,6 +413,11 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
       }
     })();
     bufferCache.set(file, promise);
+    // Un fallo puntual (offline, clip aún no cacheado) no se memoriza: el
+    // siguiente intento vuelve a pedir el clip.
+    void promise.then((buffer) => {
+      if (!buffer && bufferCache.get(file) === promise) bufferCache.delete(file);
+    });
     return promise;
   };
 

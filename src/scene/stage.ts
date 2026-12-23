@@ -486,17 +486,20 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         rig.group.rotation.y = c % 2 === 0 ? 0.08 : -0.08;
         rig.group.scale.setScalar(0.9);
       } else {
-        const backCount = Math.ceil(n / 2);
-        const frontCount = n - backCount;
+        // Misma rejilla que el DOM: hasta 5 cajas por fila, fila 1 detrás
+        // (z menor, más lejos de cámara) y fila 2 delante, alineadas por columna.
+        const cols = Math.min(5, n);
+        const row = c < cols ? 0 : 1;
+        const col = c < cols ? c : c - cols;
         const spacing = 0.74;
         const scale = 0.68;
-        if (c < backCount) {
-          rig.group.position.set((c - (backCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.4);
+        const x = (col - (cols - 1) / 2) * spacing;
+        if (row === 0) {
+          rig.group.position.set(x, CRATE_BASE_Y, 1.4);
           rig.group.rotation.y = c % 2 === 0 ? 0.06 : -0.06;
         } else {
-          const i = c - backCount;
-          rig.group.position.set((i - (frontCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.94);
-          rig.group.rotation.y = i % 2 === 0 ? -0.05 : 0.05;
+          rig.group.position.set(x, CRATE_BASE_Y, 1.94);
+          rig.group.rotation.y = c % 2 === 0 ? -0.05 : 0.05;
         }
         rig.group.scale.setScalar(scale);
       }
@@ -1117,6 +1120,43 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     resizeObserver.observe(canvas);
   }
 
+  const crateProjection = new THREE.Vector3();
+  /**
+   * Gancho ligero de verificación (solo datos en el canvas): posición X en
+   * pantalla (NDC) de cada caja 3D y huevos visibles en cada una. Permite
+   * comprobar en pruebas headless que las cajas 3D no están espejadas respecto
+   * a las cajas DOM y que los conteos coinciden.
+   */
+  const updateCrateDebug = (visibleCount: number): void => {
+    try {
+      if (visibleCount <= 0) {
+        delete canvas.dataset.crateScreenX;
+        delete canvas.dataset.crateScreenY;
+        delete canvas.dataset.crateEggs;
+        return;
+      }
+      camera.updateMatrixWorld();
+      camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+      const xs: string[] = [];
+      const ys: string[] = [];
+      const eggs: string[] = [];
+      for (let c = 0; c < visibleCount; c += 1) {
+        const rig = crateRigs[c];
+        crateProjection.set(rig.group.position.x, rig.group.position.y + 0.2, rig.group.position.z);
+        crateProjection.project(camera);
+        xs.push(crateProjection.x.toFixed(3));
+        ys.push(crateProjection.y.toFixed(3));
+        const count = Math.max(0, Math.min(EGGS_PER_CRATE_MAX, Math.round(groupsState?.[c] ?? 0)));
+        eggs.push(String(count));
+      }
+      canvas.dataset.crateScreenX = xs.join(',');
+      canvas.dataset.crateScreenY = ys.join(',');
+      canvas.dataset.crateEggs = eggs.join(',');
+    } catch {
+      // sin depuración
+    }
+  };
+
   const applyGroups = (): void => {
     const n = groupsState ? Math.min(CRATE_COUNT_MAX, groupsState.length) : 0;
     if (layoutCrateCount !== n) {
@@ -1139,6 +1179,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         crateEgg.visible = shouldShow;
       }
     }
+    updateCrateDebug(cratesGroup.visible ? n : 0);
   };
 
   resize();
