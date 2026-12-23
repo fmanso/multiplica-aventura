@@ -30,6 +30,20 @@ import {
   type StorageLike,
 } from '../game/progress';
 import { HATCH_TIMING, type Stage, type StageMood } from '../scene/stage';
+import {
+  MAX_EGGS_PER_CRATE,
+  addEgg,
+  buildHints,
+  canUndo,
+  createBuildBoard,
+  eggsInNest,
+  evaluateBuild,
+  placedEggs,
+  removeEgg,
+  undoLastEgg,
+  type BuildEvaluation,
+  type BuildHint,
+} from '../game/build';
 import { createShowcase, getDragonPortrait, type Showcase } from '../scene/showcase';
 import {
   isRachaMoment,
@@ -64,8 +78,6 @@ export interface AppOptions {
 
 type HintTarget = 'voice' | 'sound' | 'reducedMotion';
 
-const MAX_EGGS_PER_CRATE = 10;
-const MAX_VOICE_CRATE_INDEX = 3;
 /** Claves de ánimo rotativas (aciertos) y colores de fila de la cuadrícula. */
 const PRAISE_KEYS = ['praise.correct', 'praise.1', 'praise.2', 'praise.3', 'praise.4'] as const;
 const RACHA_KEYS = ['racha.0', 'racha.1', 'racha.2'] as const;
@@ -132,15 +144,6 @@ function makePictureGroups(a: number, b: number, hiddenOff: boolean, pictureEggs
   return { wrap, cols, eggs };
 }
 
-interface DragState {
-  from: 'tray' | number;
-  startX: number;
-  startY: number;
-  active: boolean;
-  ghost: HTMLElement | null;
-  pointerId: number;
-}
-
 export class App {
   private readonly stage: Stage | null;
   private readonly audio: AudioController;
@@ -153,7 +156,8 @@ export class App {
   private screen: ScreenName = 'home';
   private timers = new Set<number>();
   private timerToken = 0;
-  private justDragged = false;
+  /** Nota creciente del xilófono al repartir huevos en la sesión. */
+  private buildNoteStep = 0;
   private modalOpen = false;
   private modalKind: 'settings' | 'slot' | null = null;
   private resetConfirmOpen = false;
@@ -744,6 +748,7 @@ export class App {
     this.activeTable = table;
     this.engine = new SessionEngine(this.progress, table, this.rng);
     this.correctStreak = 0;
+    this.buildNoteStep = 0;
     this.announce(es.live.tableStart(table));
     this.audio.setMusic('play', table);
     this.showVerFact();
@@ -1094,6 +1099,13 @@ export class App {
 
   // ------------------------------------------------------------ Construir
 
+  /**
+   * M3.6 "Reparte los huevos": un nido con todos los huevos (`a × b`) y `a`
+   * cajas grandes. Tocar una caja añade el siguiente huevo (sin bloquear al
+   * llegar a `b`); tocar un huevo de una caja o "Deshacer" lo devuelve al
+   * nido. Al vaciarse el nido se comprueba solo: exacto → celebración con
+   * ecuación; si falta o sobra → pistas suaves por caja (nunca un X rojo).
+   */
   private showBuildFact(): void {
     const engine = this.engine;
     if (!engine) return;
@@ -1113,170 +1125,58 @@ export class App {
     const a = fact.a;
     const b = fact.b;
     const target = fact.product;
-    const counts = Array.from({ length: a }, () => 0);
+    const reduce = this.reduceMotion();
+    let board = createBuildBoard(a);
     let solved = false;
-    let dragState: DragState | null = null;
-    this.setStageGroups([...counts]);
+    let hintEval: BuildEvaluation | null = null;
+    let boardVersion = 0;
+    this.setStageGroups([...board.counts]);
 
     const crateEls: HTMLElement[] = [];
     const crateAddBtns: HTMLButtonElement[] = [];
     const eggBoxes: HTMLElement[] = [];
     const crateBadges: HTMLElement[] = [];
+    const crateCounts: HTMLElement[] = [];
 
-    const findCrateAt = (x: number, y: number): number | null => {
-      for (let c = 0; c < crateEls.length; c += 1) {
-        const rect = crateEls[c].getBoundingClientRect();
-        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return c;
-      }
-      return null;
-    };
+    // ------------------------------------------------------------- nido
+    const nestEggsBox = el('div', {
+      class: `nest-eggs${target > 18 ? ' is-packed' : ''}`,
+      'aria-hidden': 'true',
+    });
+    const nestEggEls: HTMLElement[] = [];
+    for (let i = 0; i < target; i += 1) {
+      const egg = makeEgg('nest-egg', i);
+      nestEggsBox.append(egg);
+      nestEggEls.push(egg);
+    }
+    const nestCount = el('strong', { class: 'nest-count' });
+    const nestEl = el('div', { class: 'build-nest', role: 'img' }, [
+      nestEggsBox,
+      el('span', { class: 'nest-pill' }, [nestCount]),
+    ]);
 
-    const refresh = (): void => {
-      let total = 0;
-      for (let c = 0; c < a; c += 1) {
-        total += counts[c];
-        const box = eggBoxes[c];
-        clear(box);
-        for (let i = 0; i < counts[c]; i += 1) {
-          const eggBtn = el('button', {
-            class: 'egg build-egg',
-            type: 'button',
-            'data-tone': String((i + c) % 4),
-            'aria-label': es.construir.eggAria(c + 1, i + 1, b),
-            disabled: solved,
-          });
-          eggBtn.addEventListener('click', (event) => {
-            event.stopPropagation();
-            if (this.justDragged || solved) return;
-            removeEgg(c);
-          });
-          eggBtn.addEventListener('pointerdown', (event) => startDrag(c, event));
-          box.append(eggBtn);
-        }
-        const addBtn = crateAddBtns[c];
-        addBtn.setAttribute(
-          'aria-label',
-          counts[c] >= b ? es.construir.crateAriaFull(c + 1, counts[c], b) : es.construir.crateAria(c + 1, counts[c], b),
-        );
-        addBtn.disabled = solved;
-        crateEls[c].classList.remove('is-short', 'is-over');
-        crateBadges[c].textContent = '';
-        crateBadges[c].className = 'crate-badge';
-      }
-
-      if (solved) {
-        feedback.textContent = es.construir.success(b, a);
-        feedback.className = 'build-feedback is-success';
-      } else if (total < target) {
-        feedback.textContent = es.construir.remaining(target - total);
-        feedback.className = 'build-feedback';
-      } else if (total > target) {
-        feedback.textContent = es.construir.over(total - target);
-        feedback.className = 'build-feedback is-warn';
-      } else if (counts.every((n) => n === b)) {
-        feedback.textContent = es.construir.allGood;
-        feedback.className = 'build-feedback is-ok';
-      } else {
-        feedback.textContent = es.construir.evenHint(b);
-        feedback.className = 'build-feedback is-warn';
-      }
-      listoBtn.disabled = solved || total !== target;
-      this.setStageGroups([...counts]);
-    };
-
-    const addEgg = (crateIndex: number): void => {
-      if (solved || counts[crateIndex] >= MAX_EGGS_PER_CRATE) return;
-      counts[crateIndex] += 1;
-      this.audio.sfx('plop');
-      refresh();
-    };
-
-    const removeEgg = (crateIndex: number): void => {
-      if (solved || counts[crateIndex] <= 0) return;
-      counts[crateIndex] -= 1;
-      this.audio.sfx('pop');
-      refresh();
-    };
-
-    const moveEgg = (from: number, to: number): void => {
-      if (solved || from === to || counts[from] <= 0 || counts[to] >= MAX_EGGS_PER_CRATE) return;
-      counts[from] -= 1;
-      counts[to] += 1;
-      this.audio.sfx('plop');
-      refresh();
-    };
-
-    const startDrag = (from: 'tray' | number, event: PointerEvent): void => {
-      if (solved || dragState) return;
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (from !== 'tray') event.stopPropagation();
-      const state: DragState = {
-        from,
-        startX: event.clientX,
-        startY: event.clientY,
-        active: false,
-        ghost: null,
-        pointerId: event.pointerId,
-      };
-      dragState = state;
-
-      const onMove = (ev: PointerEvent): void => {
-        if (dragState !== state || ev.pointerId !== state.pointerId) return;
-        const dx = ev.clientX - state.startX;
-        const dy = ev.clientY - state.startY;
-        if (!state.active && Math.hypot(dx, dy) > 8) {
-          state.active = true;
-          const ghost = el('div', { class: 'drag-ghost', 'aria-hidden': 'true' }, [makeEgg('', 1)]);
-          ghost.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px) translate(-50%, -60%)`;
-          document.body.append(ghost);
-          state.ghost = ghost;
-        }
-        if (!state.active || !state.ghost) return;
-        ev.preventDefault();
-        state.ghost.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px) translate(-50%, -60%)`;
-        const over = findCrateAt(ev.clientX, ev.clientY);
-        crateEls.forEach((crateEl, index) => crateEl.classList.toggle('is-drop-target', index === over));
-      };
-
-      const finish = (ev: PointerEvent, cancelled: boolean): void => {
-        if (dragState !== state || ev.pointerId !== state.pointerId) return;
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onCancel);
-        state.ghost?.remove();
-        crateEls.forEach((crateEl) => crateEl.classList.remove('is-drop-target'));
-        dragState = null;
-        if (!state.active || cancelled) return;
-        this.justDragged = true;
-        window.setTimeout(() => {
-          this.justDragged = false;
-        }, 90);
-        const over = findCrateAt(ev.clientX, ev.clientY);
-        if (over !== null) {
-          if (state.from === 'tray') addEgg(over);
-          else moveEgg(state.from, over);
-        } else if (state.from !== 'tray') {
-          removeEgg(state.from);
-        }
-      };
-      const onUp = (ev: PointerEvent): void => finish(ev, false);
-      const onCancel = (ev: PointerEvent): void => finish(ev, true);
-      window.addEventListener('pointermove', onMove, { passive: false });
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onCancel);
-    };
-
-    // ------------------------------------------------------- montaje DOM
+    // ------------------------------------------------------------ cajas
     const crateNodes: HTMLElement[] = [];
     for (let c = 0; c < a; c += 1) {
       const eggsBox = el('div', { class: 'build-eggs' });
       const badge = el('span', { class: 'crate-badge', 'aria-hidden': 'true' });
-      const addBtn = el('button', { class: 'crate-add', type: 'button', 'aria-label': es.construir.crateAria(c + 1, 0, b) });
-      const crate = el('div', { class: 'build-crate', 'data-crate': String(c) }, [addBtn, eggsBox, badge]);
-      addBtn.addEventListener('click', () => {
-        if (this.justDragged) return;
-        addEgg(c);
+      const countPill = el('span', {
+        class: 'crate-count',
+        'aria-hidden': 'true',
+        text: es.construir.crateCount(0, b),
       });
+      const addBtn = el('button', {
+        class: 'crate-add',
+        type: 'button',
+        'aria-label': es.construir.crateAria(c + 1, 0, b),
+      });
+      const crate = el('div', { class: 'build-crate', 'data-crate': String(c) }, [
+        addBtn,
+        eggsBox,
+        countPill,
+        badge,
+      ]);
+      addBtn.addEventListener('click', () => addEggAt(c));
       const wrap = el('div', { class: 'build-crate-wrap' }, [
         crate,
         el('span', { class: 'crate-name', 'aria-hidden': 'true', text: es.construir.crateName(c + 1) }),
@@ -1285,111 +1185,30 @@ export class App {
       crateAddBtns.push(addBtn);
       eggBoxes.push(eggsBox);
       crateBadges.push(badge);
+      crateCounts.push(countPill);
       crateNodes.push(wrap);
     }
-
-    const cratesGrid = el('div', {
-      class: `build-crates crate-grid${a >= 4 ? ' is-many' : ''}${b >= 7 ? ' is-tall' : ''}`,
-    }, crateNodes);
+    const cratesGrid = el(
+      'div',
+      {
+        class: `build-crates crate-grid${a >= 4 ? ' is-many' : ''}${b >= 7 ? ' is-tall' : ''}${
+          a === 1 ? ' is-single' : a === 2 ? ' is-double' : ''
+        }`,
+      },
+      crateNodes,
+    );
     applyCrateCols(cratesGrid, a);
 
+    // ------------------------------------------------------ cabecera y pie
+    const factBig = el('span', { class: 'fact-big', 'aria-hidden': 'true', text: `${a} × ${b} = ?` });
+    const goal = el('p', { class: 'instruction', text: es.construir.goal(a, b) });
     const feedback = el('p', { class: 'build-feedback', role: 'status', 'aria-live': 'polite' });
-    const listoBtn = this.makeButton('btn-primary', es.construir.listo, () => onListo(), {
-      ariaLabel: es.construir.listoAria,
-      id: 'listo-btn',
+    const undoBtn = this.makeButton('btn-ghost build-undo', es.construir.undo, () => onUndo(), {
+      ariaLabel: es.construir.undoAria,
       tapSound: false,
     });
-    listoBtn.disabled = true;
-
-    const trayEgg = el('button', {
-      class: 'tray-egg',
-      type: 'button',
-      'aria-label': es.construir.trayAriaLabel,
-    }, [makeEgg('', 1)]);
-    trayEgg.addEventListener('pointerdown', (event) => startDrag('tray', event));
-    trayEgg.addEventListener('click', () => {
-      if (!this.justDragged) this.audio.sfx('tap');
-    });
-
-    const trayWrap = el('div', { class: 'tray-wrap' }, [
-      trayEgg,
-      el('span', { class: 'tray-copy' }, [
-        el('strong', { text: es.construir.trayLabel }),
-        el('small', { class: 'tray-hint', text: es.construir.trayHint }),
-      ]),
-    ]);
-
-    const onListo = (): void => {
-      if (solved) return;
-      const total = counts.reduce((sum, n) => sum + n, 0);
-      if (total !== target) return;
-      if (counts.every((n) => n === b)) {
-        solved = true;
-        card.classList.add('is-solved');
-        this.audio.sfx('chime');
-        try {
-          this.stage?.cheer();
-        } catch {
-          // sin 3D
-        }
-        const rect = card.getBoundingClientRect();
-        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.32, 18);
-        this.audio.speakLine('build.success', { a, b });
-        refresh();
-        crateEls.forEach((crateEl) => crateEl.classList.add('is-solved'));
-        this.resetTimers();
-        this.schedule(1350, () => {
-          const hasMore = engine.completeBuild();
-          if (hasMore) this.showBuildFact();
-          else this.showQuestion();
-        });
-        return;
-      }
-      // El total coincide pero el reparto no: pistas amables por caja.
-      const messages: string[] = [];
-      const wrong: Array<{ index: number; short: boolean; n: number }> = [];
-      for (let c = 0; c < a; c += 1) {
-        const n = counts[c];
-        if (n < b) {
-          crateEls[c].classList.add('is-short');
-          crateBadges[c].textContent = es.construir.shortBadge(b - n);
-          messages.push(es.construir.hintShort(c + 1, b - n));
-          wrong.push({ index: c, short: true, n: b - n });
-        } else if (n > b) {
-          crateEls[c].classList.add('is-over');
-          crateBadges[c].textContent = es.construir.overBadge(n - b);
-          messages.push(es.construir.hintOver(c + 1, n - b));
-          wrong.push({ index: c, short: false, n: n - b });
-        }
-      }
-      const allDiffer = messages.length > 2;
-      const message = allDiffer ? es.construir.hintEven(b) : messages.join(' ');
-      feedback.textContent = message;
-      feedback.className = 'build-feedback is-warn';
-      this.wobble(feedback);
-      this.audio.sfx('retry');
-      try {
-        this.stage?.comfort();
-      } catch {
-        // sin 3D
-      }
-      // Las pistas habladas por caja existen para las cajas 1–3; en cajas más
-      // lejanas la pista es visual (y, si hace falta, se dice la regla general).
-      const crateHints: VoiceRequest[] = [];
-      for (const item of wrong) {
-        if (item.index >= MAX_VOICE_CRATE_INDEX) continue;
-        if (item.short) {
-          crateHints.push({ key: 'build.hintShort', params: { crate: item.index + 1, n: item.n } });
-        } else if (item.n <= 5) {
-          crateHints.push({ key: 'build.hintOver', params: { crate: item.index + 1, n: item.n } });
-        }
-      }
-      const requests: VoiceRequest[] =
-        allDiffer || crateHints.length === 0
-          ? [{ key: 'build.hintEven', params: { a, b } }]
-          : crateHints.slice(0, 3);
-      this.audio.speakLines([{ key: 'dragon.oops' }, ...requests]);
-    };
+    undoBtn.prepend(createIcon('replay', 18));
+    undoBtn.disabled = true;
 
     const card = el('section', { class: 'card screen-construir', 'aria-labelledby': 'construir-title' }, [
       el('div', { class: 'card-head' }, [
@@ -1400,19 +1219,281 @@ export class App {
         }),
       ]),
       el('h2', { class: 'card-title', id: 'construir-title', text: es.construir.title }),
-      el('div', { class: 'target-row' }, [
-        el('span', { class: 'fact-big', 'aria-hidden': 'true', text: `${a} × ${b}` }),
-        el('p', { class: 'instruction', text: es.construir.instruction(b) }),
-      ]),
+      el('div', { class: 'target-row', role: 'group', 'aria-label': es.construir.goalAria(a, b) }, [factBig, goal]),
+      nestEl,
       cratesGrid,
-      el('div', { class: 'build-footer' }, [
-        el('div', { class: 'build-status-row' }, [trayWrap, feedback]),
-        el('div', { class: 'build-actions' }, [listoBtn]),
-      ]),
+      el('div', { class: 'build-footer' }, [feedback, el('div', { class: 'build-actions' }, [undoBtn])]),
     ]);
+
+    // ------------------------------------------------------------- lógica UI
+    const hintRequest = (hint: BuildHint): VoiceRequest => {
+      switch (hint.kind) {
+        case 'short':
+          return { key: 'build.hintShort', params: { crate: hint.crate, n: hint.n } };
+        case 'over':
+          return { key: 'build.hintOver', params: { crate: hint.crate, n: hint.n } };
+        case 'anyShort':
+          return { key: 'build.hintAnyShort' };
+        case 'anyOver':
+          return { key: 'build.hintAnyOver' };
+        case 'returnEgg':
+          return { key: 'build.returnEgg' };
+      }
+    };
+
+    const hintText = (hint: BuildHint): string => {
+      switch (hint.kind) {
+        case 'short':
+          return es.construir.hintShort(hint.crate, hint.n);
+        case 'over':
+          return es.construir.hintOver(hint.crate, hint.n);
+        case 'anyShort':
+          return es.construir.hintAnyShort;
+        case 'anyOver':
+          return es.construir.hintAnyOver;
+        case 'returnEgg':
+          return es.construir.returnEgg;
+      }
+    };
+
+    const refresh = (): void => {
+      const evaluation = evaluateBuild(board.counts, b);
+      const nestLeft = evaluation.nestLeft;
+      const hintActive = hintEval !== null;
+
+      nestEl.setAttribute('aria-label', es.construir.nestAria(nestLeft));
+      nestCount.textContent = nestLeft === 0 ? es.construir.nestEmpty : es.construir.nestRemaining(nestLeft);
+      nestEl.classList.toggle('is-empty', nestLeft === 0);
+      for (let i = 0; i < nestEggEls.length; i += 1) {
+        nestEggEls[i].classList.toggle('is-gone', i >= nestLeft);
+      }
+
+      for (let c = 0; c < a; c += 1) {
+        const crateEval = evaluation.crates[c];
+        const n = crateEval.count;
+        const box = eggBoxes[c];
+        clear(box);
+        for (let i = 0; i < n; i += 1) {
+          const eggBtn = el('button', {
+            class: 'build-egg',
+            type: 'button',
+            'aria-label': es.construir.eggAria(c + 1, i + 1),
+            disabled: solved,
+          });
+          eggBtn.append(makeEgg('build-egg-face', i + c));
+          eggBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            removeEggAt(c);
+          });
+          box.append(eggBtn);
+        }
+        crateAddBtns[c].setAttribute('aria-label', es.construir.crateAria(c + 1, n, b));
+        crateAddBtns[c].disabled = solved || nestLeft === 0 || n >= MAX_EGGS_PER_CRATE;
+        crateCounts[c].textContent = es.construir.crateCount(n, b);
+
+        const crateEl = crateEls[c];
+        const badge = crateBadges[c];
+        crateEl.classList.toggle('is-ready', crateEval.kind === 'exact');
+        crateEl.classList.toggle('is-short', hintActive && crateEval.kind === 'short');
+        crateEl.classList.toggle('is-over', hintActive && crateEval.kind === 'over');
+        if (hintActive && crateEval.kind === 'short') {
+          badge.textContent = es.construir.shortBadge(crateEval.missing);
+          badge.className = 'crate-badge is-short';
+        } else if (hintActive && crateEval.kind === 'over') {
+          badge.textContent = es.construir.overBadge(crateEval.extra);
+          badge.className = 'crate-badge is-over';
+        } else if (crateEval.kind === 'exact') {
+          badge.textContent = es.construir.crateReadyBadge;
+          badge.className = 'crate-badge is-ready';
+        } else {
+          badge.textContent = '';
+          badge.className = 'crate-badge';
+        }
+      }
+
+      undoBtn.disabled = solved || !canUndo(board);
+      if (!solved && !hintActive) {
+        feedback.textContent = nestLeft > 0 ? es.construir.remaining(nestLeft) : es.construir.allGood;
+        feedback.className = 'build-feedback';
+      }
+      this.setStageGroups([...board.counts]);
+    };
+
+    /** Huevo que vuela en arco entre el nido y una caja (sin movimiento si reduce-motion). */
+    const hopEgg = (fromEl: HTMLElement | null, toEl: HTMLElement | null, tone: number, reverse = false): void => {
+      if (reduce) return;
+      const fromRect = (fromEl ?? nestEl).getBoundingClientRect();
+      const toRect = (toEl ?? nestEl).getBoundingClientRect();
+      if (fromRect.width === 0 || toRect.width === 0) return;
+      const sx = fromRect.left + fromRect.width / 2;
+      const sy = fromRect.top + fromRect.height / 2;
+      const tx = toRect.left + toRect.width / 2;
+      const ty = toRect.top + toRect.height / 2;
+      const ghost = el('span', { class: 'build-hop', 'aria-hidden': 'true' }, [makeEgg('', tone)]);
+      ghost.style.left = `${sx - 16}px`;
+      ghost.style.top = `${sy - 16}px`;
+      document.body.append(ghost);
+      if (typeof ghost.animate !== 'function') {
+        ghost.remove();
+        return;
+      }
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const lift = reverse ? 42 : 58;
+      const anim = ghost.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(0.7)', opacity: 0.85 },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift}px) scale(1.16)`, opacity: 1, offset: 0.5 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.72)`, opacity: 0.85 },
+        ],
+        { duration: reverse ? 300 : 360, easing: 'cubic-bezier(0.25, 0.7, 0.3, 1)' },
+      );
+      const remove = (): void => ghost.remove();
+      if (typeof anim.addEventListener === 'function') {
+        anim.addEventListener('finish', remove, { once: true });
+        anim.addEventListener('cancel', remove, { once: true });
+      }
+      window.setTimeout(remove, 800);
+    };
+
+    const onSuccess = (): void => {
+      if (solved) return;
+      solved = true;
+      hintEval = null;
+      refresh();
+      card.classList.add('is-solved');
+      factBig.textContent = `${a} × ${b} = ${target}`;
+      this.retriggerClass(factBig, 'is-reveal');
+      feedback.textContent = es.construir.success(b, a);
+      feedback.className = 'build-feedback is-success';
+      this.audio.sfx('chime');
+      this.audio.sfx('sparkle');
+      try {
+        this.stage?.cheer();
+      } catch {
+        // sin 3D
+      }
+      if (!reduce) {
+        const rect = card.getBoundingClientRect();
+        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.32, 24, true);
+      }
+      this.audio.speakLine('build.success', { a, b });
+      this.resetTimers();
+      this.schedule(reduce ? 1200 : 1650, () => {
+        const hasMore = engine.completeBuild();
+        if (hasMore) this.showBuildFact();
+        else this.showQuestion();
+      });
+    };
+
+    const showHints = (evaluation: BuildEvaluation): void => {
+      const hints = buildHints(evaluation);
+      if (hints.length === 0) {
+        onSuccess();
+        return;
+      }
+      hintEval = evaluation;
+      refresh();
+      feedback.textContent = hints.map(hintText).join(' ');
+      feedback.className = 'build-feedback is-warn';
+      this.wobble(feedback);
+      this.audio.sfx('retry');
+      try {
+        this.stage?.comfort();
+      } catch {
+        // sin 3D
+      }
+      this.audio.speakLines(hints.map(hintRequest));
+    };
+
+    /** Cuando el nido se vacía, espera un instante y comprueba el reparto. */
+    const scheduleAutoCheck = (): void => {
+      const version = boardVersion;
+      this.schedule(reduce ? 360 : 640, () => {
+        if (solved || version !== boardVersion) return;
+        if (eggsInNest(board, b) > 0) return;
+        const evaluation = evaluateBuild(board.counts, b);
+        if (evaluation.exact) onSuccess();
+        else showHints(evaluation);
+      });
+    };
+
+    const addEggAt = (c: number): void => {
+      if (solved) return;
+      const before = board;
+      const next = addEgg(before, c, b);
+      if (next === before) return;
+      const nestBefore = eggsInNest(before, b);
+      const step = Math.min(11, this.buildNoteStep);
+      this.buildNoteStep += 1;
+      const tone = placedEggs(before) % 4;
+      const becameReady = before.counts[c] < b && (next.counts[c] ?? 0) === b;
+      board = next;
+      boardVersion += 1;
+      hintEval = null;
+      refresh();
+      this.retriggerClass(crateEls[c], 'is-bump');
+      this.audio.unlock();
+      this.audio.sfx('plop');
+      this.audio.sfx('xylo', { step, table: engine.table });
+      if (!reduce) {
+        const leaving = nestEggEls[Math.max(0, Math.min(nestBefore - 1, nestEggEls.length - 1))] ?? null;
+        hopEgg(leaving, crateEls[c], tone);
+      }
+      const nestLeft = eggsInNest(board, b);
+      if (becameReady) {
+        this.audio.sfx('sparkle');
+        if (!reduce) {
+          const rect = crateEls[c].getBoundingClientRect();
+          this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+        }
+        // Si el nido acaba de vaciarse, la voz de éxito/pista ya lo cuenta.
+        if (nestLeft > 0) this.audio.speakLine('build.crateReady');
+      }
+      if (nestLeft === 0) scheduleAutoCheck();
+    };
+
+    const removeEggAt = (c: number): void => {
+      if (solved) return;
+      const next = removeEgg(board, c);
+      if (next === board) return;
+      board = next;
+      boardVersion += 1;
+      hintEval = null;
+      refresh();
+      this.audio.unlock();
+      this.audio.sfx('pop');
+      if (!reduce) {
+        const returned = eggsInNest(board, b);
+        const targetEgg = nestEggEls[Math.min(returned, nestEggEls.length - 1)] ?? nestEl;
+        hopEgg(crateEls[c], targetEgg, returned % 4, true);
+      }
+      crateAddBtns[c]?.focus({ preventScroll: true });
+    };
+
+    const onUndo = (): void => {
+      if (solved || !canUndo(board)) return;
+      const lastCrate = board.history[board.history.length - 1];
+      board = undoLastEgg(board);
+      boardVersion += 1;
+      hintEval = null;
+      refresh();
+      this.audio.unlock();
+      this.audio.sfx('pop');
+      if (!reduce && lastCrate !== undefined) {
+        const returned = eggsInNest(board, b);
+        const targetEgg = nestEggEls[Math.min(returned, nestEggEls.length - 1)] ?? nestEl;
+        hopEgg(crateEls[lastCrate] ?? null, targetEgg, returned % 4, true);
+      }
+    };
+
+    // ----------------------------------------------------------- montaje
     this.render(card);
     refresh();
-    this.audio.speakLine('build.instruction', { a, b });
+    // Primer reto de la sesión: instrucción de la mecánica nueva (tocar caja /
+    // devolver huevo). Retos siguientes: "Pon N huevos en cada caja".
+    if (engine.buildIndex === 0) this.audio.speakLine('build.howto');
+    else this.audio.speakLine('build.instruction', { a, b });
   }
 
   // -------------------------------------------------------------- Dominar

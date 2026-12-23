@@ -238,7 +238,7 @@ export const es = {
   dragons: dragonCopies,
   steps: {
     ver: 'Mira y cuenta',
-    construir: 'Coloca los huevos',
+    construir: 'Reparte los huevos',
     dominar: '¿Cuánto es?',
     verStep: 'Paso 1 de 3',
     construirStep: 'Paso 2 de 3',
@@ -307,39 +307,51 @@ export const es = {
     oops: '¡Casi! Vamos a intentarlo otra vez.',
   },
   construir: {
-    title: 'Coloca los huevos',
-    eggProgress: (index: number, total: number) => `Huevo ${index} de ${total}`,
-    instruction: (b: number) => (b === 1 ? 'Pon 1 huevo en cada caja' : `Pon ${b} huevos en cada caja`),
+    title: 'Reparte los huevos',
+    eggProgress: (index: number, total: number) => `Reto ${index} de ${total}`,
+    goal: (a: number, b: number) =>
+      `${a} ${a === 1 ? 'caja' : 'cajas'} de ${b} ${b === 1 ? 'huevo' : 'huevos'}`,
+    goalAria: (a: number, b: number) =>
+      `Reparte ${a * b} huevos: ${a} ${a === 1 ? 'caja' : 'cajas'} de ${b} ${b === 1 ? 'huevo' : 'huevos'}`,
+    howto:
+      'Toca una caja para repartir los huevos. Si te pasas, toca un huevo para devolverlo al nido.',
     instructionSpeak: (b: number) =>
       b === 1 ? `Pon ${numberWord(1)} huevo en cada caja` : `Pon ${numberWord(b)} huevos en cada caja`,
-    trayLabel: 'Huevos',
-    trayAriaLabel: 'Coge un huevo y arrástralo hasta una caja',
-    trayHint: 'Arrastra o toca una caja',
+    nestAria: (n: number) =>
+      n === 1 ? 'Nido: queda 1 huevo por repartir' : `Nido: quedan ${n} huevos por repartir`,
+    nestRemaining: (n: number) => (n === 1 ? '1 huevo por repartir' : `${n} huevos por repartir`),
+    nestEmpty: 'Nido vacío',
     crateName: (index: number) => `Caja ${index}`,
     crateAria: (index: number, count: number, perCrate: number) =>
-      `Caja ${index}: ${count} de ${perCrate} huevos. Toca para añadir un huevo`,
-    crateAriaFull: (index: number, count: number, perCrate: number) =>
-      `Caja ${index}: ${count} de ${perCrate} huevos. Toca para añadir otro huevo`,
-    eggAria: (crateIndex: number, eggNumber: number, perCrate: number) =>
-      `Caja ${crateIndex}, huevo ${eggNumber} de ${perCrate}. Toca para quitarlo`,
-    listo: 'Listo',
-    listoAria: 'Listo: comprobar las cajas',
+      `Caja ${index}: ${count} de ${perCrate} huevos. Toca para añadir ${
+        count >= perCrate ? 'otro huevo' : 'un huevo'
+      }`,
+    crateReadyBadge: '¡Lista!',
+    crateCount: (count: number, perCrate: number) => `${count}/${perCrate}`,
+    eggAria: (crateIndex: number, eggNumber: number) =>
+      `Devolver huevo ${eggNumber} de la caja ${crateIndex} al nido`,
+    undo: 'Deshacer',
+    undoAria: 'Deshacer: devolver el último huevo al nido',
     remaining: (n: number) => (n === 1 ? 'Falta 1 huevo' : `Faltan ${n} huevos`),
     over: (n: number) => (n === 1 ? 'Sobra 1 huevo' : `Sobran ${n} huevos`),
     evenHint: (perCrate: number) =>
       perCrate === 1 ? 'Cada caja necesita 1 huevo' : `Cada caja necesita ${perCrate} huevos`,
-    allGood: '¡Listo! Pulsa Listo.',
+    allGood: '¡Listo!',
     hintShort: (index: number, n: number) =>
       n === 1 ? `En la caja ${index} falta 1 huevo.` : `En la caja ${index} faltan ${n} huevos.`,
     hintOver: (index: number, n: number) =>
       n === 1 ? `En la caja ${index} sobra 1 huevo.` : `En la caja ${index} sobran ${n} huevos.`,
     hintEven: (perCrate: number) =>
       perCrate === 1 ? 'Casi: todas las cajas necesitan 1 huevo.' : `Casi: todas las cajas necesitan ${perCrate} huevos.`,
+    hintAnyShort: 'A alguna caja le faltan huevos.',
+    hintAnyOver: 'A alguna caja le sobran huevos.',
+    returnEgg: 'Toca un huevo para devolverlo al nido.',
+    crateReadySay: '¡Caja lista!',
     success: (b: number, a = 3) => `¡Muy bien! ${a} × ${b} = ${a * b}`,
     successSpeak: (b: number, a = 3) =>
       `¡Muy bien! ${cap(numberWord(a))} por ${numberWord(b)} es ${numberWord(a * b)}`,
-    shortBadge: (n: number) => `−${n}`,
-    overBadge: (n: number) => `+${n}`,
+    shortBadge: (n: number) => (n === 1 ? 'falta 1' : `faltan ${n}`),
+    overBadge: (n: number) => (n === 1 ? 'sobra 1' : `sobran ${n}`),
   },
   dominar: {
     title: '¿Cuánto es?',
