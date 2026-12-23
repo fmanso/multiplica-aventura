@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   BOX_MAX,
   BOX_MIN,
+  BUILD_PRODUCT_LIMIT,
   MASTERED_BOX,
   READY_BOX,
   allFacts,
+  buildableFactsForTable,
   factKey,
   factsForTable,
+  isBuildable,
   isMastered,
   isReady,
   isTableMastered,
@@ -110,5 +113,35 @@ describe('preparado, dominado y eclosión', () => {
     expect(isTableMastered(boxOf, 3)).toBe(true);
     boxes.set('3x10', 3);
     expect(isTableMastered(boxOf, 3)).toBe(false);
+  });
+
+  it('preparado y maestría funcionan para cualquier tabla (×2, ×7, ×10)', () => {
+    for (const table of [2, 7, 10]) {
+      const boxes = new Map<string, number>();
+      for (const fact of factsForTable(table)) boxes.set(fact.id, 2);
+      const boxOf = (fact: { id: string }): number => boxes.get(fact.id) ?? 1;
+      expect(isTableReady(boxOf, table)).toBe(true);
+      expect(isTableMastered(boxOf, table)).toBe(false);
+      for (const fact of factsForTable(table)) boxes.set(fact.id, 4);
+      expect(isTableMastered(boxOf, table)).toBe(true);
+      boxes.set(`${table}x5`, 2);
+      expect(isTableMastered(boxOf, table)).toBe(false);
+      expect(isTableReady(boxOf, table)).toBe(true);
+    }
+  });
+
+  it('Construir solo admite hechos con producto ≤ 36', () => {
+    expect(BUILD_PRODUCT_LIMIT).toBe(36);
+    expect(isBuildable(factsForTable(6)[5])).toBe(true); // 6×6 = 36
+    expect(isBuildable(factsForTable(6)[6])).toBe(false); // 6×7 = 42
+    expect(isBuildable(factsForTable(4)[8])).toBe(true); // 4×9 = 36
+    expect(isBuildable(factsForTable(4)[9])).toBe(false); // 4×10 = 40
+    expect(isBuildable(factsForTable(1)[9])).toBe(true); // 1×10 = 10
+    expect(isBuildable(factsForTable(10)[2])).toBe(true); // 10×3 = 30
+    expect(isBuildable(factsForTable(10)[3])).toBe(false); // 10×4 = 40
+    expect(buildableFactsForTable(10)).toHaveLength(3);
+    expect(buildableFactsForTable(1)).toHaveLength(10);
+    expect(buildableFactsForTable(8)).toHaveLength(4);
+    expect(buildableFactsForTable(0)).toEqual([]);
   });
 });

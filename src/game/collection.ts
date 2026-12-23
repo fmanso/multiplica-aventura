@@ -1,13 +1,13 @@
 import { MASTERED_BOX, READY_BOX, factsForTable } from './facts';
 import { boxOf, isHatched, type ProgressState } from './progress';
-import { TABLES_INFO, type TableInfo } from './tables';
+import { RECOMMENDED_ORDER, TABLES_INFO, type TableInfo } from './tables';
 
 /**
- * Derivación pura del estado de la colección (Guardería) a partir del
- * progreso de M1. No modifica el progreso ni el esquema de localStorage.
+ * Derivación pura del estado de la colección (Guardería) y del mapa a partir
+ * del progreso. No modifica el progreso ni el esquema de localStorage.
  */
 
-export type CollectionSlotState = 'hatched' | 'egg' | 'locked';
+export type CollectionSlotState = 'hatched' | 'egg';
 
 export interface CollectionSlot {
   table: number;
@@ -22,9 +22,11 @@ export interface CollectionSlot {
 
 export interface CollectionSummary {
   slots: CollectionSlot[];
-  /** Dragones ya nacidos (solo cuentan las tablas jugables). */
+  /** Dragones ya nacidos (cualquiera de las 10 tablas). */
   hatchedCount: number;
   total: number;
+  /** Primera tabla del orden recomendado aún sin eclosionar; null si ya están los 10. */
+  nextRecommended: number | null;
 }
 
 function deriveSlot(progress: ProgressState, info: TableInfo): CollectionSlot {
@@ -36,18 +38,22 @@ function deriveSlot(progress: ProgressState, info: TableInfo): CollectionSlot {
     if (box >= READY_BOX) ready += 1;
     if (box >= MASTERED_BOX) mastered += 1;
   }
-  let state: CollectionSlotState;
-  if (!info.playable) state = 'locked';
-  else if (isHatched(progress, info.table)) state = 'hatched';
-  else state = 'egg';
   return {
     table: info.table,
     info,
-    state,
+    state: isHatched(progress, info.table) ? 'hatched' : 'egg',
     ready,
     mastered,
     total: facts.length,
   };
+}
+
+/** Primera tabla recomendada que aún no ha eclosionado (o null si ya están las 10). */
+export function nextRecommendedTable(progress: ProgressState): number | null {
+  for (const table of RECOMMENDED_ORDER) {
+    if (!isHatched(progress, table)) return table;
+  }
+  return null;
 }
 
 /** Estado de las diez ranuras de la guardería, en orden ×1..×10. */
@@ -57,6 +63,7 @@ export function deriveCollection(progress: ProgressState): CollectionSummary {
     slots,
     hatchedCount: slots.filter((slot) => slot.state === 'hatched').length,
     total: slots.length,
+    nextRecommended: nextRecommendedTable(progress),
   };
 }
 

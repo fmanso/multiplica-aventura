@@ -13,6 +13,11 @@ export const MASTERED_BOX = 4;
 export const TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const TABLES_MIN = 1;
 export const TABLES_MAX = 10;
+/**
+ * Regla de Construir (M3): solo los hechos con producto ≤ 36 se construyen
+ * huevo a huevo; los mayores pasan directos a Dominar con pistas con dibujo.
+ */
+export const BUILD_PRODUCT_LIMIT = 36;
 
 export interface Fact {
   /** Identificador estable, p. ej. "3x4". */
@@ -83,22 +88,32 @@ export function isMastered(box: number): boolean {
   return clampBox(box) >= MASTERED_BOX;
 }
 
+/** ¿Se puede construir este hecho huevo a huevo (producto ≤ 36)? */
+export function isBuildable(fact: Fact): boolean {
+  return fact.product <= BUILD_PRODUCT_LIMIT;
+}
+
+/** Hechos de una tabla que entran en Construir (a × b ≤ 36), en orden de b. */
+export function buildableFactsForTable(a: number): Fact[] {
+  return factsForTable(a).filter(isBuildable);
+}
+
 /** ¿Están todos los hechos de la tabla en caja >= 2? */
-export function isTableReady(boxOf: (fact: Fact) => number, table = 3): boolean {
+export function isTableReady(boxOf: (fact: Fact) => number, table: number): boolean {
   const facts = factsForTable(table);
   return facts.length > 0 && facts.every((fact) => isReady(boxOf(fact)));
 }
 
 /** Maestría de tabla: todos los hechos en caja >= 4. */
-export function isTableMastered(boxOf: (fact: Fact) => number, table = 3): boolean {
+export function isTableMastered(boxOf: (fact: Fact) => number, table: number): boolean {
   const facts = factsForTable(table);
   return facts.length > 0 && facts.every((fact) => isMastered(boxOf(fact)));
 }
 
-export function countReady(boxOf: (fact: Fact) => number, table = 3): number {
+export function countReady(boxOf: (fact: Fact) => number, table: number): number {
   return factsForTable(table).filter((fact) => isReady(boxOf(fact))).length;
 }
 
-export function countMastered(boxOf: (fact: Fact) => number, table = 3): number {
+export function countMastered(boxOf: (fact: Fact) => number, table: number): number {
   return factsForTable(table).filter((fact) => isMastered(boxOf(fact))).length;
 }

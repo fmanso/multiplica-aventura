@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveCollection, deriveSlotForTable } from './collection';
+import { deriveCollection, deriveSlotForTable, nextRecommendedTable } from './collection';
 import { factsForTable } from './facts';
 import {
   createFreshProgress,
@@ -8,6 +8,7 @@ import {
   recordSession,
   type ProgressState,
 } from './progress';
+import { RECOMMENDED_ORDER } from './tables';
 
 function setAllBoxes(state: ProgressState, table: number, box: number): void {
   for (const fact of factsForTable(table)) {
@@ -15,33 +16,36 @@ function setAllBoxes(state: ProgressState, table: number, box: number): void {
   }
 }
 
-describe('estado de la colección (guardería)', () => {
-  it('con progreso nuevo hay 10 ranuras: ×3 es huevo y las demás están bloqueadas', () => {
+describe('estado de la colección (guardería) — todas las tablas', () => {
+  it('con progreso nuevo hay 10 ranuras, todas huevo (sin bloqueos)', () => {
     const collection = deriveCollection(createFreshProgress());
     expect(collection.slots).toHaveLength(10);
     expect(collection.hatchedCount).toBe(0);
     for (const slot of collection.slots) {
-      if (slot.table === 3) {
-        expect(slot.state).toBe('egg');
-        expect(slot.ready).toBe(0);
-        expect(slot.mastered).toBe(0);
-      } else {
-        expect(slot.state).toBe('locked');
-      }
+      expect(slot.state).toBe('egg');
+      expect(slot.ready).toBe(0);
+      expect(slot.mastered).toBe(0);
       expect(slot.total).toBe(10);
+      expect(slot.info.table).toBe(slot.table);
     }
+    expect(collection.nextRecommended).toBe(2);
   });
 
-  it('×3 pasa de huevo a dragón solo cuando está marcado como nacido', () => {
-    const state = createFreshProgress();
-    setAllBoxes(state, 3, 2);
-    expect(deriveSlotForTable(state, 3)?.state).toBe('egg');
-    expect(deriveSlotForTable(state, 3)?.ready).toBe(10);
+  it('cada tabla pasa de huevo a dragón solo cuando está marcado como nacida', () => {
+    for (let table = 1; table <= 10; table += 1) {
+      const state = createFreshProgress();
+      setAllBoxes(state, table, 2);
+      expect(deriveSlotForTable(state, table)?.state).toBe('egg');
+      expect(deriveSlotForTable(state, table)?.ready).toBe(10);
 
-    markHatched(state, 3);
-    const slot = deriveSlotForTable(state, 3);
-    expect(slot?.state).toBe('hatched');
-    expect(slot?.mastered).toBe(0);
+      markHatched(state, table);
+      const slot = deriveSlotForTable(state, table);
+      expect(slot?.state).toBe('hatched');
+      expect(slot?.mastered).toBe(0);
+      expect(deriveCollection(state).hatchedCount).toBe(1);
+      // las demás siguen siendo huevo
+      expect(deriveCollection(state).slots.filter((s) => s.state === 'hatched')).toHaveLength(1);
+    }
   });
 
   it('cuenta huevos listos (caja >= 2) y dominados (caja >= 4) por separado', () => {
@@ -54,39 +58,52 @@ describe('estado de la colección (guardería)', () => {
     for (let i = 4; i < 7; i += 1) {
       state.facts[facts[i].id] = { box: 5, attempts: 5, correct: 5 };
     }
-    // 0..2 caja 4, 3 caja 2, 4..6 caja 5, 7..9 caja 1 → 7 listos y 6 dominados.
     const slot = deriveSlotForTable(state, 3);
     expect(slot?.ready).toBe(7);
     expect(slot?.mastered).toBe(6);
   });
 
-  it('las tablas que no son ×3 permanecen bloqueadas aunque tengan progreso', () => {
+  it('las tablas distintas de ×3 también muestran su progreso real', () => {
     const state = createFreshProgress();
     setAllBoxes(state, 2, 5);
     markHatched(state, 2);
-    recordSession(state);
+    recordSession(state, 2);
     const collection = deriveCollection(state);
     const slot2 = collection.slots.find((slot) => slot.table === 2);
-    expect(slot2?.state).toBe('locked');
+    expect(slot2?.state).toBe('hatched');
     expect(slot2?.ready).toBe(10);
     expect(slot2?.mastered).toBe(10);
-    expect(collection.hatchedCount).toBe(0);
+    expect(collection.hatchedCount).toBe(1);
+    expect(collection.slots.find((slot) => slot.table === 3)?.state).toBe('egg');
   });
 
-  it('hatchedCount cuenta los dragones nacidos (×3 en M2)', () => {
+  it('siguiente recomendado: primera tabla del orden aún sin eclosionar', () => {
     const state = createFreshProgress();
-    markHatched(state, 3);
-    expect(deriveCollection(state).hatchedCount).toBe(1);
+    expect(RECOMMENDED_ORDER).toEqual([2, 5, 10, 1, 3, 4, 6, 7, 8, 9]);
+    expect(nextRecommendedTable(state)).toBe(2);
+    markHatched(state, 2);
+    expect(nextRecommendedTable(state)).toBe(5);
+    markHatched(state, 5);
+    markHatched(state, 10);
+    expect(nextRecommendedTable(state)).toBe(1);
+    // Eclosionar ×7 (fuera de orden) no cambia el siguiente recomendado.
+    markHatched(state, 7);
+    expect(nextRecommendedTable(state)).toBe(1);
+    for (const table of [1, 3, 4, 6, 8, 9]) markHatched(state, table);
+    expect(nextRecommendedTable(state)).toBeNull();
+    expect(deriveCollection(state).nextRecommended).toBeNull();
+    expect(deriveCollection(state).hatchedCount).toBe(10);
   });
 
   it('derivar la colección no modifica el progreso', () => {
     const state = createFreshProgress();
-    recordAttempt(state, factsForTable(3)[0], 'correct');
-    recordAttempt(state, factsForTable(3)[1], 'correct');
-    recordAttempt(state, factsForTable(3)[1], 'correct');
-    markHatched(state, 3);
+    recordAttempt(state, factsForTable(7)[0], 'correct');
+    recordAttempt(state, factsForTable(7)[1], 'correct');
+    recordAttempt(state, factsForTable(7)[1], 'correct');
+    markHatched(state, 7);
     const snapshot = JSON.stringify(state);
     deriveCollection(state);
+    nextRecommendedTable(state);
     deriveSlotForTable(state, 3);
     deriveSlotForTable(state, 7);
     expect(JSON.stringify(state)).toBe(snapshot);
@@ -101,7 +118,6 @@ describe('estado de la colección (guardería)', () => {
     const collection = deriveCollection(createFreshProgress());
     for (const slot of collection.slots) {
       expect(slot.info.table).toBe(slot.table);
-      expect(slot.info.playable).toBe(slot.table === 3);
     }
   });
 });

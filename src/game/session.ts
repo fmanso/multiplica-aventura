@@ -1,4 +1,5 @@
 import {
+  buildableFactsForTable,
   factsForTable,
   isTableReady,
   type AnswerOutcome,
@@ -10,13 +11,15 @@ import {
   markHatched,
   recordAttempt,
   recordSession,
+  tableProgressOf,
   type ProgressState,
 } from './progress';
 import { selectFact, shuffle } from './selection';
 
-/** La única tabla jugable en M1. */
-export const ACTIVE_TABLE = 3;
+export const TABLES_MIN = 1;
+export const TABLES_MAX = 10;
 export const BUILD_COUNT = 5;
+/** Preguntas de Dominar por sesión (dentro del rango 6–8 del diseño). */
 export const RECALL_COUNT = 7;
 /** Niveles de pista en Dominar: 0 = ninguna, 1 = grupos, 2 = contar, 3 = solución. */
 export const MAX_HINT_LEVEL = 3;
@@ -39,22 +42,32 @@ export interface AnswerFeedback {
 }
 
 export interface FinishResult {
-  /** Todos los hechos de ×3 están en caja >= 2. */
+  /** Tabla de la sesión. */
+  table: number;
+  /** Todos los hechos de la tabla están en caja >= 2. */
   hatchReady: boolean;
-  /** La eclosión ocurre por primera vez en esta sesión. */
+  /** La eclosión de esta tabla ocurre por primera vez en esta sesión. */
   newlyHatched: boolean;
+  /** Sesiones completadas en total. */
   sessions: number;
+  /** Sesiones completadas de esta tabla. */
+  tableSessions: number;
 }
 
 /**
- * Plan de Construir (y Ver): 5 hechos con las cajas más bajas primero.
- * En la primera sesión (sin sesiones completadas) los empates van en orden
- * amigable: 3×1, 3×2, 3×3, 3×4, 3×5. En sesiones posteriores los empates se
- * barajan con el rng inyectado.
+ * Plan de Construir (y Ver): hasta 5 hechos construibles (a × b ≤ 36) de la
+ * tabla, con las cajas más bajas primero. En la primera sesión de la tabla
+ * (sin sesiones completadas) los empates van en orden amigable (a×1, a×2, …);
+ * en sesiones posteriores los empates se barajan con el rng inyectado.
  */
-export function planBuildFacts(progress: ProgressState, rng: () => number = Math.random): Fact[] {
-  const facts = factsForTable(ACTIVE_TABLE);
-  const firstSession = progress.sessions === 0;
+export function planBuildFacts(
+  progress: ProgressState,
+  table: number,
+  rng: () => number = Math.random,
+): Fact[] {
+  const facts = buildableFactsForTable(table);
+  if (facts.length === 0) return [];
+  const firstSession = tableProgressOf(progress, table).sessions === 0;
   const ordered = firstSession ? facts : shuffle(facts, rng);
   return ordered
     .map((fact, index) => ({ fact, index }))
@@ -112,11 +125,13 @@ export function makeOptions(fact: Fact, rng: () => number = Math.random): number
 }
 
 /**
- * Motor de una sesión de ×3: Ver → Construir → Dominar → resumen/eclosión.
+ * Motor de una sesión de cualquier tabla (×1..×10):
+ * Ver → Construir → Dominar → resumen/eclosión.
  * No toca el DOM: la UI lo conduce y guarda `progress` tras cada cambio.
  */
 export class SessionEngine {
   readonly progress: ProgressState;
+  readonly table: number;
   readonly rng: () => number;
   readonly verFacts: Fact[];
   readonly buildFacts: Fact[];
@@ -130,11 +145,19 @@ export class SessionEngine {
   private awaitingNext = false;
   private finished = false;
 
-  constructor(progress: ProgressState, rng: () => number = Math.random) {
+  constructor(progress: ProgressState, table: number, rng: () => number = Math.random) {
+    if (!Number.isInteger(table) || table < TABLES_MIN || table > TABLES_MAX) {
+      throw new Error(`Tabla desconocida: ${table}`);
+    }
     this.progress = progress;
+    this.table = table;
     this.rng = rng;
-    this.buildFacts = planBuildFacts(progress, rng);
+    this.buildFacts = planBuildFacts(progress, table, rng);
     this.verFacts = [...this.buildFacts];
+    if (this.verFacts.length === 0) {
+      this.phase = 'construir';
+      if (this.buildFacts.length === 0) this.startDominar();
+    }
   }
 
   get currentVerFact(): Fact | null {
@@ -175,6 +198,7 @@ export class SessionEngine {
   private enterBuild(): void {
     this.phase = 'construir';
     this.buildIndex = 0;
+    if (this.buildFacts.length === 0) this.startDominar();
   }
 
   /**
@@ -201,7 +225,7 @@ export class SessionEngine {
 
   private pickQuestion(): void {
     const fact = selectFact(
-      factsForTable(ACTIVE_TABLE),
+      factsForTable(this.table),
       (candidate) => boxOf(this.progress, candidate),
       this.lastQuestionId,
       this.rng,
@@ -258,19 +282,20 @@ export class SessionEngine {
     return this.currentFact;
   }
 
-  /** Cierra la sesión: cuenta la sesión y decide si toca eclosión. */
+  /** Cierra la sesión: cuenta la sesión y decide si toca eclosión de esta tabla. */
   finish(): FinishResult {
     if (this.finished && this.finishResult) return this.finishResult;
     this.finished = true;
     this.phase = 'resumen';
-    const sessions = recordSession(this.progress);
-    const hatchReady = isTableReady((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
+    const sessions = recordSession(this.progress, this.table);
+    const tableSessions = tableProgressOf(this.progress, this.table).sessions;
+    const hatchReady = isTableReady((fact) => boxOf(this.progress, fact), this.table);
     let newlyHatched = false;
-    if (hatchReady && !isHatched(this.progress, ACTIVE_TABLE)) {
-      markHatched(this.progress, ACTIVE_TABLE);
+    if (hatchReady && !isHatched(this.progress, this.table)) {
+      markHatched(this.progress, this.table);
       newlyHatched = true;
     }
-    this.finishResult = { hatchReady, newlyHatched, sessions };
+    this.finishResult = { table: this.table, hatchReady, newlyHatched, sessions, tableSessions };
     return this.finishResult;
   }
 

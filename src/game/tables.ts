@@ -4,11 +4,13 @@ import { es } from '../i18n/es';
  * Metadatos de las diez tablas y sus dragones (×1..×10) en un solo lugar.
  * Los textos (nombre, presentación, descripción) viven en `src/i18n/es.ts`;
  * aquí van los colores, la seña de identidad y el patrón del huevo.
- * En M2 solo ×3 es jugable; el resto ya existe como colección bloqueada.
+ * En M3 las diez tablas son jugables desde el principio.
  */
 
 export const TABLE_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-export const PLAYABLE_TABLE = 3;
+
+/** Orden recomendado del mapa (fáciles primero; decisión del owner). */
+export const RECOMMENDED_ORDER = [2, 5, 10, 1, 3, 4, 6, 7, 8, 9] as const;
 
 export type DragonFeature =
   | 'single-horn'
@@ -45,8 +47,6 @@ export interface TableInfo {
   palette: DragonPalette;
   feature: DragonFeature;
   eggPattern: EggPattern;
-  /** Solo ×3 se puede jugar en M2; el resto son huevos dormidos. */
-  playable: boolean;
 }
 
 const PALETTES: Record<number, DragonPalette> = {
@@ -201,12 +201,16 @@ function buildTableInfo(table: number): TableInfo {
     palette: Object.freeze({ ...palette }),
     feature: FEATURES[table],
     eggPattern: EGG_PATTERNS[table],
-    playable: table === PLAYABLE_TABLE,
   });
 }
 
 /** Los diez dragones en orden ×1..×10. */
 export const TABLES_INFO: readonly TableInfo[] = Object.freeze(TABLE_NUMBERS.map(buildTableInfo));
+
+/** Los diez dragones en el orden recomendado del mapa (×2, ×5, ×10, ×1, …). */
+export function tablesInRecommendedOrder(): TableInfo[] {
+  return RECOMMENDED_ORDER.map((table) => tableInfo(table));
+}
 
 /** Metadatos de una tabla (1..10); undefined si está fuera de rango. */
 export function getTableInfo(table: number): TableInfo | undefined {

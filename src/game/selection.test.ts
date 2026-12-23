@@ -156,6 +156,23 @@ describe('selectFact (selección adaptativa)', () => {
     const fact2 = selectFact(table3, () => 1, null, () => -3);
     expect(table3).toContain(fact2);
   });
+
+  it('funciona con cualquier tabla (×1, ×2, ×10): solo devuelve hechos de esa tabla', () => {
+    for (const table of [1, 2, 5, 10]) {
+      const facts = factsForTable(table);
+      const rng = seededRng(100 + table);
+      let lastId: string | null = null;
+      const seen = new Set<string>();
+      for (let i = 0; i < 300; i += 1) {
+        const fact = selectFact(facts, () => 1 + (i % 5), lastId, rng);
+        expect(fact.a).toBe(table);
+        expect(fact.id).not.toBe(lastId);
+        seen.add(fact.id);
+        lastId = fact.id;
+      }
+      expect(seen.size).toBe(10);
+    }
+  });
 });
 
 describe('utilidades de selección', () => {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { es } from '../i18n/es';
 import {
-  PLAYABLE_TABLE,
+  RECOMMENDED_ORDER,
   TABLE_NUMBERS,
   TABLES_INFO,
   getTableInfo,
   hexColor,
   tableInfo,
+  tablesInRecommendedOrder,
 } from './tables';
 
 describe('metadatos de las diez tablas', () => {
@@ -52,10 +53,10 @@ describe('metadatos de las diez tablas', () => {
     for (const info of TABLES_INFO) expect(valid.has(info.eggPattern)).toBe(true);
   });
 
-  it('solo ×3 es jugable en M2 y el resto son huevos dormidos', () => {
-    expect(PLAYABLE_TABLE).toBe(3);
-    const playable = TABLES_INFO.filter((info) => info.playable).map((info) => info.table);
-    expect(playable).toEqual([3]);
+  it('orden recomendado: ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9', () => {
+    expect([...RECOMMENDED_ORDER]).toEqual([2, 5, 10, 1, 3, 4, 6, 7, 8, 9]);
+    expect(tablesInRecommendedOrder().map((info) => info.table)).toEqual([...RECOMMENDED_ORDER]);
+    expect(new Set(tablesInRecommendedOrder()).size).toBe(10);
   });
 
   it('getTableInfo devuelve undefined fuera de rango y tableInfo lanza', () => {
