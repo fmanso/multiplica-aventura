@@ -450,6 +450,18 @@
       "file": "array.9x9.mp3",
       "text": "Nueve filas de nueve columnas: ochenta y uno"
     },
+    "build.crateReady": {
+      "file": "build.crateReady.mp3",
+      "text": "¡Caja lista!"
+    },
+    "build.hintAnyOver": {
+      "file": "build.hintAnyOver.mp3",
+      "text": "A alguna caja le sobran huevos."
+    },
+    "build.hintAnyShort": {
+      "file": "build.hintAnyShort.mp3",
+      "text": "A alguna caja le faltan huevos."
+    },
     "build.hintEven.10x1": {
       "file": "build.hintEven.3x1.mp3",
       "text": "Casi: todas las cajas necesitan 1 huevo."
@@ -1030,6 +1042,10 @@
       "file": "build.hintShort.3.9.mp3",
       "text": "En la caja 3 faltan 9 huevos."
     },
+    "build.howto": {
+      "file": "build.howto.mp3",
+      "text": "Toca una caja para repartir los huevos. Si te pasas, toca un huevo para devolverlo al nido."
+    },
     "build.instruction.10x1": {
       "file": "build.instruction.3x1.mp3",
       "text": "Pon uno huevo en cada caja"
@@ -1429,6 +1445,10 @@
     "build.instruction.9x9": {
       "file": "build.instruction.3x9.mp3",
       "text": "Pon nueve huevos en cada caja"
+    },
+    "build.returnEgg": {
+      "file": "build.returnEgg.mp3",
+      "text": "Toca un huevo para devolverlo al nido."
     },
     "build.success.10x1": {
       "file": "build.success.10x1.mp3",
