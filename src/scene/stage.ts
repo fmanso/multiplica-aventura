@@ -31,6 +31,10 @@ export const HATCH_TIMING = {
 export interface Stage {
   /** Hace saltar el huevo o el dragón (feedback rápido). */
   celebrate(): void;
+  /** Salto alegre del dragón con aleteo (acierto): más energía que `celebrate`. */
+  cheer(): void;
+  /** Saltito comprensivo y cabeceo amable (fallo): nunca se burla. */
+  comfort(): void;
   /** Cambia el encuadre de cámara. */
   setMood(mood: StageMood): void;
   /** Elige la tabla cuyo huevo/dragón vive en el nido (×1..×10). */
@@ -400,6 +404,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     baseX: number;
     baseZ: number;
     baseRot: number;
+    /** Momento (elapsed) del último huevo que cayó en la caja: la hace menearse. */
+    wiggleAt: number;
   }
   const crateRigs: CrateRig[] = [];
   const cratesGroup = new THREE.Group();
@@ -454,6 +460,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       baseX: CRATE_X_LEGACY[c] ?? 0,
       baseZ: CRATE_Z + legacyLane,
       baseRot: c === 0 ? 0.16 : c === 2 ? -0.16 : 0,
+      wiggleAt: -100,
     });
   }
 
@@ -550,6 +557,30 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let dragonModel!: DragonModel;
   let hatchShellModel!: THREE.Group;
 
+  // Luz con el color de la tabla activa: cada dragón tiñe su islita.
+  const baseHemiSky = new THREE.Color(0xfff4e2);
+  const baseHemiGround = new THREE.Color(0xc98f6b);
+  const baseSunColor = new THREE.Color(0xfff0d2);
+  const baseRimColor = new THREE.Color(0xffb9a0);
+  const targetHemiSky = baseHemiSky.clone();
+  const targetHemiGround = baseHemiGround.clone();
+  const targetSunColor = baseSunColor.clone();
+  const targetRimColor = baseRimColor.clone();
+  const lightScratch = new THREE.Color();
+  const applyTableLighting = (snap: boolean): void => {
+    const p = currentInfo.palette;
+    targetHemiSky.copy(baseHemiSky).lerp(lightScratch.setHex(p.bodyLight), 0.34);
+    targetHemiGround.copy(baseHemiGround).lerp(lightScratch.setHex(p.belly), 0.3);
+    targetSunColor.copy(baseSunColor).lerp(lightScratch.setHex(p.accentLight), 0.42);
+    targetRimColor.copy(baseRimColor).lerp(lightScratch.setHex(p.accent), 0.52);
+    if (snap) {
+      hemi.color.copy(targetHemiSky);
+      hemi.groundColor.copy(targetHemiGround);
+      sun.color.copy(targetSunColor);
+      rim.color.copy(targetRimColor);
+    }
+  };
+
   const clearGroup = (group: THREE.Group): void => {
     while (group.children.length > 0) group.remove(group.children[0]);
   };
@@ -566,6 +597,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     eggGroup.add(eggModel.root);
     shellGroup.add(hatchShellModel);
     dragonGroup.add(dragonModel.root);
+    applyTableLighting(true);
   };
   mountNestModels(DEFAULT_TABLE);
 
@@ -800,6 +832,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let lastTime = 0;
   let elapsed = 0;
   let wiggleAt = -100;
+  let cheerAt = -100;
+  let comfortAt = -100;
   let hatchAt = -100;
   let hatched = false;
   let hatchPhase: 'idle' | 'wobble' | 'done' = 'idle';
@@ -847,6 +881,20 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     }
     applyCamera();
 
+    // La luz de la islita se tiñe suavemente con el color de la tabla activa.
+    if (reduceMotion) {
+      hemi.color.copy(targetHemiSky);
+      hemi.groundColor.copy(targetHemiGround);
+      sun.color.copy(targetSunColor);
+      rim.color.copy(targetRimColor);
+    } else {
+      const lightK = 1 - Math.exp(-dt * 2.4);
+      hemi.color.lerp(targetHemiSky, lightK);
+      hemi.groundColor.lerp(targetHemiGround, lightK);
+      sun.color.lerp(targetSunColor, lightK);
+      rim.color.lerp(targetRimColor, lightK);
+    }
+
     // Eclosión: temblor → grietas → ¡pop!
     if (hatchPhase === 'wobble') {
       const sinceHatchStart = elapsed - hatchStartedAt;
@@ -868,6 +916,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       wiggle = Math.sin(sinceWiggle * 17) * decay;
       hop = Math.abs(Math.sin(sinceWiggle * 8.5)) * 0.14 * decay;
     }
+    // Reacciones del dragón: salto alegre con aleteo (acierto) y saltito amable (fallo).
+    const sinceCheer = elapsed - cheerAt;
+    const cheer = !reduceMotion && sinceCheer >= 0 && sinceCheer < 0.95 ? 1 - sinceCheer / 0.95 : 0;
+    const sinceComfort = elapsed - comfortAt;
+    const comfort = !reduceMotion && sinceComfort >= 0 && sinceComfort < 0.85 ? 1 - sinceComfort / 0.85 : 0;
+    const cheerHop = cheer > 0 ? Math.abs(Math.sin(sinceCheer * Math.PI * 2.3)) * 0.34 * cheer : 0;
+    const comfortHop = comfort > 0 ? Math.abs(Math.sin(sinceComfort * Math.PI * 1.5)) * 0.085 * comfort : 0;
     let hatchWobble = 0;
     if (hatchPhase === 'wobble' && !reduceMotion) {
       const since = Math.max(0, elapsed - hatchStartedAt);
@@ -881,7 +936,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         eggGroup.rotation.z = 0.07;
       } else {
         const idleBob = hatchPhase === 'wobble' ? 0 : Math.sin(elapsed * 1.35) * 0.03;
-        eggGroup.position.y = EGG_BASE_Y + idleBob + hop + Math.abs(hatchWobble) * 0.06;
+        eggGroup.position.y = EGG_BASE_Y + idleBob + hop + cheerHop * 0.45 + comfortHop * 0.5 + Math.abs(hatchWobble) * 0.06;
         eggGroup.rotation.z = 0.07 + Math.sin(elapsed * 0.85) * 0.03 + wiggle * 0.17 + hatchWobble * 0.16;
         eggGroup.rotation.x = hatchWobble * 0.08;
       }
@@ -903,20 +958,40 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       }
 
       if (reduceMotion) {
-        dragonModel.body.position.y = hop * 0.6;
+        dragonModel.body.position.y = hop * 0.6 + cheerHop * 0.6;
         dragonModel.body.rotation.z = 0;
+        dragonModel.body.rotation.x = 0;
         dragonModel.wingLeft.rotation.z = 0.35;
         dragonModel.wingRight.rotation.z = -0.35;
         dragonModel.tail.rotation.y = 0;
       } else {
         const breathe = Math.sin(elapsed * 2.1) * 0.025;
-        dragonModel.body.position.y = breathe + hop * 0.7;
-        dragonModel.body.rotation.z = Math.sin(elapsed * 1.2) * 0.04 + wiggle * 0.14;
+        const comfyTilt = comfort > 0 ? Math.sin(sinceComfort * 7.5) * 0.07 * comfort : 0;
+        const cheerTilt = cheer > 0 ? Math.sin(sinceCheer * 15) * 0.07 * cheer : 0;
+        dragonModel.body.position.y = breathe + hop * 0.7 + cheerHop + comfortHop;
+        dragonModel.body.rotation.z = Math.sin(elapsed * 1.2) * 0.04 + wiggle * 0.14 + comfyTilt + cheerTilt;
+        dragonModel.body.rotation.x = comfort > 0 ? Math.sin(sinceComfort * 3.2) * 0.08 * comfort : 0;
         const wingScale = currentInfo.feature === 'big-wings' ? 0.8 : 1;
-        const flap = Math.sin(elapsed * 5.2) * 0.22 * wingScale;
-        dragonModel.wingLeft.rotation.z = -0.25 + flap;
-        dragonModel.wingRight.rotation.z = 0.25 - flap;
-        dragonModel.tail.rotation.y = Math.sin(elapsed * 1.7) * 0.22;
+        const baseFlap = Math.sin(elapsed * 5.2) * 0.22;
+        const cheerFlap = cheer > 0 ? Math.sin(sinceCheer * 34) * 0.34 * cheer : 0;
+        const flap = (baseFlap + cheerFlap) * wingScale;
+        const rest = comfort > 0 ? 0.12 * comfort : 0;
+        dragonModel.wingLeft.rotation.z = -0.25 + rest + flap;
+        dragonModel.wingRight.rotation.z = 0.25 - rest - flap;
+        dragonModel.tail.rotation.y = Math.sin(elapsed * 1.7) * 0.22 + (cheer > 0 ? Math.sin(sinceCheer * 20) * 0.3 * cheer : 0);
+      }
+    }
+
+    // Las cajas se menean un poquito cuando cae un huevo dentro.
+    for (const rig of crateRigs) {
+      const age = elapsed - rig.wiggleAt;
+      if (age >= 0 && age < 0.5 && !reduceMotion) {
+        const decay = 1 - age / 0.5;
+        rig.group.rotation.z = Math.sin(age * 30) * 0.07 * decay;
+        rig.group.position.y = CRATE_BASE_Y + Math.abs(Math.sin(age * 15)) * 0.035 * decay;
+      } else {
+        rig.group.rotation.z = 0;
+        rig.group.position.y = CRATE_BASE_Y;
       }
     }
 
@@ -1059,6 +1134,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         const shouldShow = c < n && i < count;
         if (shouldShow && !crateEgg.visible) {
           crateEgg.userData.popAt = elapsed;
+          rig.wiggleAt = elapsed;
         }
         crateEgg.visible = shouldShow;
       }
@@ -1072,6 +1148,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     celebrate(): void {
       wiggleAt = elapsed;
     },
+    cheer(): void {
+      cheerAt = elapsed;
+      wiggleAt = elapsed;
+      spawnBurst('success');
+    },
+    comfort(): void {
+      comfortAt = elapsed;
+    },
     setMood(next: StageMood): void {
       if (mood === next) return;
       mood = next;
@@ -1083,6 +1167,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       const info = getTableInfo(table);
       if (!info || table === currentInfo.table) return;
       mountNestModels(table);
+      applyTableLighting(reduceMotion);
       if (hatched && hatchPhase === 'done') applyHatchedFinal();
       else applyUnhatched();
     },

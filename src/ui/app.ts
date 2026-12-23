@@ -1,5 +1,5 @@
 import type { AudioController } from '../audio/audio';
-import type { VoiceRequest } from '../audio/voice';
+import { resolveVoiceLine, type VoiceRequest } from '../audio/voice';
 import {
   RECALL_COUNT,
   SessionEngine,
@@ -31,6 +31,15 @@ import {
 } from '../game/progress';
 import { HATCH_TIMING, type Stage, type StageMood } from '../scene/stage';
 import { createShowcase, getDragonPortrait, type Showcase } from '../scene/showcase';
+import {
+  isRachaMoment,
+  nextRacha,
+  verCountKey,
+  verHookKey,
+  verStoryPlan,
+  verTotalKey,
+  verYourTurnKey,
+} from '../game/verStory';
 import { es } from '../i18n/es';
 import { byId, clear, el, prefersReducedMotion, type Child } from './dom';
 import { createIcon } from './icons';
@@ -56,8 +65,12 @@ export interface AppOptions {
 type HintTarget = 'voice' | 'sound' | 'reducedMotion';
 
 const MAX_EGGS_PER_CRATE = 10;
-const VER_GROUPS_LEAD_MS = 360;
 const MAX_VOICE_CRATE_INDEX = 3;
+/** Claves de ánimo rotativas (aciertos) y colores de fila de la cuadrícula. */
+const PRAISE_KEYS = ['praise.correct', 'praise.1', 'praise.2', 'praise.3', 'praise.4'] as const;
+const RACHA_KEYS = ['racha.0', 'racha.1', 'racha.2'] as const;
+const HIGHFIVE_KEYS = ['summary.highfive.0', 'summary.highfive.1'] as const;
+const ARRAY_ROW_COLORS = ['#ffd45c', '#ff9d84', '#6fcabb', '#b79bea', '#ffb347', '#8fd18a', '#f08fb8', '#7fb5ea', '#e8c26a', '#d59a6c'];
 
 function makeEgg(extraClass = '', tone = 0): HTMLSpanElement {
   return el('span', {
@@ -147,6 +160,14 @@ export class App {
   private settingsReturnFocus: HTMLElement | null = null;
   private slotReturnFocus: HTMLElement | null = null;
   private slotShowcase: Showcase | null = null;
+  /** Reproducciones de Ver por hecho (rota variantes del cuento en cada pasada). */
+  private verPlays = new Map<string, number>();
+  private praiseIndex = 0;
+  private retryIndex = 0;
+  private rachaIndex = 0;
+  private highfiveIndex = 0;
+  /** Aciertos seguidos en Dominar (racha de 3). */
+  private correctStreak = 0;
 
   private readonly ui = byId('ui');
   private readonly screenEl = byId('screen');
@@ -253,6 +274,47 @@ export class App {
     } catch {
       // sin 3D
     }
+    this.applyTableTheme(table);
+  }
+
+  /** Pinta variables CSS con la paleta del dragón de la tabla (fondo, acentos, filas). */
+  private applyTableTheme(table: number): void {
+    const info = tableInfo(table);
+    const p = info.palette;
+    const root = document.documentElement.style;
+    root.setProperty('--table-body', hexColor(p.body));
+    root.setProperty('--table-body-light', hexColor(p.bodyLight));
+    root.setProperty('--table-accent', hexColor(p.accent));
+    root.setProperty('--table-accent-light', hexColor(p.accentLight));
+    root.setProperty('--table-belly', hexColor(p.belly));
+    root.setProperty('--table-cheek', hexColor(p.cheek));
+    root.setProperty('--table-egg', hexColor(p.eggShell));
+  }
+
+  /** Retrato del dragón de la tabla (o alternativa CSS si no hay WebGL). */
+  private makeDragonArt(table: number, className: string): HTMLElement {
+    const art = el('span', { class: className, 'aria-hidden': 'true' });
+    const url = getDragonPortrait(table);
+    if (url) art.append(el('img', { class: 'dragon-img', src: url, alt: '', draggable: 'false' }));
+    else art.append(el('span', { class: 'dragon-fallback' }, [createIcon('sparkle', 26)]));
+    return art;
+  }
+
+  /** Duración aproximada (ms) de una tanda de voz según el texto resuelto. */
+  private estimateSpeech(requests: VoiceRequest[]): number {
+    let chars = 0;
+    for (const request of requests) {
+      const line = resolveVoiceLine(request.key, request.params);
+      chars += line?.text.length ?? 26;
+    }
+    return Math.max(1200, Math.min(6500, 520 + chars * 58));
+  }
+
+  /** Reinicia una animación CSS corta en un elemento (pop, cheer…). */
+  private retriggerClass(node: HTMLElement, className: string): void {
+    node.classList.remove(className);
+    void node.offsetWidth;
+    node.classList.add(className);
   }
 
   private render(...children: Child[]): void {
@@ -345,6 +407,19 @@ export class App {
     window.setTimeout(() => layer.remove(), 900);
   }
 
+  /** Momento de racha: destello con texto sobre el panel (3 aciertos seguidos). */
+  private showRachaBurst(card: HTMLElement, streak: number): void {
+    const rect = card.getBoundingClientRect();
+    const flash = el('div', { class: 'racha-burst', role: 'status', 'aria-live': 'polite' }, [
+      el('strong', { class: 'racha-title', text: es.racha.badge }),
+      el('span', { class: 'racha-line', text: es.racha.line(streak) }),
+    ]);
+    flash.style.left = `${rect.left + rect.width / 2}px`;
+    flash.style.top = `${rect.top + Math.min(rect.height * 0.26, 140)}px`;
+    document.body.append(flash);
+    window.setTimeout(() => flash.remove(), 1600);
+  }
+
   /** Reinicia una animación CSS de oscilación suave en un elemento. */
   private wobble(node: HTMLElement): void {
     if (this.reduceMotion()) return;
@@ -420,6 +495,7 @@ export class App {
     this.setStageGroups(null);
     const next = nextRecommendedTable(this.progress);
     if (next !== null) this.activeTable = next;
+    this.audio.setMusic('home', this.activeTable);
     this.syncNest();
     this.updateTopbar();
 
@@ -504,14 +580,23 @@ export class App {
     const collection = deriveCollection(this.progress);
     const next = collection.nextRecommended;
     if (next !== null) this.activeTable = next;
+    this.audio.setMusic('map', this.activeTable);
     this.syncNest();
     this.updateTopbar();
 
-    const cards = RECOMMENDED_ORDER.map((table) => {
+    const cards = RECOMMENDED_ORDER.map((table, index) => {
       const slot = deriveSlotForTable(this.progress, table);
       if (!slot) return null;
-      return this.renderMapCard(slot, table === next);
+      return this.renderMapCard(slot, table === next, index + 1);
     });
+
+    const world = el('div', {
+      class: 'map-grid map-path',
+      role: 'list',
+      'aria-label': es.map.listAria,
+    });
+    world.append(this.makeMapTrail());
+    for (const card of cards) if (card) world.append(card);
 
     const card = el('section', { class: 'card screen-map', 'aria-labelledby': 'map-title' }, [
       el('div', { class: 'card-head' }, [
@@ -523,17 +608,68 @@ export class App {
       ]),
       el('h2', { class: 'card-title', id: 'map-title', text: es.map.title }),
       el('p', { class: 'map-subtitle', text: es.map.subtitle }),
-      el(
-        'div',
-        { class: 'map-grid', role: 'list', 'aria-label': es.map.listAria },
-        cards,
-      ),
+      world,
     ]);
     this.render(card);
     this.announce(es.live.mapOpen);
   }
 
-  private renderMapCard(slot: CollectionSlot, isNext: boolean): HTMLElement {
+  /** Camino ondulado de la isla (SVG procedural): vertical en vertical y en serpiente en horizontal. */
+  private makeMapTrail(): HTMLElement {
+    const wrap = el('div', { class: 'map-trail', 'aria-hidden': 'true' });
+    const ns = 'http://www.w3.org/2000/svg';
+    const makePath = (d: string, className: string): SVGPathElement => {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', className);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      return path;
+    };
+    // Vertical: 5 filas alternando izquierda/derecha (paradas 1–10 en orden recomendado).
+    const portrait = document.createElementNS(ns, 'svg');
+    portrait.setAttribute('viewBox', '0 0 200 1000');
+    portrait.setAttribute('preserveAspectRatio', 'none');
+    portrait.setAttribute('class', 'map-trail-svg map-trail-portrait');
+    const portraitD =
+      'M 44 40 C 44 170, 156 180, 156 300 C 156 420, 44 380, 44 500 C 44 620, 156 580, 156 700 C 156 820, 44 780, 44 900 C 44 940, 52 960, 70 975';
+    portrait.append(
+      makePath(portraitD, 'trail-shadow'),
+      makePath(portraitD, 'trail-main'),
+    );
+    for (const [y, x] of [[100, 44], [100, 156], [300, 156], [300, 44], [500, 44], [500, 156], [700, 156], [700, 44], [900, 44], [900, 156]]) {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
+      dot.setAttribute('r', '8');
+      dot.setAttribute('class', 'trail-dot');
+      portrait.append(dot);
+    }
+    // Horizontal / tableta: 5 arriba + 5 abajo, serpenteando de izquierda a derecha.
+    const wide = document.createElementNS(ns, 'svg');
+    wide.setAttribute('viewBox', '0 0 1000 300');
+    wide.setAttribute('preserveAspectRatio', 'none');
+    wide.setAttribute('class', 'map-trail-svg map-trail-wide');
+    const wideD =
+      'M 60 80 C 170 30, 300 125, 500 78 S 840 30, 945 82 C 990 112, 985 192, 940 218 C 800 268, 650 175, 500 220 S 170 268, 60 215';
+    wide.append(makePath(wideD, 'trail-shadow'), makePath(wideD, 'trail-main'));
+    for (const y of [75, 225]) {
+      for (const x of [100, 300, 500, 700, 900]) {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', String(x));
+        dot.setAttribute('cy', String(y));
+        dot.setAttribute('r', '16');
+        dot.setAttribute('class', 'trail-dot');
+        wide.append(dot);
+      }
+    }
+    wrap.append(portrait, wide);
+    return wrap;
+  }
+
+  private renderMapCard(slot: CollectionSlot, isNext: boolean, stopIndex = 1): HTMLElement {
     const info = slot.info;
     const stateText = slot.state === 'hatched' ? es.map.stateHatched : es.map.stateEgg(slot.ready);
     const masteryText = es.map.mastery(slot.mastered);
@@ -548,9 +684,12 @@ export class App {
 
     if (isNext) {
       btn.append(
-        el('span', { class: 'map-next-badge' }, [
-          createIcon('sparkle', 12),
-          el('span', { text: es.map.recommended }),
+        el('span', { class: 'map-next-badge map-flag', 'aria-hidden': 'true' }, [
+          el('span', { class: 'map-flag-pole' }),
+          el('span', { class: 'map-flag-cloth' }, [
+            createIcon('sparkle', 11),
+            el('span', { text: es.map.flagLabel }),
+          ]),
         ]),
       );
     }
@@ -558,7 +697,7 @@ export class App {
     const top = el('span', { class: 'map-top' }, [
       el('span', { class: 'map-table', text: es.map.tableChip(slot.table) }),
     ]);
-    const art = el('span', { class: 'map-art', 'aria-hidden': 'true' });
+    const art = el('span', { class: `map-art${slot.state === 'hatched' ? ' is-idle' : ''}`, 'aria-hidden': 'true' });
     if (slot.state === 'hatched') {
       const url = getDragonPortrait(slot.table);
       if (url) {
@@ -574,10 +713,19 @@ export class App {
         }),
       );
     }
+    const progress = slot.state === 'hatched' ? slot.mastered : slot.ready;
+    const pedestal = el('span', { class: `map-pedestal is-${slot.state}` }, [
+      art,
+      el(
+        'span',
+        { class: 'map-dots', 'aria-hidden': 'true' },
+        Array.from({ length: slot.total }, (_, index) => el('i', { class: index < progress ? 'is-on' : '' })),
+      ),
+    ]);
 
     btn.append(
       top,
-      art,
+      pedestal,
       el('span', { class: 'map-name', text: info.name }),
       el('span', { class: 'map-state', text: stateText }),
       el('span', { class: 'map-mastery', text: masteryText }),
@@ -587,7 +735,7 @@ export class App {
       this.audio.sfx('tap');
       this.startSession(slot.table);
     });
-    return el('div', { class: 'map-item', role: 'listitem' }, [btn]);
+    return el('div', { class: 'map-item', role: 'listitem', 'data-stop': String(stopIndex) }, [btn]);
   }
 
   // -------------------------------------------------------------- sesión
@@ -595,7 +743,9 @@ export class App {
   startSession(table: number = this.activeTable): void {
     this.activeTable = table;
     this.engine = new SessionEngine(this.progress, table, this.rng);
+    this.correctStreak = 0;
     this.announce(es.live.tableStart(table));
+    this.audio.setMusic('play', table);
     this.showVerFact();
   }
 
@@ -615,24 +765,78 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
+    this.audio.setMusic('play', engine.table);
+
     const a = fact.a;
     const b = fact.b;
     const total = fact.product;
     const reduce = this.reduceMotion();
+    const voiceOn = this.progress.settings.voice;
+    const info = tableInfo(a);
+
+    // Variantes del mini-cuento: cada pasada (avance u "Otra vez") usa otras.
+    const playIndex = this.verPlays.get(fact.id) ?? 0;
+    this.verPlays.set(fact.id, playIndex + 1);
+    const plan = verStoryPlan(a, b, playIndex);
     this.setStageGroups(Array.from({ length: a }, () => 0));
 
-    const equation = el('div', { class: 'fact-big', 'aria-hidden': 'true', text: `${a} × ${b}` });
+    const beatLabel = el('span', { class: 'ver-beat-label', text: es.ver.beatHook });
+    const dots = [0, 1, 2].map((index) =>
+      el('span', { class: `ver-beat-dot${index === 0 ? ' is-active' : ''}`, 'aria-hidden': 'true' }),
+    );
+    const beats = el('div', { class: 'ver-beats', 'aria-hidden': 'true' }, [
+      beatLabel,
+      el('span', { class: 'ver-beat-dots' }, dots),
+    ]);
+
+    const mascot = el('div', { class: 'ver-mascot', 'aria-hidden': 'true' }, [
+      this.makeDragonArt(a, 'ver-mascot-art'),
+    ]);
     const picture = el('div', { class: 'ver-picture' });
+    const turnTitle = el('strong', { class: 'ver-cuenta-title', text: es.ver.yourTurnBadge });
+    const turnHint = el('span', { class: 'ver-cuenta-hint', text: es.ver.yourTurnHint });
+    const turnBadge = el('div', { class: 'ver-cuenta', hidden: true }, [turnTitle, turnHint]);
+    const stageBox = el('div', { class: 'ver-stage' }, [mascot, picture, turnBadge]);
+    const equation = el('div', { class: 'fact-big ver-equation', 'aria-hidden': 'true', text: `${a} × ${b}` });
     const caption = el('p', { class: 'caption', 'aria-live': 'polite' });
-    const nextBtn = this.makeButton('btn-primary', es.common.next, () => {
-      if (phase === 'groups') switchToArray();
-      else advanceFromArray();
-    }, { ariaLabel: es.ver.nextAriaLabel });
-    const skipBtn = this.makeButton('btn-ghost', es.common.skip, () => {
-      engine.skipVer();
-      if (engine.phase === 'construir' && !engine.currentBuildFact) this.showQuestion();
-      else this.showBuildFact();
-    }, { ariaLabel: es.common.skipAriaLabel });
+    const story = el('div', { class: 'ver-story' }, [beats, stageBox, equation, caption]);
+    story.style.setProperty('--table-body', hexColor(info.palette.body));
+    story.style.setProperty('--table-accent', hexColor(info.palette.accent));
+    story.style.setProperty('--table-body-light', hexColor(info.palette.bodyLight));
+
+    const nextBtn = this.makeButton(
+      'btn-primary ver-next-btn',
+      es.common.next,
+      () => {
+        if (phase === 'array') {
+          advanceFromArray();
+        } else {
+          this.clearTimers();
+          this.audio.stopSpeaking();
+          startArray();
+        }
+      },
+      { ariaLabel: es.ver.nextAriaLabel, id: 'ver-next-btn' },
+    );
+    const replayBtn = this.makeButton(
+      'btn-ghost btn-small ver-replay-btn',
+      es.ver.again,
+      () => {
+        this.showVerFact();
+      },
+      { ariaLabel: es.ver.againAria, id: 'ver-replay-btn' },
+    );
+    const skipBtn = this.makeButton(
+      'btn-ghost',
+      es.common.skip,
+      () => {
+        this.audio.stopSpeaking();
+        engine.skipVer();
+        if (engine.phase === 'construir' && !engine.currentBuildFact) this.showQuestion();
+        else this.showBuildFact();
+      },
+      { ariaLabel: es.common.skipAriaLabel, id: 'ver-skip-btn' },
+    );
 
     const card = el('section', { class: 'card screen-ver', 'aria-labelledby': 'ver-title' }, [
       el('div', { class: 'card-head' }, [
@@ -640,114 +844,252 @@ export class App {
         el('span', { class: 'progress-pill', text: es.ver.eggProgress(engine.verIndex + 1, engine.verFacts.length) }),
       ]),
       el('h2', { class: 'card-title', id: 'ver-title', text: es.ver.title }),
-      equation,
-      picture,
-      caption,
-      el('div', { class: 'card-actions' }, [skipBtn, nextBtn]),
+      story,
+      el('div', { class: 'card-actions ver-actions' }, [replayBtn, skipBtn, nextBtn]),
     ]);
-    this.render(card);
 
-    let phase: 'groups' | 'array' = 'groups';
-
+    let phase: 'hook' | 'count' | 'turn' | 'reveal' | 'array' = 'hook';
     let advanced = false;
+    let activeGroups: PictureGroups | null = null;
+
+    const setBeat = (next: typeof phase, activeDot: number, label: string): void => {
+      phase = next;
+      card.dataset.beat = next;
+      beatLabel.textContent = label;
+      dots.forEach((dot, index) => dot.classList.toggle('is-active', index === activeDot));
+    };
+
+    /** Lanza una tanda de voz y sigue cuando termina (o tras `expectedMs` si no hay voz). */
+    const say = (requests: VoiceRequest[], expectedMs: number, done: () => void, leadMs = 120): void => {
+      let fired = false;
+      const fire = (): void => {
+        if (fired) return;
+        fired = true;
+        done();
+      };
+      if (!voiceOn) {
+        this.schedule(expectedMs, fire);
+        return;
+      }
+      this.schedule(expectedMs + 4200, fire);
+      this.audio.speakLines(requests, { onDone: () => this.schedule(leadMs, fire) });
+    };
+
+    const setEquation = (withTotal: boolean, bounce = false): void => {
+      clear(equation);
+      equation.append(el('span', { text: `${a} × ${b}` }));
+      if (withTotal) {
+        equation.append(
+          el('span', { class: 'eq-eq', text: ' = ' }),
+          el('span', { class: 'eq-total', text: String(total) }),
+        );
+      }
+      equation.classList.remove('is-bouncing');
+      if (bounce && !reduce) this.retriggerClass(equation, 'is-bouncing');
+    };
+
     const advanceFromArray = (): void => {
       if (advanced) return;
       advanced = true;
+      this.audio.stopSpeaking();
       const hasMore = engine.advanceVer();
       if (hasMore) this.showVerFact();
       else this.showBuildFact();
     };
 
-    const switchToArray = (): void => {
-      if (phase === 'array') return;
-      phase = 'array';
-      this.clearTimers();
+    // 1) Gancho: el dragón de la tabla presenta el cuadro y las cajas aparecen con ritmo.
+    const startHook = (): void => {
+      setBeat('hook', 0, es.ver.beatHook);
+      clear(picture);
+      const groups = makePictureGroups(a, b, true, false);
+      activeGroups = groups;
+      picture.append(groups.wrap);
+      const crates = Array.from(groups.wrap.querySelectorAll<HTMLElement>('.crate'));
+      crates.forEach((crate) => crate.classList.add('is-waiting'));
+
+      const hookKey = verHookKey(plan.hook);
+      const requests: VoiceRequest[] = [{ key: hookKey, params: { a, b } }];
+      caption.textContent = resolveVoiceLine(hookKey, { a, b })?.text ?? es.ver.groupsLine(b, a);
+      setEquation(false);
+      if (!reduce) this.retriggerClass(mascot, 'is-popping');
+      else mascot.classList.add('is-soft');
+
+      if (reduce) {
+        crates.forEach((crate) => crate.classList.remove('is-waiting'));
+      } else {
+        const gap = Math.max(100, Math.min(260, 1200 / a));
+        const noteEvery = Math.max(1, Math.ceil(a / 6));
+        for (let g = 0; g < a; g += 1) {
+          this.schedule(120 + g * gap, () => {
+            const crate = crates[g];
+            if (!crate) return;
+            crate.classList.remove('is-waiting');
+            this.retriggerClass(crate, 'is-here');
+            if (g % noteEvery === 0) this.audio.sfx('xylo', { step: Math.floor(g / noteEvery), table: a });
+          });
+        }
+      }
+      const spoken = this.estimateSpeech(requests);
+      const expected = voiceOn ? spoken : reduce ? 900 : Math.max(1100, Math.min(spoken, 2500));
+      say(requests, expected, startCount);
+    };
+
+    // 2) Contamos juntos: los huevos caen por grupos con xilófono que sube.
+    const startCount = (): void => {
+      setBeat('count', 1, es.ver.beatCount);
+      const groups = activeGroups ?? makePictureGroups(a, b, true, false);
+      activeGroups = groups;
+      const crates = Array.from(groups.wrap.querySelectorAll<HTMLElement>('.crate'));
+      const countKey = verCountKey(plan.count);
+      const requests: VoiceRequest[] = [{ key: countKey, params: { a, b } }];
+      caption.textContent = resolveVoiceLine(countKey, { a, b })?.text ?? es.ver.groupsLine(b, a);
+      if (!reduce) this.retriggerClass(mascot, 'is-cheering');
       this.audio.stopSpeaking();
+
+      const counts = Array.from({ length: a }, () => 0);
+      const gap = reduce ? 0 : Math.max(120, Math.min(340, 1300 / a));
+      if (reduce) this.audio.sfx('xylo', { step: 0, table: a });
+      for (let g = 0; g < a; g += 1) {
+        const at = 180 + g * gap;
+        this.schedule(at, () => {
+          const col = groups.cols[g];
+          col?.forEach((egg, index) => {
+            egg.style.transitionDelay = reduce ? '0ms' : `${Math.min(110, index * 14)}ms`;
+            egg.classList.remove('is-off');
+          });
+          counts[g] = b;
+          crates[g]?.classList.add('is-filled');
+          if (!reduce) {
+            this.audio.sfx('xylo', { step: g, table: a });
+            if (a * b <= 12) {
+              for (let index = 0; index < b; index += 1) {
+                this.schedule(at + index * 70 + 20, () => this.audio.sfx('xylo', { step: g * b + index, table: a }));
+              }
+            }
+          }
+          this.setStageGroups([...counts]);
+        });
+      }
+      const fillEnd = 180 + a * gap + 420;
+      const spoken = this.estimateSpeech(requests);
+      const expected = voiceOn ? spoken : Math.max(1100, reduce ? 1000 : fillEnd);
+      say(requests, expected, startTurn, 200);
+    };
+
+    // Pausa "¡Cuenta tú!": redoble y turno para que el niño diga el total en voz alta.
+    const startTurn = (): void => {
+      setBeat('turn', 1, es.ver.beatTurn);
+      turnBadge.hidden = false;
+      if (!reduce) this.retriggerClass(turnBadge, 'is-showing');
+      this.audio.sfx('drumroll');
+      if (voiceOn) {
+        const turnKey = verYourTurnKey(plan.count + plan.hook + playIndex);
+        this.audio.speakLine(turnKey);
+      }
+      this.schedule(reduce ? 1500 : 1900, startReveal);
+    };
+
+    // Revelación: pop, confeti y el total en grande.
+    const startReveal = (): void => {
+      setBeat('reveal', 1, es.ver.beatReveal);
+      turnBadge.hidden = true;
+      turnBadge.classList.remove('is-showing');
+      if (activeGroups) {
+        const crates = Array.from(activeGroups.wrap.querySelectorAll<HTMLElement>('.crate'));
+        for (let g = 0; g < a; g += 1) {
+          activeGroups.cols[g]?.forEach((egg, index) => {
+            egg.style.transitionDelay = reduce ? '0ms' : `${Math.min(60, index * 8)}ms`;
+            egg.classList.remove('is-off');
+          });
+          crates[g]?.classList.add('is-filled');
+        }
+        if (!reduce) this.retriggerClass(activeGroups.wrap, 'is-tada');
+      }
+      setEquation(true, !reduce);
+      const totalKey = verTotalKey(plan.total);
+      const requests: VoiceRequest[] = [{ key: totalKey, params: { a, b } }];
+      const totalText = resolveVoiceLine(totalKey, { a, b })?.text ?? es.ver.groupsExclaim(total);
+      clear(caption);
+      caption.append(es.ver.groupsLine(b, a), ' ', el('span', { class: 'exclaim', text: totalText }));
+      if (!reduce) this.retriggerClass(mascot, 'is-cheering');
+      this.audio.sfx('tada');
+      try {
+        this.stage?.cheer();
+      } catch {
+        // sin 3D
+      }
+      if (!reduce) {
+        const rect = picture.getBoundingClientRect();
+        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.5, 28, true);
+      }
+      const spoken = this.estimateSpeech(requests);
+      say(requests, voiceOn ? spoken : reduce ? 900 : 1800, startArray, reduce ? 450 : 550);
+    };
+
+    // 3) La cuadrícula: filas de colores que se encienden fila a fila y total con zoom.
+    const startArray = (): void => {
+      setBeat('array', 2, es.ver.beatArray);
+      clear(picture);
       this.setStageGroups(Array.from({ length: a }, () => b));
       const grid = el('div', {
-        class: 'array-grid',
+        class: 'array-grid ver-array',
         role: 'img',
         'aria-label': es.ver.arrayAria(b, a),
         style: `grid-template-columns: repeat(${b}, auto); --cols: ${b}; --rows: ${a};`,
       });
-      const gridEggs: HTMLElement[] = [];
+      const rowEls: HTMLElement[] = [];
+      const rowEggs: HTMLElement[][] = [];
       for (let row = 0; row < a; row += 1) {
         const rowEl = el('div', { class: 'array-row' });
+        const color = ARRAY_ROW_COLORS[row % ARRAY_ROW_COLORS.length];
+        const eggsRow: HTMLElement[] = [];
         for (let col = 0; col < b; col += 1) {
           const egg = makeEgg('array-egg is-off', col + row);
+          egg.style.setProperty('--row-color', color);
           rowEl.append(egg);
-          gridEggs.push(egg);
+          eggsRow.push(egg);
         }
         grid.append(rowEl);
+        rowEls.push(rowEl);
+        rowEggs.push(eggsRow);
       }
-      clear(picture);
       picture.append(grid);
-      equation.textContent = es.ver.arrayEquation(b, a);
-      equation.setAttribute('aria-hidden', 'true');
       caption.textContent = es.ver.arrayLine(b, a);
+      setEquation(true, false);
+      equation.classList.add('is-array');
+      if (!reduce) this.retriggerClass(equation, 'is-bouncing');
+      if (!reduce) this.retriggerClass(mascot, 'is-cheering');
+
+      const rowGap = Math.max(85, Math.min(200, 1100 / a));
       if (reduce) {
-        gridEggs.forEach((egg) => egg.classList.remove('is-off'));
+        this.audio.sfx('xylo', { step: 0, table: a });
+        for (const eggsRow of rowEggs) {
+          eggsRow.forEach((egg) => {
+            egg.classList.remove('is-off');
+            egg.classList.add('is-row-lit');
+          });
+        }
       } else {
         for (let row = 0; row < a; row += 1) {
-          const rowDelay = 90 + row * Math.max(70, Math.min(150, 700 / a));
-          this.schedule(rowDelay, () => {
-            for (let col = 0; col < b; col += 1) {
-              gridEggs[row * b + col]?.classList.remove('is-off');
-            }
+          const at = 170 + row * rowGap;
+          this.schedule(at, () => {
+            rowEggs[row].forEach((egg) => {
+              egg.classList.remove('is-off');
+              egg.classList.add('is-row-lit');
+            });
+            rowEls[row]?.classList.add('is-lit');
+            this.audio.sfx('xylo', { step: row + 3, table: a });
           });
         }
       }
-      const voiceOn = this.progress.settings.voice;
-      const requestAdvance = (): void => {
-        if (phase !== 'array') return;
-        this.schedule(voiceOn ? 700 : 1200, advanceFromArray);
-      };
-      this.audio.speakLine('array', { a, b }, { onDone: requestAdvance });
-      this.schedule(voiceOn ? 7000 : 1800, advanceFromArray);
+      const requests: VoiceRequest[] = [{ key: 'array', params: { a, b } }];
+      const spoken = this.estimateSpeech(requests);
+      const expected = voiceOn ? spoken : Math.max(1600, reduce ? 1400 : 170 + a * rowGap + 1300);
+      say(requests, expected, advanceFromArray, reduce ? 900 : 1300);
     };
 
-    // Fase 1: los `a` grupos se van llenando por grupos, con ritmo rápido.
-    const groups = makePictureGroups(a, b, true, false);
-    picture.append(groups.wrap);
-    caption.textContent = es.ver.groupsLine(b, a);
-    this.audio.speakLine('groups', { a, b });
-
-    const counts = Array.from({ length: a }, () => 0);
-    const groupStep = reduce ? 0 : Math.max(110, Math.min(240, 850 / a));
-    if (reduce) {
-      groups.eggs.forEach((egg) => egg.classList.remove('is-off'));
-      counts.fill(b);
-      this.setStageGroups([...counts]);
-    } else {
-      for (let g = 0; g < a; g += 1) {
-        const delay = VER_GROUPS_LEAD_MS + g * groupStep;
-        this.schedule(delay, () => {
-          groups.cols[g].forEach((egg, i) => {
-            egg.style.transitionDelay = `${Math.min(120, i * 16)}ms`;
-            egg.classList.remove('is-off');
-          });
-          counts[g] = b;
-          this.audio.sfx('plop');
-          this.setStageGroups([...counts]);
-        });
-      }
-    }
-    const groupsDoneAt = reduce ? 350 : VER_GROUPS_LEAD_MS + a * groupStep + 420;
-    this.schedule(groupsDoneAt, () => {
-      clear(caption);
-      caption.append(
-        es.ver.groupsLine(b, a),
-        ' ',
-        el('span', { class: 'exclaim', text: es.ver.groupsExclaim(total) }),
-      );
-      const voiceOn = this.progress.settings.voice;
-      const requestSwitch = (): void => {
-        if (phase !== 'groups') return;
-        this.schedule(voiceOn ? 300 : 700, switchToArray);
-      };
-      this.audio.speakLine('exclaim', { a, b }, { interrupt: false, onDone: requestSwitch });
-      this.schedule(voiceOn ? 5500 : 1200, requestSwitch);
-    });
+    this.render(card);
+    startHook();
   }
 
   // ------------------------------------------------------------ Construir
@@ -766,6 +1108,7 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
+    this.audio.setMusic('play', engine.table);
 
     const a = fact.a;
     const b = fact.b;
@@ -985,8 +1328,7 @@ export class App {
         card.classList.add('is-solved');
         this.audio.sfx('chime');
         try {
-          this.stage?.celebrate();
-          this.stage?.burst('success');
+          this.stage?.cheer();
         } catch {
           // sin 3D
         }
@@ -1026,6 +1368,11 @@ export class App {
       feedback.className = 'build-feedback is-warn';
       this.wobble(feedback);
       this.audio.sfx('retry');
+      try {
+        this.stage?.comfort();
+      } catch {
+        // sin 3D
+      }
       // Las pistas habladas por caja existen para las cajas 1–3; en cajas más
       // lejanas la pista es visual (y, si hace falta, se dice la regla general).
       const crateHints: VoiceRequest[] = [];
@@ -1041,7 +1388,7 @@ export class App {
         allDiffer || crateHints.length === 0
           ? [{ key: 'build.hintEven', params: { a, b } }]
           : crateHints.slice(0, 3);
-      this.audio.speakLines(requests);
+      this.audio.speakLines([{ key: 'dragon.oops' }, ...requests]);
     };
 
     const card = el('section', { class: 'card screen-construir', 'aria-labelledby': 'construir-title' }, [
@@ -1081,6 +1428,7 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.syncNest();
+    this.audio.setMusic('play', engine.table);
     this.setStageGroups(null);
 
     const a = fact.a;
@@ -1136,7 +1484,11 @@ export class App {
       this.audio.stopSpeaking();
       clear(hintArea);
       if (level <= 0) return;
-      const lead: VoiceRequest[] = withRetry ? [{ key: 'retry.tryAgain' }] : [];
+      const retryKey = this.retryIndex % 2 === 0 ? 'retry.tryAgain' : 'retry.1';
+      if (withRetry) this.retryIndex += 1;
+      const lead: VoiceRequest[] = withRetry
+        ? [{ key: retryKey }, ...(level >= 2 ? [{ key: 'dragon.oops' as const }] : [])]
+        : [];
 
       if (level === 1) {
         const groups = makePictureGroups(a, b, false, true);
@@ -1195,10 +1547,12 @@ export class App {
       if (result.correct) {
         locked = true;
         this.audio.stopSpeaking();
+        const previousStreak = this.correctStreak;
+        this.correctStreak = nextRacha(previousStreak, true);
+        const racha = isRachaMoment(previousStreak, true);
         this.audio.sfx('chime');
         try {
-          this.stage?.celebrate();
-          this.stage?.burst('success');
+          this.stage?.cheer();
         } catch {
           // sin 3D
         }
@@ -1208,18 +1562,33 @@ export class App {
         btn.classList.add('is-correct');
         btn.classList.remove('is-hint-correct', 'is-dimmed');
         const rect = btn.getBoundingClientRect();
-        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, racha ? 22 : 12, racha);
         feedback.textContent = es.dominar.correct;
         feedback.className = 'dominate-feedback is-correct';
-        this.audio.speakLine('praise.correct');
+        let delay = 1150;
+        if (racha) {
+          delay = 1700;
+          this.audio.sfx('racha');
+          const rachaKey = RACHA_KEYS[this.rachaIndex % RACHA_KEYS.length];
+          this.rachaIndex += 1;
+          feedback.textContent = es.racha.line(this.correctStreak);
+          this.showRachaBurst(card, this.correctStreak);
+          this.announce(es.racha.aria(this.correctStreak));
+          this.audio.speakLine(rachaKey);
+        } else {
+          const praiseKey = PRAISE_KEYS[this.praiseIndex % PRAISE_KEYS.length];
+          this.praiseIndex += 1;
+          this.audio.speakLine(praiseKey);
+        }
         this.resetTimers();
-        this.schedule(1150, () => {
+        this.schedule(delay, () => {
           const next = engine.nextQuestion();
           if (next) this.showQuestion();
           else this.finishSession();
         });
         return;
       }
+      this.correctStreak = 0;
       btn.disabled = true;
       btn.classList.remove('is-hint-correct');
       btn.classList.add('is-dimmed');
@@ -1227,6 +1596,11 @@ export class App {
       feedback.className = 'dominate-feedback is-retry';
       this.wobble(feedback);
       this.audio.sfx('retry');
+      try {
+        this.stage?.comfort();
+      } catch {
+        // sin 3D
+      }
       renderHint(result.hintLevel, true);
     };
 
@@ -1286,6 +1660,7 @@ export class App {
     this.updateTopbar();
     this.setStageMood('hatch');
     this.setStageGroups(null);
+    this.audio.setMusic('off');
     const table = this.activeTable;
     const info = tableInfo(table);
     const reduce = this.reduceMotion();
@@ -1308,7 +1683,20 @@ export class App {
       text: es.hatch.heading(info.name),
     });
     const body = el('p', { class: 'hatch-body', text: es.hatch.body(info.name, info.nickname) });
-    const heading = el('div', { class: 'hatch-heading', hidden: true }, [badge, title, body]);
+    const cardReward = el('div', { class: 'hatch-card', 'aria-label': es.hatch.cardTitle(info.name) }, [
+      el('div', { class: 'hatch-card-art' }, [this.makeDragonArt(table, 'hatch-card-dragon')]),
+      el('div', { class: 'hatch-card-copy' }, [
+        el('span', { class: 'hatch-card-badge' }, [
+          createIcon('sparkle', 14),
+          el('span', { text: es.hatch.cardBadge }),
+        ]),
+        el('strong', { class: 'hatch-card-name', text: es.hatch.cardTitle(info.name) }),
+        el('span', { class: 'hatch-card-power-label', text: es.hatch.cardPowerLabel }),
+        el('span', { class: 'hatch-card-power', text: info.power }),
+        el('span', { class: 'hatch-card-hint', text: es.hatch.cardHint }),
+      ]),
+    ]);
+    const heading = el('div', { class: 'hatch-heading', hidden: true }, [badge, title, body, cardReward]);
     const waiting = el('p', { class: 'hatch-waiting', text: es.hatch.waiting });
     const toNursery = this.makeButton('btn-primary', es.hatch.toNursery, () => this.showNursery(), {
       id: 'hatch-nursery',
@@ -1358,7 +1746,10 @@ export class App {
       actions.hidden = false;
       if (withSound) {
         this.audio.sfx('hatch');
-        this.audio.speakLine('hatch', { table });
+        this.audio.speakLines([
+          { key: 'hatch', params: { table } },
+          { key: 'hatch.card' },
+        ]);
       }
       const rect = card.getBoundingClientRect();
       this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 26, true);
@@ -1403,18 +1794,37 @@ export class App {
 
     const table = this.activeTable;
     const info = tableInfo(table);
+    this.audio.setMusic('home', table);
     const ready = countReady((fact) => boxOf(this.progress, fact), table);
     const mastered = countMastered((fact) => boxOf(this.progress, fact), table);
     const hatched = isHatched(this.progress, table);
     const next = nextRecommendedTable(this.progress);
 
+    const highfiveIndex = this.highfiveIndex % HIGHFIVE_KEYS.length;
+    this.highfiveIndex += 1;
+    const highfiveKey = HIGHFIVE_KEYS[highfiveIndex];
+
     this.audio.sfx('complete');
-    this.audio.speakLine('summary.complete');
+    this.schedule(650, () => this.audio.sfx('highfive'));
+    this.audio.speakLines([{ key: highfiveKey }, { key: 'summary.complete' }]);
     try {
       this.stage?.burst('sparkle');
     } catch {
       // sin 3D
     }
+    if (!this.reduceMotion()) {
+      const wide = window.innerWidth;
+      this.spawnDomBurst(wide * 0.5, window.innerHeight * 0.32, 26, true);
+    }
+
+    const highfive = el('div', { class: 'summary-highfive', role: 'img', 'aria-label': es.resumen.highfiveAria(info.name) }, [
+      this.makeDragonArt(table, 'highfive-dragon'),
+      el('div', { class: 'highfive-bubble' }, [
+        el('strong', { class: 'highfive-title', text: es.resumen.highfiveTitle }),
+        el('span', { class: 'highfive-line', text: es.resumen.highfive[highfiveIndex] }),
+      ]),
+      el('span', { class: 'highfive-hand', 'aria-hidden': 'true' }, [createIcon('sparkle', 22)]),
+    ]);
 
     let primary: HTMLButtonElement;
     if (next !== null && next !== table) {
@@ -1443,6 +1853,7 @@ export class App {
     const card = el('section', { class: 'card screen-resumen', 'aria-labelledby': 'resumen-title' }, [
       el('span', { class: 'summary-badge', 'aria-hidden': 'true' }, [createIcon('sparkle', 22)]),
       el('h2', { class: 'card-title', id: 'resumen-title', text: es.resumen.title }),
+      highfive,
       el('p', { class: 'summary-table', text: es.resumen.tableDone(table, info.name) }),
       el('p', { class: 'hatch-body', text: es.resumen.body }),
       el('div', { class: 'stat-row' }, [
@@ -1464,6 +1875,7 @@ export class App {
     this.updateTopbar();
     this.setStageMood('play');
     this.setStageGroups(null);
+    this.audio.setMusic('home', this.activeTable);
     this.syncNest();
 
     const collection = deriveCollection(this.progress);
@@ -1564,10 +1976,11 @@ export class App {
     if (slot.state === 'hatched') {
       const url = getDragonPortrait(slot.table);
       if (url) {
-        art.append(el('img', { class: 'slot-dragon', src: url, alt: '', draggable: 'false' }));
+        art.append(el('img', { class: 'slot-dragon is-idle', src: url, alt: '', draggable: 'false' }));
       } else {
         art.append(el('span', { class: 'slot-dragon-fallback' }, [createIcon('sparkle', 30)]));
       }
+      art.append(el('span', { class: 'slot-sticker' }, [createIcon('sparkle', 12)]));
       art.append(
         this.makeRing(
           slot.mastered,
@@ -1601,6 +2014,7 @@ export class App {
       top,
       art,
       el('span', { class: 'slot-name', text: slot.info.name }),
+      el('span', { class: `slot-power${slot.state === 'hatched' ? '' : ' is-hidden'}`, text: slot.info.power }),
       el('span', { class: 'slot-state', text: stateLine }),
     );
     btn.addEventListener('click', () => {
@@ -1694,6 +2108,22 @@ export class App {
     const copy = el('div', { class: 'slot-copy' }, [
       el('p', { class: 'slot-nickname', text: slot.info.nickname }),
       el('p', { class: 'slot-description', text: slot.info.description }),
+    ]);
+
+    // Carta coleccionable del dragón: nombre + poder de su tabla.
+    const dragonCard = el('div', { class: `dragon-card-panel is-${slot.state}`, 'aria-label': es.nursery.cardAria(slot.info.name) }, [
+      el('div', { class: 'dragon-card-head' }, [
+        el('span', { class: 'dragon-card-badge' }, [
+          createIcon('sparkle', 14),
+          el('span', { text: slot.state === 'hatched' ? es.nursery.cardBadge : es.nursery.cardLabel }),
+        ]),
+        el('span', { class: 'dragon-card-table', text: es.nursery.slotTable(slot.table) }),
+      ]),
+      el('div', { class: 'dragon-card-body' }, [
+        el('strong', { class: 'dragon-card-name', text: slot.info.name }),
+        el('span', { class: 'dragon-card-power-label', text: es.nursery.powerLabel }),
+        el('span', { class: 'dragon-card-power', text: slot.info.power }),
+      ]),
     ]);
 
     const statusRow = el('div', { class: 'slot-status' });
@@ -1790,6 +2220,7 @@ export class App {
       head,
       stageBox,
       copy,
+      dragonCard,
       statusRow,
       el('div', { class: 'slot-actions' }, [playBtn, tableBtn]),
       tablePanel,
@@ -1845,6 +2276,7 @@ export class App {
     this.settingsReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.ui.toggleAttribute('inert', true);
     this.ui.setAttribute('aria-hidden', 'true');
+    this.audio.setMusicPaused(true);
     this.renderSettings('voice-switch');
     this.announce(es.live.settingsOpen);
   }
@@ -1852,6 +2284,7 @@ export class App {
   private closeSettings(announce = true): void {
     if (!this.modalOpen || this.modalKind !== 'settings') return;
     this.audio.stopSpeaking();
+    this.audio.setMusicPaused(false);
     this.modalOpen = false;
     this.modalKind = null;
     this.resetConfirmOpen = false;
@@ -1925,7 +2358,14 @@ export class App {
       if (!this.progress.settings.voice) return;
       this.audio.unlock();
       this.audio.sfx('tap');
-      this.audio.speakLine('settings.preview');
+      this.audio.stopSpeaking();
+      this.audio.setMusicPaused(true);
+      this.audio.speakLine('settings.preview', undefined, {
+        onDone: () => {
+          if (this.modalOpen && this.modalKind === 'settings') this.audio.setMusicPaused(true);
+          else this.audio.setMusicPaused(false);
+        },
+      });
     });
 
     modal.append(
