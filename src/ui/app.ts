@@ -567,9 +567,19 @@ export class App {
         ' ',
         el('span', { class: 'exclaim', text: es.ver.groupsExclaim(total) }),
       );
-      // Se encola tras “Tres grupos de…” para que no se pisen.
-      this.audio.speakLine('exclaim', { a: ACTIVE_TABLE, b }, { interrupt: false });
-      this.schedule(950, switchToArray);
+      // “Tres grupos de…” y “¡Doce!” se encolan sin pisarse; pasamos al array
+      // cuando termina la voz, con una red de seguridad por si está apagada.
+      const voiceOn = this.progress.settings.voice;
+      const requestSwitch = (): void => {
+        if (phase !== 'groups') return;
+        this.schedule(voiceOn ? 350 : 950, switchToArray);
+      };
+      this.audio.speakLine(
+        'exclaim',
+        { a: ACTIVE_TABLE, b },
+        { interrupt: false, onDone: requestSwitch },
+      );
+      this.schedule(voiceOn ? 5000 : 1500, requestSwitch);
     });
   }
 

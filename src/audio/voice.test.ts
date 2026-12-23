@@ -15,7 +15,13 @@ import {
   voiceManifestUrl,
   type VoiceKey,
 } from './voice';
-import { buildCatalog, synthesizeSpeech } from '../../scripts/generate-voice.mjs';
+import {
+  DEFAULT_PROVIDER,
+  DEFAULT_VOICE,
+  EDGE_STYLES,
+  buildCatalog,
+  synthesizeSpeech,
+} from '../../scripts/generate-voice.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PUBLIC_VOICE_DIR = join(ROOT, 'public', 'voice', 'es');
@@ -195,7 +201,7 @@ describe('catálogo del generador y runtime coinciden', () => {
       for (const entry of catalog) {
         expect(keys.has(entry.key)).toBe(false);
         keys.add(entry.key);
-        expect(entry.file).toBe(`${entry.key}.mp3`);
+        expect(entry.file).toMatch(/^[A-Za-z0-9._-]+\.mp3$/);
         const resolved = resolveVoiceLine(entry.base as VoiceKey, entry.params);
         expect(resolved, entry.key).not.toBeNull();
         expect(resolved?.key).toBe(entry.key);
@@ -203,6 +209,38 @@ describe('catálogo del generador y runtime coinciden', () => {
         expect(entry.text.length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('textos idénticos comparten mp3 (deduplicación) sin mezclar textos distintos', () => {
+    expect(new Set(defaultCatalog.map((entry: { file: string }) => entry.file)).size).toBe(151);
+    const texts = new Set(allCatalog.map((entry: { text: string }) => entry.text));
+    const files = new Set(allCatalog.map((entry: { file: string }) => entry.file));
+    expect(files.size).toBe(texts.size);
+    expect(files.size).toBeLessThan(allCatalog.length);
+    const fileByText = new Map<string, string>();
+    for (const entry of allCatalog) {
+      const previous = fileByText.get(entry.text);
+      if (previous) expect(entry.file).toBe(previous);
+      else fileByText.set(entry.text, entry.file);
+    }
+    const fileOf = (key: string) => allCatalog.find((entry: { key: string }) => entry.key === key)?.file;
+    // El ×3 es la clave canónica cuando el texto coincide con otra tabla.
+    expect(fileOf('exclaim.3x4')).toBe('exclaim.3x4.mp3');
+    expect(fileOf('exclaim.4x3')).toBe('exclaim.3x4.mp3');
+    expect(fileOf('build.instruction.3x4')).toBe('build.instruction.3x4.mp3');
+    expect(fileOf('build.instruction.7x4')).toBe('build.instruction.3x4.mp3');
+    expect(fileOf('hint.count.3x4')).toBe('hint.count.3x4.mp3');
+    expect(fileOf('hint.count.6x8')).toBe(fileOf('hint.count.8x6'));
+  });
+
+  it('edge-tts es el proveedor por defecto con Elvira y estilos suaves/vivos', () => {
+    expect(DEFAULT_PROVIDER).toBe('edge');
+    expect(DEFAULT_VOICE).toBe('es-ES-ElviraNeural');
+    expect(EDGE_STYLES.narrator.rate).toBe('-4%');
+    expect(EDGE_STYLES.narrator.pitch).toBe('+4Hz');
+    expect(EDGE_STYLES.celebrate.rate).toBe('+6%');
+    expect(EDGE_STYLES.celebrate.pitch).toBe('+10Hz');
+    expect(EDGE_STYLES.gentle.rate).toBe('-6%');
   });
 
   it('--all-tables añade ×1..×10 (question/groups incluidas) y todos los dragones', () => {
@@ -489,6 +527,36 @@ describe('reproductor de voz: clips, cola, cancelación y fallback', () => {
     expect(fetchImpl).toHaveBeenCalledWith('/multiplica-aventura/voice/es/praise.correct.mp3');
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(fallback).not.toHaveBeenCalled();
+    player.dispose();
+  });
+
+  it('onDone avisa al terminar la tanda y no se dispara si se cancela antes', async () => {
+    const calls: string[] = [];
+    let resolvers: Array<() => void> = [];
+    let doneCount = 0;
+    const player = createVoicePlayer({
+      base: '/',
+      fetchImpl: vi.fn(async () => jsonResponse({ version: 1, clips: {} })) as unknown as typeof fetch,
+      fallbackSpeak: (text: string) => {
+        calls.push(text);
+        return new Promise<void>((resolve) => resolvers.push(resolve));
+      },
+      fallbackStop: vi.fn(),
+    });
+    player.speakLine('question', { a: 3, b: 4 }, { onDone: () => { doneCount += 1; } });
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    expect(doneCount).toBe(0);
+    resolvers[0]();
+    await vi.waitFor(() => expect(doneCount).toBe(1));
+
+    calls.length = 0;
+    resolvers = [];
+    player.speakLine('praise.correct', undefined, { onDone: () => { doneCount += 1; } });
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    player.speakLine('retry.tryAgain');
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    expect(doneCount).toBe(1);
+    resolvers[resolvers.length - 1]?.();
     player.dispose();
   });
 

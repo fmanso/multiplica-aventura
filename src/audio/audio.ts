@@ -340,6 +340,19 @@ export function createAudio(initial: AudioPrefs): AudioController {
     stopFallback();
   };
 
+  /** Con la voz apagada la UI sigue avanzando: avisamos del final sin sonar. */
+  const finishWithoutVoice = (options?: VoiceSpeakOptions): void => {
+    if (!options?.onDone) return;
+    const done = options.onDone;
+    setTimeout(() => {
+      try {
+        done();
+      } catch {
+        // nada
+      }
+    }, 0);
+  };
+
   return {
     unlock,
     setPrefs(next: AudioPrefs): void {
@@ -348,11 +361,17 @@ export function createAudio(initial: AudioPrefs): AudioController {
     },
     sfx,
     speakLine(key: VoiceKey, params?: VoiceParams, options?: VoiceSpeakOptions): void {
-      if (!prefs.voice) return;
+      if (!prefs.voice) {
+        finishWithoutVoice(options);
+        return;
+      }
       voicePlayer.speakLine(key, params, options);
     },
     speakLines(requests: VoiceRequest[], options?: VoiceSpeakOptions): void {
-      if (!prefs.voice) return;
+      if (!prefs.voice) {
+        finishWithoutVoice(options);
+        return;
+      }
       voicePlayer.speakLines(requests, options);
     },
     stopSpeaking,

@@ -15,13 +15,39 @@ export interface VoiceManifestJson {
   clips: Record<string, { file: string; text: string }>;
 }
 
+export interface EdgeStyleSettings {
+  rate: string;
+  pitch: string;
+  volume: string;
+}
+
 export const VOICE_MANIFEST_VERSION: number;
+export const DEFAULT_PROVIDER: 'edge' | 'azure';
 export const DEFAULT_VOICE: string;
+export const DEFAULT_AZURE_VOICE: string;
 export const DEFAULT_DEPLOYMENT: string;
+export const EDGE_TTS_VERSION: string;
+export const EDGE_MP3_BITRATE: string;
 export const SAMPLE_VOICES: string[];
+export const EDGE_STYLES: Record<'narrator' | 'celebrate' | 'gentle', EdgeStyleSettings>;
 export const VOICE_INSTRUCTIONS: Record<'narrator' | 'celebrate' | 'gentle', string>;
 
 export function buildCatalog(options?: { allTables?: boolean }): CatalogEntry[];
+export function transcodeMp3(input: Buffer, bitrate?: string): Promise<Buffer>;
+export function hasFfmpeg(): boolean;
+
+export function createEdgeWorker(options?: Record<string, unknown>): Promise<{
+  synthesize(options: {
+    text: string;
+    voice: string;
+    rate?: string;
+    pitch?: string;
+    volume?: string;
+  }): Promise<Buffer>;
+  ready(): Promise<void>;
+  close(): Promise<void>;
+  getVersion(): string | null;
+}>;
 
 export function synthesizeSpeech(options: {
   text: string;

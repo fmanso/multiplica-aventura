@@ -85,6 +85,13 @@ export interface VoiceManifest {
 export interface VoiceSpeakOptions {
   /** false = se encola detrás de la línea actual en vez de interrumpirla. */
   interrupt?: boolean;
+  /** Se llama cuando termina esta tanda de líneas (no si se cancela con stop). */
+  onDone?: () => void;
+}
+
+interface QueueItem {
+  line: ResolvedVoiceLine | null;
+  onDone?: () => void;
 }
 
 function isIntIn(value: unknown, min: number, max: number): value is number {
@@ -274,7 +281,7 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
 
   let manifestPromise: Promise<VoiceManifest | null> | null = null;
   const bufferCache = new Map<string, Promise<AudioBuffer | null>>();
-  const queue: ResolvedVoiceLine[] = [];
+  const queue: QueueItem[] = [];
   let processing = false;
   let generation = 0;
   let activeStop: (() => void) | null = null;
@@ -494,10 +501,20 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
     try {
       while (queue.length > 0) {
         const token = generation;
-        const line = queue.shift();
-        if (!line) continue;
+        const item = queue.shift();
+        if (!item) continue;
+        if (!item.line) {
+          if (token === generation && item.onDone) {
+            try {
+              item.onDone();
+            } catch {
+              // un callback de UI nunca rompe la voz
+            }
+          }
+          continue;
+        }
         try {
-          await playOne(line, token);
+          await playOne(item.line, token);
         } catch {
           // la voz nunca rompe la partida
         }
@@ -531,8 +548,9 @@ export function createVoicePlayer(deps: VoicePlayerDeps): VoicePlayer {
     if (options.interrupt !== false) stop();
     for (const request of requests) {
       const resolved = resolveVoiceLine(request.key, request.params);
-      if (resolved) queue.push(resolved);
+      if (resolved) queue.push({ line: resolved });
     }
+    if (options.onDone) queue.push({ line: null, onDone: options.onDone });
     if (queue.length > 0) void pump();
   };
 
