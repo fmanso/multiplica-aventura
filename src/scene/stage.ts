@@ -1,9 +1,18 @@
 import * as THREE from 'three';
+import { getTableInfo, tableInfo, type TableInfo } from '../game/tables';
+import {
+  ModelKit,
+  buildDragon,
+  buildEgg,
+  buildHatchShell,
+  type DragonModel,
+  type EggModel,
+} from './dragonModel';
 
 /**
  * Escenario 3D procedural de Multiplica Aventura (sin texturas ni modelos externos):
- * islita cálida, nido con huevo o dragón recién nacido, tres cajas con huevos,
- * polen flotante, partículas de éxito y cámara que se adapta a cada pantalla.
+ * islita cálida con nido, cajas, cartel y estantería, huevo o dragón en el nido
+ * según la tabla, polen flotante, confeti de éxito y cámara adaptada a cada pantalla.
  */
 export type StageMood = 'home' | 'play' | 'hatch';
 export type StageBurst = 'success' | 'sparkle' | 'hatch';
@@ -13,13 +22,23 @@ export interface StageGroups {
   counts: [number, number, number];
 }
 
+/** Tiempos (ms) de la secuencia de eclosión; la UI los usa para sincronizar sonido y voz. */
+export const HATCH_TIMING = {
+  crackMs: 480,
+  popMs: 980,
+} as const;
+
 export interface Stage {
   /** Hace saltar el huevo o el dragón (feedback rápido). */
   celebrate(): void;
   /** Cambia el encuadre de cámara. */
   setMood(mood: StageMood): void;
-  /** Muestra el dragón en el nido en lugar del huevo. */
+  /** Elige la tabla cuyo huevo/dragón vive en el nido (×1..×10). */
+  setTable(table: number): void;
+  /** Muestra el dragón en el nido en lugar del huevo. Con pop reproduce la eclosión. */
   setHatched(hatched: boolean, options?: { pop?: boolean }): void;
+  /** Termina ya la secuencia de eclosión (saltar). */
+  finishHatch(): void;
   /** Sincroniza los huevos de las 3 cajas 3D; null los oculta todos. */
   setGroups(groups: StageGroups | null): void;
   /** Lanza una ráfaga de partículas de colores. */
@@ -36,6 +55,7 @@ const CRATE_X = [-1.34, 0, 1.34] as const;
 const CRATE_Z = 1.5;
 const CRATE_BASE_Y = 0.14;
 const DRAGON_BASE_Y = 0.8;
+const DEFAULT_TABLE = 3;
 
 interface MoodConfig {
   fitWidth: number;
@@ -76,7 +96,9 @@ const MOODS: Record<StageMood, MoodConfig> = {
 };
 
 const PARTICLE_COUNT = 56;
+const POLLEN_COUNT = 34;
 const PARTICLE_COLORS = [0xffd45c, 0xff8f75, 0x6fcabb, 0xb79bea, 0xfff3dd].map((hex) => new THREE.Color(hex));
+const POLLEN_COLORS = [0xfff6da, 0xffe7a6, 0xd8f3c0].map((hex) => new THREE.Color(hex));
 
 export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let renderer: THREE.WebGLRenderer;
@@ -131,6 +153,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     return item;
   };
 
+  const kit = new ModelKit();
+
   // ---------------------------------------------------------------- luces
   const hemi = new THREE.HemisphereLight(0xfff4e2, 0xc98f6b, 1.35);
   scene.add(hemi);
@@ -160,6 +184,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   const sandMat = makeStandard({ color: 0xefd2a0 });
   const grassMat = makeStandard({ color: 0xa9d6a4 });
   const bushMat = makeStandard({ color: 0x8cc78f });
+  const bushLightMat = makeStandard({ color: 0xb3dfa6 });
 
   const base = mesh(track(new THREE.CylinderGeometry(3.3, 2.5, 0.7, 11, 1)), sandMat);
   base.position.y = -0.35;
@@ -169,15 +194,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   turf.position.y = 0.06;
   island.add(turf);
 
-  // Arbustos redondeados para dar profundidad.
-  const bushSpots: Array<[number, number, number, number]> = [
-    [-2.45, 0.34, -0.75, 0.42],
-    [-2.05, 0.26, -1.1, 0.3],
-    [2.45, 0.32, -0.55, 0.38],
-    [2.05, 0.26, -1.05, 0.28],
+  // Arbustos redondeados para dar profundidad y color.
+  const bushSpots: Array<[number, number, number, number, boolean]> = [
+    [-2.45, 0.34, -0.75, 0.42, false],
+    [-2.05, 0.26, -1.1, 0.3, true],
+    [2.45, 0.32, -0.55, 0.38, true],
+    [2.05, 0.26, -1.05, 0.28, false],
+    [0.85, 0.22, -2.05, 0.3, true],
+    [-0.95, 0.24, -1.95, 0.32, false],
   ];
-  for (const [x, y, z, r] of bushSpots) {
-    const bush = mesh(track(new THREE.IcosahedronGeometry(r, 1)), bushMat);
+  for (const [x, y, z, r, light] of bushSpots) {
+    const bush = mesh(track(new THREE.IcosahedronGeometry(r, 1)), light ? bushLightMat : bushMat);
     bush.position.set(x, y, z);
     bush.scale.y = 0.85;
     island.add(bush);
@@ -186,20 +213,156 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   // Piedrecitas de colores suaves.
   const pebbleMats = [
     makeStandard({ color: 0xf6b6a4 }),
-    makeStandard({ color: 0x8ccfc4, }),
+    makeStandard({ color: 0x8ccfc4 }),
     makeStandard({ color: 0xc7b3ea }),
     makeStandard({ color: 0xfff0d4 }),
   ];
   const pebbleAngles = [0.35, 1.25, 2.1, 2.75, 3.5, 4.6, 5.5, 6.15];
+  const pebbleGeo = track(new THREE.DodecahedronGeometry(1, 0));
   pebbleAngles.forEach((angle, index) => {
-    const radius = 2.1 + rand() * 0.55;
+    const radius = 2.35 + rand() * 0.45;
     const size = 0.1 + rand() * 0.08;
-    const pebble = mesh(track(new THREE.DodecahedronGeometry(size, 0)), pebbleMats[index % pebbleMats.length]);
-    pebble.position.set(Math.cos(angle) * radius, 0.14 + size * 0.45, Math.sin(angle) * radius * 0.92 - 0.1);
-    pebble.scale.set(1, 0.65, 1);
+    const pebble = mesh(pebbleGeo, pebbleMats[index % pebbleMats.length], { cast: false });
+    pebble.position.set(Math.cos(angle) * radius, 0.15 + size * 0.42, Math.sin(angle) * radius * 0.92 - 0.1);
+    pebble.scale.set(size, size * 0.62, size);
     pebble.rotation.y = rand() * Math.PI;
     island.add(pebble);
   });
+
+  // Conchitas y estrellas de mar en la arena.
+  const shellMats = [
+    makeStandard({ color: 0xfff3e0, roughness: 0.7 }),
+    makeStandard({ color: 0xffbfa8, roughness: 0.7 }),
+    makeStandard({ color: 0xffe1a8, roughness: 0.7 }),
+  ];
+  const shellGeo = track(new THREE.ConeGeometry(1, 1, 6));
+  const shellSpots: Array<[number, number, number, number, number]> = [
+    [-0.55, 0.22, 2.48, 0.17, 0.4],
+    [0.42, 0.21, 2.58, 0.14, -0.5],
+    [1.55, 0.22, 2.28, 0.16, 0.9],
+    [-1.7, 0.22, 2.15, 0.15, -0.7],
+    [2.78, 0.16, 0.55, 0.13, 0.2],
+    [-2.85, 0.16, -0.15, 0.14, -0.4],
+  ];
+  shellSpots.forEach(([x, y, z, size, rot], index) => {
+    const shell = mesh(shellGeo, shellMats[index % shellMats.length], { cast: false });
+    shell.position.set(x, y, z);
+    shell.scale.set(size, size * 0.5, size * 0.8);
+    shell.rotation.set(Math.PI / 2, rot, 0);
+    island.add(shell);
+  });
+
+  // Rocas cálidas junto a los arbustos.
+  const rockMats = [makeStandard({ color: 0xcbb7a3 }), makeStandard({ color: 0xb9a391 })];
+  const rockSpots: Array<[number, number, number, number]> = [
+    [-2.72, 0.2, 0.62, 0.22],
+    [2.62, 0.19, 1.62, 0.19],
+    [1.72, 0.16, -2.3, 0.24],
+  ];
+  rockSpots.forEach(([x, y, z, size], index) => {
+    const rock = mesh(track(new THREE.DodecahedronGeometry(size, 0)), rockMats[index % rockMats.length], { cast: false });
+    rock.position.set(x, y, z);
+    rock.scale.set(1.1, 0.72, 0.95);
+    rock.rotation.y = index * 1.3;
+    island.add(rock);
+  });
+
+  // Matitas de hierba y florecillas.
+  const grassBladeGeo = track(new THREE.ConeGeometry(0.055, 0.22, 4));
+  const grassBladeMats = [makeStandard({ color: 0x7fbf7c }), makeStandard({ color: 0x95cf8c })];
+  const tuftSpots: Array<[number, number, number]> = [
+    [-1.95, 0.15, 1.15],
+    [1.98, 0.15, -0.55],
+    [-1.35, 0.15, -1.75],
+    [1.15, 0.15, -1.95],
+    [0.2, 0.15, -2.55],
+    [-2.35, 0.15, -0.25],
+    [2.45, 0.15, 0.35],
+    [-0.6, 0.15, 2.2],
+  ];
+  for (const [x, y, z] of tuftSpots) {
+    for (let i = 0; i < 3; i += 1) {
+      const bladeMat = grassBladeMats[Math.abs(Math.round(x * 7 + z * 3)) % 2];
+      const blade = mesh(grassBladeGeo, bladeMat, {
+        cast: false,
+        receive: false,
+      });
+      blade.position.set(x + (i - 1) * 0.07 + (rand() - 0.5) * 0.04, y + 0.05, z + (rand() - 0.5) * 0.06);
+      blade.rotation.z = (i - 1) * 0.28 + (rand() - 0.5) * 0.15;
+      blade.rotation.x = (rand() - 0.5) * 0.2;
+      blade.scale.y = 0.8 + rand() * 0.45;
+      island.add(blade);
+    }
+  }
+  const flowerGeo = track(new THREE.IcosahedronGeometry(1, 0));
+  const flowerMats = [makeStandard({ color: 0xffe07a }), makeStandard({ color: 0xffb3c4 }), makeStandard({ color: 0xd9c8ff })];
+  const flowerSpots: Array<[number, number, number, number]> = [
+    [-1.72, 0.3, 1.32, 0],
+    [-1.88, 0.29, 1.02, 1],
+    [2.12, 0.28, -0.68, 2],
+    [0.98, 0.28, -1.82, 0],
+    [-1.1, 0.28, -1.82, 1],
+    [2.3, 0.26, 0.52, 1],
+  ];
+  for (const [x, y, z, tone] of flowerSpots) {
+    const flower = mesh(flowerGeo, flowerMats[tone], { cast: false, receive: false });
+    flower.position.set(x, y, z);
+    flower.scale.set(0.075, 0.045, 0.075);
+    island.add(flower);
+  }
+
+  // --------------------------------------------------- cartel y estantería
+  const woodPostMat = makeStandard({ color: 0xb47a48 });
+  const woodBoardMat = makeStandard({ color: 0xdca76f });
+  const woodDarkMat = makeStandard({ color: 0x9c6638 });
+  const signGroup = new THREE.Group();
+  signGroup.position.set(1.78, 0.14, 0.86);
+  signGroup.rotation.y = -0.42;
+  island.add(signGroup);
+  const signPost = mesh(track(new THREE.BoxGeometry(0.1, 0.78, 0.1)), woodPostMat);
+  signPost.position.y = 0.39;
+  signGroup.add(signPost);
+  const signBoard = mesh(track(new THREE.BoxGeometry(0.64, 0.32, 0.07)), woodBoardMat);
+  signBoard.position.set(0, 0.76, 0.045);
+  signBoard.rotation.z = -0.06;
+  signGroup.add(signBoard);
+  const signEgg = mesh(track(new THREE.SphereGeometry(1, 8, 6)), makeStandard({ color: 0xfff5e4 }), { cast: false });
+  signEgg.position.set(-0.08, 0.77, 0.095);
+  signEgg.scale.set(0.075, 0.095, 0.035);
+  signGroup.add(signEgg);
+  const signArrow = mesh(track(new THREE.ConeGeometry(0.06, 0.16, 4)), woodDarkMat, { cast: false });
+  signArrow.position.set(0.16, 0.77, 0.095);
+  signArrow.rotation.z = -Math.PI / 2;
+  signArrow.scale.set(0.7, 1, 0.35);
+  signGroup.add(signArrow);
+
+  // Estantería pequeña con dos huevitos de adorno.
+  const shelfGroup = new THREE.Group();
+  shelfGroup.position.set(-1.82, 0.14, 0.94);
+  shelfGroup.rotation.y = 0.42;
+  island.add(shelfGroup);
+  const shelfPostGeo = track(new THREE.BoxGeometry(0.075, 0.66, 0.075));
+  const shelfBoardGeo = track(new THREE.BoxGeometry(0.62, 0.065, 0.24));
+  for (const x of [-0.25, 0.25]) {
+    const post = mesh(shelfPostGeo, woodPostMat);
+    post.position.set(x, 0.33, 0);
+    shelfGroup.add(post);
+  }
+  for (const y of [0.3, 0.635]) {
+    const board = mesh(shelfBoardGeo, woodBoardMat);
+    board.position.set(0, y, 0);
+    shelfGroup.add(board);
+  }
+  const shelfEggGeo = track(new THREE.SphereGeometry(1, 8, 6));
+  const shelfEggMats = [makeStandard({ color: 0xfff2dc, roughness: 0.6 }), makeStandard({ color: 0xffb7a3, roughness: 0.7 })];
+  const shelfEggA = mesh(shelfEggGeo, shelfEggMats[0], { cast: false });
+  shelfEggA.position.set(-0.13, 0.75, 0);
+  shelfEggA.scale.set(0.085, 0.11, 0.085);
+  shelfGroup.add(shelfEggA);
+  const shelfEggB = mesh(shelfEggGeo, shelfEggMats[1], { cast: false });
+  shelfEggB.position.set(0.14, 0.745, 0.02);
+  shelfEggB.scale.set(0.075, 0.098, 0.075);
+  shelfGroup.add(shelfEggB);
 
   // ------------------------------------------------------------ cajas 3D
   const woodMats = [
@@ -309,164 +472,44 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     island.add(twig);
   }
 
-  // ----------------------------------------------------------------- huevo
-  const egg = new THREE.Group();
-  egg.position.set(0, EGG_BASE_Y, 0);
-  egg.rotation.set(0, 0.35, 0.07);
-  island.add(egg);
+  // ------------------------------------------------------ huevo y dragón
+  const eggGroup = new THREE.Group();
+  eggGroup.position.set(0, EGG_BASE_Y, 0);
+  eggGroup.rotation.set(0, 0.35, 0.07);
+  island.add(eggGroup);
 
-  const EGG_HEIGHT = 1.5;
-  const EGG_RADIUS = 0.58;
-  const EGG_TAPER = 0.16;
-  const EGG_ROUNDNESS = 0.72;
-  const EGG_PROFILE_STEPS = 18;
-  // Perfil de huevo: más ancho abajo y con la punta redondeada.
-  const eggRadiusAt = (t: number): number =>
-    EGG_RADIUS * Math.pow(Math.max(Math.sin(Math.PI * t), 0), EGG_ROUNDNESS) * (1 - EGG_TAPER * t);
-  const eggProfile: THREE.Vector2[] = [];
-  for (let i = 0; i <= EGG_PROFILE_STEPS; i += 1) {
-    const t = i / EGG_PROFILE_STEPS;
-    eggProfile.push(new THREE.Vector2(Math.max(eggRadiusAt(t), 0.0001), -EGG_HEIGHT / 2 + EGG_HEIGHT * t));
-  }
-  const eggMat = makeStandard({ color: 0xfff2dc, roughness: 0.6 });
-  const eggShell = mesh(track(new THREE.LatheGeometry(eggProfile, 12)), eggMat);
-  egg.add(eggShell);
-
-  const speckleMats = [
-    makeStandard({ color: 0xf28b74 }),
-    makeStandard({ color: 0x62b8ab }),
-    makeStandard({ color: 0xa78bdb }),
-  ];
-  const speckleGeo = track(new THREE.IcosahedronGeometry(1, 0));
-  const speckleCount = 13;
-  for (let i = 0; i < speckleCount; i += 1) {
-    // Distribución en espiral alrededor del huevo (evita racimos feos).
-    const t = 0.24 + (i / speckleCount) * 0.56 + (rand() - 0.5) * 0.03;
-    const theta = i * 2.39996 + rand() * 0.4;
-    const radius = eggRadiusAt(t);
-    const y = -EGG_HEIGHT / 2 + EGG_HEIGHT * t;
-    const size = 0.055 + rand() * 0.028;
-    const speckle = new THREE.Mesh(speckleGeo, speckleMats[i % speckleMats.length]);
-    speckle.position.set(Math.cos(theta) * radius, y, Math.sin(theta) * radius);
-    speckle.lookAt(0, y, 0);
-    speckle.scale.set(size, size * 0.8, size * 0.35);
-    egg.add(speckle);
-  }
-
-  // ------------------------------------------------- cáscara y dragón bebé
   const shellGroup = new THREE.Group();
-  shellGroup.position.set(0, 0, 0);
   shellGroup.visible = false;
   island.add(shellGroup);
 
-  const shellMat = makeStandard({ color: 0xfff2dc, roughness: 0.6, side: THREE.DoubleSide });
-  const shellHalf = mesh(track(new THREE.CylinderGeometry(0.5, 0.34, 0.34, 9, 1, true)), shellMat);
-  shellHalf.position.set(0, 0.16 + 0.24, 0);
-  shellGroup.add(shellHalf);
-  // Trozos de cáscara alrededor del nido.
-  const shardGeo = track(new THREE.ConeGeometry(0.14, 0.16, 4));
-  const shardSpots: Array<[number, number, number]> = [
-    [-0.95, 0.42, 0.62],
-    [0.72, 0.4, 0.82],
-    [1.02, 0.46, -0.3],
-  ];
-  for (const [x, y, z] of shardSpots) {
-    const shard = mesh(shardGeo, shellMat);
-    shard.position.set(x, y, z);
-    shard.rotation.set(0.5, x, -0.4);
-    shard.scale.set(1, 0.7, 1);
-    shellGroup.add(shard);
-  }
-  const shellSpeckles = [
-    [0.36, 0.62, 0.3, 0.05],
-    [-0.3, 0.55, 0.38, 0.04],
-    [0.0, 0.68, -0.46, 0.045],
-  ] as const;
-  for (const [x, y, z, size] of shellSpeckles) {
-    const dot = mesh(speckleGeo, speckleMats[1], { cast: false, receive: false });
-    dot.position.set(x, y, z);
-    dot.scale.setScalar(size);
-    shellGroup.add(dot);
-  }
+  const dragonGroup = new THREE.Group();
+  dragonGroup.position.set(0, DRAGON_BASE_Y, 0.14);
+  dragonGroup.visible = false;
+  island.add(dragonGroup);
 
-  // Dragón de los Tríos: rechoncho, redondeado, tonos agua + coral.
-  const dragon = new THREE.Group();
-  dragon.position.set(0, DRAGON_BASE_Y, 0.14);
-  dragon.visible = false;
-  island.add(dragon);
+  let currentInfo: TableInfo = tableInfo(DEFAULT_TABLE);
+  let eggModel!: EggModel;
+  let dragonModel!: DragonModel;
+  let hatchShellModel!: THREE.Group;
 
-  const dragonTeal = makeStandard({ color: 0x58b9aa });
-  const dragonTealLight = makeStandard({ color: 0x7dd3c4 });
-  const dragonCream = makeStandard({ color: 0xfff1d6 });
-  const dragonCoral = makeStandard({ color: 0xff967c });
-  const dragonCoralLight = makeStandard({ color: 0xffb7a1 });
-  const dragonDark = makeStandard({ color: 0x3b241d });
-  const dragonWhite = makeStandard({ color: 0xffffff, roughness: 0.4 });
-
-  const ico1 = track(new THREE.IcosahedronGeometry(1, 1));
-  const ico0 = track(new THREE.IcosahedronGeometry(1, 0));
-  const coneGeo = track(new THREE.ConeGeometry(1, 1, 5));
-  const cone4Geo = track(new THREE.ConeGeometry(1, 1, 4));
-
-  const part = (
-    parent: THREE.Group,
-    geometry: THREE.BufferGeometry,
-    material: THREE.Material,
-    position: [number, number, number],
-    scale: [number, number, number],
-    rotation: [number, number, number] = [0, 0, 0],
-  ): THREE.Mesh => {
-    const item = mesh(geometry, material, { receive: false });
-    item.position.set(...position);
-    item.scale.set(...scale);
-    item.rotation.set(...rotation);
-    parent.add(item);
-    return item;
+  const clearGroup = (group: THREE.Group): void => {
+    while (group.children.length > 0) group.remove(group.children[0]);
   };
 
-  const dragonBody = new THREE.Group();
-  dragon.add(dragonBody);
-
-  part(dragonBody, ico1, dragonTeal, [0, 0, 0], [0.42, 0.4, 0.44]); // cuerpo
-  part(dragonBody, ico1, dragonCream, [0, -0.05, 0.26], [0.27, 0.3, 0.2]); // barriga
-  part(dragonBody, ico1, dragonTeal, [0, 0.47, 0.12], [0.31, 0.29, 0.3]); // cabeza
-  part(dragonBody, ico1, dragonTealLight, [0, 0.4, 0.35], [0.19, 0.135, 0.17]); // hocico
-  part(dragonBody, ico0, dragonDark, [-0.055, 0.425, 0.505], [0.022, 0.022, 0.022]); // fosa nasal
-  part(dragonBody, ico0, dragonDark, [0.055, 0.425, 0.505], [0.022, 0.022, 0.022]);
-  part(dragonBody, ico1, dragonDark, [-0.155, 0.55, 0.34], [0.055, 0.06, 0.05]); // ojo
-  part(dragonBody, ico1, dragonDark, [0.155, 0.55, 0.34], [0.055, 0.06, 0.05]);
-  part(dragonBody, ico0, dragonWhite, [-0.165, 0.575, 0.38], [0.018, 0.018, 0.016]);
-  part(dragonBody, ico0, dragonWhite, [0.145, 0.575, 0.38], [0.018, 0.018, 0.016]);
-  part(dragonBody, coneGeo, dragonCream, [-0.17, 0.75, 0.06], [0.065, 0.22, 0.065], [-0.3, 0, 0.38]); // cuernos
-  part(dragonBody, coneGeo, dragonCream, [0.17, 0.75, 0.06], [0.065, 0.22, 0.065], [-0.3, 0, -0.38]);
-  part(dragonBody, coneGeo, dragonCoral, [0, 0.72, -0.1], [0.06, 0.16, 0.06], [-0.35, 0, 0]); // cresta
-  part(dragonBody, coneGeo, dragonCoral, [0, 0.5, -0.3], [0.055, 0.15, 0.055], [-0.8, 0, 0]);
-  part(dragonBody, coneGeo, dragonCoral, [0, 0.22, -0.4], [0.05, 0.14, 0.05], [-1.1, 0, 0]);
-  part(dragonBody, ico1, dragonCream, [-0.2, -0.36, 0.16], [0.11, 0.085, 0.14]); // patitas
-  part(dragonBody, ico1, dragonCream, [0.2, -0.36, 0.16], [0.11, 0.085, 0.14]);
-  part(dragonBody, ico1, dragonCoralLight, [-0.2, 0.12, 0.24], [0.075, 0.055, 0.04]); // mejillas
-  part(dragonBody, ico1, dragonCoralLight, [0.2, 0.12, 0.24], [0.075, 0.055, 0.04]);
-
-  // Cola con tres segmentos.
-  const tail = new THREE.Group();
-  tail.position.set(0, 0.02, -0.32);
-  dragonBody.add(tail);
-  part(tail, ico1, dragonTeal, [0, -0.02, -0.18], [0.17, 0.16, 0.2]);
-  part(tail, ico1, dragonTeal, [0, 0.06, -0.44], [0.12, 0.115, 0.14]);
-  part(tail, cone4Geo, dragonCoral, [0, 0.16, -0.64], [0.09, 0.18, 0.09], [1.2, 0, 0]);
-
-  // Alas con pivote para aletear.
-  const wingLeft = new THREE.Group();
-  wingLeft.position.set(-0.3, 0.2, -0.16);
-  dragonBody.add(wingLeft);
-  part(wingLeft, ico0, dragonCoralLight, [-0.2, 0.1, 0], [0.24, 0.19, 0.05], [0, 0, 0.5]);
-  part(wingLeft, ico0, dragonCoral, [-0.19, 0.05, 0.035], [0.16, 0.12, 0.035], [0, 0, 0.5]);
-
-  const wingRight = new THREE.Group();
-  wingRight.position.set(0.3, 0.2, -0.16);
-  dragonBody.add(wingRight);
-  part(wingRight, ico0, dragonCoralLight, [0.2, 0.1, 0], [0.24, 0.19, 0.05], [0, 0, -0.5]);
-  part(wingRight, ico0, dragonCoral, [0.19, 0.05, 0.035], [0.16, 0.12, 0.035], [0, 0, -0.5]);
+  const mountNestModels = (table: number): void => {
+    const info = tableInfo(table);
+    currentInfo = info;
+    clearGroup(eggGroup);
+    clearGroup(shellGroup);
+    clearGroup(dragonGroup);
+    eggModel = buildEgg(info, kit);
+    dragonModel = buildDragon(info, kit);
+    hatchShellModel = buildHatchShell(info, kit);
+    eggGroup.add(eggModel.root);
+    shellGroup.add(hatchShellModel);
+    dragonGroup.add(dragonModel.root);
+  };
+  mountNestModels(DEFAULT_TABLE);
 
   // ----------------------------------------------------- partículas
   const particlePositions = new Float32Array(PARTICLE_COUNT * 3);
@@ -493,17 +536,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   particles.visible = false;
   scene.add(particles);
   let particleCursor = 0;
+  let burstActive = PARTICLE_COUNT;
 
   const spawnBurst = (kind: StageBurst): void => {
     if (reduceMotion) return;
-    const count = kind === 'hatch' ? PARTICLE_COUNT : 22;
-    const origin =
-      kind === 'hatch' ? new THREE.Vector3(0, 1.15, 0.05) : new THREE.Vector3(0, 1.75, 0.35);
+    const total = kind === 'hatch' ? burstActive : Math.min(burstActive, lowPower ? 14 : 22);
+    const origin = kind === 'hatch' ? new THREE.Vector3(0, 1.15, 0.05) : new THREE.Vector3(0, 1.75, 0.35);
     const spread = kind === 'hatch' ? 1.7 : 1.2;
     const speed = kind === 'hatch' ? 2.9 : 2.1;
-    for (let n = 0; n < count; n += 1) {
+    for (let n = 0; n < total; n += 1) {
       const i = particleCursor;
-      particleCursor = (particleCursor + 1) % PARTICLE_COUNT;
+      particleCursor = (particleCursor + 1) % burstActive;
       const angle = rand() * Math.PI * 2;
       const rise = 0.85 + rand() * 0.95;
       const radial = 0.25 + rand() * 0.9;
@@ -525,26 +568,31 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     (particleGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
   };
 
-  // ----------------------------------------------------- polen flotante
-  const POLLEN_COUNT = 34;
+  // ----------------------------------------------------- polen / luciérnagas
   const pollenBase = new Float32Array(POLLEN_COUNT * 3);
   const pollenPhase = new Float32Array(POLLEN_COUNT);
   const pollenSpeed = new Float32Array(POLLEN_COUNT);
   const pollenPositions = new Float32Array(POLLEN_COUNT * 3);
+  const pollenColorArray = new Float32Array(POLLEN_COUNT * 3);
   for (let i = 0; i < POLLEN_COUNT; i += 1) {
     pollenBase[i * 3] = (rand() - 0.5) * 7.5;
     pollenBase[i * 3 + 1] = 0.7 + rand() * 3.6;
     pollenBase[i * 3 + 2] = -2.2 + rand() * 4.4;
     pollenPhase[i] = rand() * Math.PI * 2;
     pollenSpeed[i] = 0.35 + rand() * 0.5;
+    const color = POLLEN_COLORS[i % POLLEN_COLORS.length];
+    pollenColorArray[i * 3] = color.r;
+    pollenColorArray[i * 3 + 1] = color.g;
+    pollenColorArray[i * 3 + 2] = color.b;
   }
   pollenPositions.set(pollenBase);
   const pollenGeo = track(new THREE.BufferGeometry());
   pollenGeo.setAttribute('position', new THREE.BufferAttribute(pollenPositions, 3));
+  pollenGeo.setAttribute('color', new THREE.BufferAttribute(pollenColorArray, 3));
   const pollenMat = new THREE.PointsMaterial({
-    color: 0xfff6da,
-    size: 0.075,
+    size: 0.085,
     sizeAttenuation: true,
+    vertexColors: true,
     transparent: true,
     opacity: 0.9,
     depthWrite: false,
@@ -552,6 +600,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   materials.push(pollenMat);
   const pollen = new THREE.Points(pollenGeo, pollenMat);
   scene.add(pollen);
+  let pollenActive = POLLEN_COUNT;
 
   // ---------------------------------------------------------- cámara/vista
   let mood: StageMood = 'home';
@@ -565,6 +614,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let hasCameraSnapped = false;
   let viewWidth = 1;
   let viewHeight = 1;
+  let lowPower = false;
 
   const computeView = (): void => {
     const aspect = viewWidth / Math.max(viewHeight, 1);
@@ -597,6 +647,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     const rect = canvas.getBoundingClientRect();
     viewWidth = Math.max(1, Math.round(rect.width || window.innerWidth));
     viewHeight = Math.max(1, Math.round(rect.height || window.innerHeight));
+    // En pantallas pequeñas bajamos la densidad de partículas (sin cambiar el aspecto).
+    lowPower = viewWidth < 600 || viewHeight < 460;
+    pollenActive = lowPower ? 18 : POLLEN_COUNT;
+    burstActive = lowPower ? 36 : PARTICLE_COUNT;
+    if (particleCursor >= burstActive) particleCursor = 0;
+    pollenGeo.setDrawRange(0, pollenActive);
+    particleGeo.setDrawRange(0, burstActive);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(viewWidth, viewHeight, false);
     camera.aspect = viewWidth / viewHeight;
@@ -626,6 +683,32 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
   let wiggleAt = -100;
   let hatchAt = -100;
   let hatched = false;
+  let hatchPhase: 'idle' | 'wobble' | 'done' = 'idle';
+  let hatchStartedAt = -100;
+
+  const applyHatchedFinal = (): void => {
+    hatchPhase = 'done';
+    eggGroup.visible = false;
+    if (eggModel) {
+      eggModel.cracks[0].visible = false;
+      eggModel.cracks[1].visible = false;
+    }
+    shellGroup.visible = true;
+    dragonGroup.visible = true;
+    dragonGroup.scale.setScalar(1);
+    dragonGroup.position.y = DRAGON_BASE_Y;
+  };
+
+  const applyUnhatched = (): void => {
+    hatchPhase = 'idle';
+    eggGroup.visible = true;
+    if (eggModel) {
+      eggModel.cracks[0].visible = false;
+      eggModel.cracks[1].visible = false;
+    }
+    shellGroup.visible = false;
+    dragonGroup.visible = false;
+  };
 
   const update = (dt: number): void => {
     if (!hasCameraSnapped) {
@@ -645,6 +728,19 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
     }
     applyCamera();
 
+    // Eclosión: temblor → grietas → ¡pop!
+    if (hatchPhase === 'wobble') {
+      const sinceHatchStart = elapsed - hatchStartedAt;
+      const ms = sinceHatchStart * 1000;
+      eggModel.cracks[0].visible = ms >= HATCH_TIMING.crackMs * 0.5;
+      eggModel.cracks[1].visible = ms >= HATCH_TIMING.crackMs;
+      if (ms >= HATCH_TIMING.popMs) {
+        hatchAt = elapsed;
+        applyHatchedFinal();
+        spawnBurst('hatch');
+      }
+    }
+
     const sinceWiggle = elapsed - wiggleAt;
     let wiggle = 0;
     let hop = 0;
@@ -653,46 +749,55 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       wiggle = Math.sin(sinceWiggle * 17) * decay;
       hop = Math.abs(Math.sin(sinceWiggle * 8.5)) * 0.14 * decay;
     }
+    let hatchWobble = 0;
+    if (hatchPhase === 'wobble' && !reduceMotion) {
+      const since = Math.max(0, elapsed - hatchStartedAt);
+      const decay = 1 - Math.min(1, since / (HATCH_TIMING.popMs / 1000));
+      hatchWobble = Math.sin(since * 25) * (0.5 + 0.9 * decay);
+    }
 
-    if (egg.visible) {
+    if (eggGroup.visible) {
       if (reduceMotion) {
-        egg.position.y = EGG_BASE_Y + hop;
-        egg.rotation.z = 0.07;
+        eggGroup.position.y = EGG_BASE_Y + hop;
+        eggGroup.rotation.z = 0.07;
       } else {
-        const idleBob = Math.sin(elapsed * 1.35) * 0.03;
-        egg.position.y = EGG_BASE_Y + idleBob + hop;
-        egg.rotation.z = 0.07 + Math.sin(elapsed * 0.85) * 0.03 + wiggle * 0.17;
+        const idleBob = hatchPhase === 'wobble' ? 0 : Math.sin(elapsed * 1.35) * 0.03;
+        eggGroup.position.y = EGG_BASE_Y + idleBob + hop + Math.abs(hatchWobble) * 0.06;
+        eggGroup.rotation.z = 0.07 + Math.sin(elapsed * 0.85) * 0.03 + wiggle * 0.17 + hatchWobble * 0.16;
+        eggGroup.rotation.x = hatchWobble * 0.08;
       }
     }
 
-    if (dragon.visible) {
+    if (dragonGroup.visible) {
       const sinceHatch = elapsed - hatchAt;
-      if (sinceHatch >= 0 && sinceHatch < 0.95 && !reduceMotion) {
-        // Aparición con rebote suave desde dentro de la cáscara.
-        const t = sinceHatch / 0.95;
+      if (sinceHatch >= 0 && sinceHatch < 0.8 && !reduceMotion) {
+        // Aparición con rebote alegre desde dentro de la cáscara.
+        const t = sinceHatch / 0.8;
         const back = 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
-        const scale = Math.max(0.05, 0.15 + 0.85 * back);
-        dragon.scale.setScalar(scale);
-        dragon.position.y = DRAGON_BASE_Y - 0.28 * (1 - Math.min(1, t * 1.4));
+        const scale = Math.max(0.1, 0.35 + 0.65 * back);
+        dragonGroup.scale.setScalar(scale);
+        dragonGroup.position.y =
+          DRAGON_BASE_Y - 0.16 * (1 - Math.min(1, t * 1.4)) + Math.sin(Math.min(1, t) * Math.PI) * 0.14;
       } else {
-        dragon.scale.setScalar(1);
-        dragon.position.y = DRAGON_BASE_Y;
+        dragonGroup.scale.setScalar(1);
+        dragonGroup.position.y = DRAGON_BASE_Y;
       }
 
       if (reduceMotion) {
-        dragonBody.position.y = hop * 0.6;
-        dragonBody.rotation.z = 0;
-        wingLeft.rotation.z = 0.35;
-        wingRight.rotation.z = -0.35;
-        tail.rotation.y = 0;
+        dragonModel.body.position.y = hop * 0.6;
+        dragonModel.body.rotation.z = 0;
+        dragonModel.wingLeft.rotation.z = 0.35;
+        dragonModel.wingRight.rotation.z = -0.35;
+        dragonModel.tail.rotation.y = 0;
       } else {
         const breathe = Math.sin(elapsed * 2.1) * 0.025;
-        dragonBody.position.y = breathe + hop * 0.7;
-        dragonBody.rotation.z = Math.sin(elapsed * 1.2) * 0.04 + wiggle * 0.14;
-        const flap = Math.sin(elapsed * 5.2) * 0.22;
-        wingLeft.rotation.z = -0.25 + flap;
-        wingRight.rotation.z = 0.25 - flap;
-        tail.rotation.y = Math.sin(elapsed * 1.7) * 0.22;
+        dragonModel.body.position.y = breathe + hop * 0.7;
+        dragonModel.body.rotation.z = Math.sin(elapsed * 1.2) * 0.04 + wiggle * 0.14;
+        const wingScale = currentInfo.feature === 'big-wings' ? 0.8 : 1;
+        const flap = Math.sin(elapsed * 5.2) * 0.22 * wingScale;
+        dragonModel.wingLeft.rotation.z = -0.25 + flap;
+        dragonModel.wingRight.rotation.z = 0.25 - flap;
+        dragonModel.tail.rotation.y = Math.sin(elapsed * 1.7) * 0.22;
       }
     }
 
@@ -710,10 +815,10 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       }
     }
 
-    // Partículas
+    // Partículas de confeti / éxito.
     let particlesDirty = false;
     let longestLife = 0;
-    for (let i = 0; i < PARTICLE_COUNT; i += 1) {
+    for (let i = 0; i < burstActive; i += 1) {
       if (particleLife[i] <= 0) continue;
       particlesDirty = true;
       const life = particleLife[i] - dt;
@@ -739,8 +844,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       (particleGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
     }
 
+    // Polen / luciérnagas flotando.
     if (!reduceMotion) {
-      for (let i = 0; i < POLLEN_COUNT; i += 1) {
+      for (let i = 0; i < pollenActive; i += 1) {
         const phase = pollenPhase[i];
         const speed = pollenSpeed[i];
         pollenPositions[i * 3] = pollenBase[i * 3] + Math.sin(elapsed * 0.22 * speed + phase) * 0.4;
@@ -833,17 +939,52 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
         camLookY = targetLookY;
       }
     },
+    setTable(table: number): void {
+      const info = getTableInfo(table);
+      if (!info || table === currentInfo.table) return;
+      mountNestModels(table);
+      if (hatched && hatchPhase === 'done') applyHatchedFinal();
+      else applyUnhatched();
+    },
     setHatched(next: boolean, options?: { pop?: boolean }): void {
       const wasHatched = hatched;
       hatched = next;
-      egg.visible = !next;
-      shellGroup.visible = next;
-      dragon.visible = next;
-      if (next && (!wasHatched || options?.pop)) {
+      if (!next) {
+        applyUnhatched();
+        return;
+      }
+      const staged = options?.pop === true && !reduceMotion;
+      if (staged && (!wasHatched || hatchPhase !== 'done')) {
+        hatchPhase = 'wobble';
+        hatchStartedAt = elapsed;
+        wiggleAt = elapsed;
+        eggGroup.visible = true;
+        eggModel.cracks[0].visible = false;
+        eggModel.cracks[1].visible = false;
+        shellGroup.visible = false;
+        dragonGroup.visible = false;
+        return;
+      }
+      if (options?.pop && wasHatched && hatchPhase === 'done') {
+        // Volver a celebrar una eclosión ya vista: pequeño salto y confeti.
         hatchAt = elapsed;
         wiggleAt = elapsed;
-        if (options?.pop) spawnBurst('hatch');
+        spawnBurst('hatch');
+        return;
       }
+      applyHatchedFinal();
+      if (options?.pop) {
+        hatchAt = elapsed;
+        wiggleAt = elapsed;
+        spawnBurst('hatch');
+      }
+    },
+    finishHatch(): void {
+      if (hatchPhase !== 'wobble') return;
+      hatchAt = elapsed;
+      applyHatchedFinal();
+      spawnBurst('hatch');
+      wiggleAt = elapsed;
     },
     setGroups(groups: StageGroups | null): void {
       for (let c = 0; c < crateRigs.length; c += 1) {
@@ -872,6 +1013,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       window.visualViewport?.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver?.disconnect();
+      kit.dispose();
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
       sun.shadow.map?.dispose();

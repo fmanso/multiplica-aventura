@@ -6,7 +6,9 @@ import {
   SessionEngine,
   makeOptions,
 } from '../game/session';
-import { countMastered, countReady } from '../game/facts';
+import { MASTERED_BOX, countMastered, countReady, factsForTable } from '../game/facts';
+import { deriveCollection, deriveSlotForTable, type CollectionSlot } from '../game/collection';
+import { hexColor, tableInfo, type TableInfo } from '../game/tables';
 import {
   boxOf,
   getDefaultStorage,
@@ -18,7 +20,8 @@ import {
   type ProgressState,
   type StorageLike,
 } from '../game/progress';
-import type { Stage, StageMood } from '../scene/stage';
+import { HATCH_TIMING, type Stage, type StageMood } from '../scene/stage';
+import { createShowcase, getDragonPortrait, type Showcase } from '../scene/showcase';
 import { es } from '../i18n/es';
 import { byId, clear, el, prefersReducedMotion, type Child } from './dom';
 import { createIcon } from './icons';
@@ -38,7 +41,6 @@ type HintTarget = 'voice' | 'sound';
 const MAX_EGGS_PER_CRATE = 10;
 const VER_REVEAL_STEP_MS = 190;
 const VER_GROUPS_LEAD_MS = 520;
-const TOTAL_TABLE_FACTS = 10;
 
 function makeEgg(extraClass = '', tone = 0): HTMLSpanElement {
   return el('span', {
@@ -46,6 +48,14 @@ function makeEgg(extraClass = '', tone = 0): HTMLSpanElement {
     'data-tone': String(((tone % 4) + 4) % 4),
     'aria-hidden': 'true',
   });
+}
+
+/** Aplica los colores del huevo de una tabla a un elemento con `.egg-variant`. */
+function applyEggVars(node: HTMLElement, info: TableInfo): void {
+  const p = info.palette;
+  node.style.setProperty('--egg-shell', hexColor(p.eggShell));
+  node.style.setProperty('--egg-speck', hexColor(p.eggSpeckle));
+  node.style.setProperty('--egg-speck2', hexColor(p.eggSpeckle2));
 }
 
 interface PictureGroups {
@@ -102,8 +112,11 @@ export class App {
   private timerToken = 0;
   private justDragged = false;
   private modalOpen = false;
+  private modalKind: 'settings' | 'slot' | null = null;
   private resetConfirmOpen = false;
   private settingsReturnFocus: HTMLElement | null = null;
+  private slotReturnFocus: HTMLElement | null = null;
+  private slotShowcase: Showcase | null = null;
 
   private readonly ui = byId('ui');
   private readonly screenEl = byId('screen');
@@ -172,6 +185,7 @@ export class App {
 
   private syncNest(): void {
     try {
+      this.stage?.setTable(ACTIVE_TABLE);
       this.stage?.setHatched(isHatched(this.progress, ACTIVE_TABLE));
     } catch {
       // sin 3D
@@ -237,9 +251,43 @@ export class App {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && this.modalOpen) {
         event.preventDefault();
-        this.closeSettings();
+        if (this.modalKind === 'slot') this.closeSlotModal();
+        else this.closeSettings();
       }
     });
+  }
+
+  // ------------------------------------------------------- efectos DOM
+
+  /** Pequeña ráfaga de chispas DOM (aciertos y celebración); respeta movimiento reducido. */
+  private spawnDomBurst(x: number, y: number, count = 12, big = false): void {
+    if (prefersReducedMotion()) return;
+    const colors = ['#ffd45c', '#ff8f75', '#6fcabb', '#b79bea', '#fff3de'];
+    const layer = el('div', { class: 'fx-burst', 'aria-hidden': 'true' });
+    const spread = big ? 190 : 96;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.3;
+      const distance = spread * (0.45 + ((i * 37) % 55) / 100);
+      const dot = el('span', { class: `fx-dot${i % 3 === 0 ? ' is-round' : ''}` });
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      dot.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+      dot.style.setProperty('--dy', `${Math.sin(angle) * distance - (big ? 20 : 8)}px`);
+      dot.style.setProperty('--rot', `${(i * 53) % 360}deg`);
+      dot.style.setProperty('--fx-color', colors[i % colors.length]);
+      dot.style.animationDelay = `${(i % 4) * 18}ms`;
+      layer.append(dot);
+    }
+    document.body.append(layer);
+    window.setTimeout(() => layer.remove(), 900);
+  }
+
+  /** Reinicia una animación CSS de oscilación suave en un elemento. */
+  private wobble(node: HTMLElement): void {
+    if (prefersReducedMotion()) return;
+    node.classList.remove('is-wobble');
+    void node.offsetWidth;
+    node.classList.add('is-wobble');
   }
 
   private chipText(): string {
@@ -342,15 +390,27 @@ export class App {
       el('span', { text: badgeText }),
     ]);
 
+    const dragons = deriveCollection(this.progress).hatchedCount;
     const nurseryBtn = el(
       'button',
       {
-        class: 'btn btn-secondary btn-with-icon',
+        class: 'btn btn-secondary btn-nursery',
         id: 'nursery-btn',
         type: 'button',
-        'aria-label': es.home.nurseryAriaLabel,
+        'aria-label': es.home.nurseryAriaLabel(dragons),
       },
-      [createIcon('egg', 20), el('span', { text: es.home.nursery })],
+      [
+        el('span', { class: 'nursery-btn-icon', 'aria-hidden': 'true' }, [createIcon('egg', 22)]),
+        el('span', { class: 'nursery-btn-copy' }, [
+          el('strong', { class: 'nursery-btn-label', text: es.home.nursery }),
+          el('span', { class: 'nursery-btn-count', text: es.home.nurseryCount(dragons) }),
+        ]),
+        el('span', { class: 'nursery-btn-dots', 'aria-hidden': 'true' }, [
+          ...Array.from({ length: 10 }, (_, index) =>
+            el('i', { class: index < dragons ? 'is-on' : '' }),
+          ),
+        ]),
+      ],
     );
     nurseryBtn.addEventListener('click', () => {
       this.audio.unlock();
@@ -751,6 +811,8 @@ export class App {
         } catch {
           // sin 3D
         }
+        const rect = card.getBoundingClientRect();
+        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.32, 18);
         this.audio.speak(es.construir.successSpeak(b));
         refresh();
         crateEls.forEach((crateEl) => crateEl.classList.add('is-solved'));
@@ -779,6 +841,7 @@ export class App {
       const message = messages.length > 2 ? es.construir.hintEven(b) : messages.join(' ');
       feedback.textContent = message;
       feedback.className = 'build-feedback is-warn';
+      this.wobble(feedback);
       this.audio.sfx('retry');
       this.audio.speak(message);
     };
@@ -938,6 +1001,8 @@ export class App {
         });
         btn.classList.add('is-correct');
         btn.classList.remove('is-hint-correct', 'is-dimmed');
+        const rect = btn.getBoundingClientRect();
+        this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
         feedback.textContent = es.dominar.correct;
         feedback.className = 'dominate-feedback is-correct';
         this.audio.speak(es.dominar.correct);
@@ -955,6 +1020,7 @@ export class App {
       btn.classList.add('is-dimmed');
       feedback.textContent = es.dominar.retry;
       feedback.className = 'dominate-feedback is-retry';
+      this.wobble(feedback);
       this.audio.sfx('retry');
       renderHint(result.hintLevel);
     };
@@ -1016,24 +1082,98 @@ export class App {
     this.setStageMood('hatch');
     try {
       this.stage?.setGroups(null);
+    } catch {
+      // sin 3D
+    }
+    const info = tableInfo(ACTIVE_TABLE);
+    const reduce = prefersReducedMotion();
+    try {
       this.stage?.setHatched(true, { pop: true });
     } catch {
       // sin 3D
     }
-    this.audio.sfx('hatch');
-    this.audio.speak(es.hatch.speak);
 
-    const title = el('h2', { class: 'card-title hatch-title', id: 'hatch-title', tabindex: '-1', text: es.hatch.title });
+    let revealed = false;
+    const badge = el('span', { class: 'hatch-badge' }, [
+      createIcon('sparkle', 20),
+      el('span', { text: es.hatch.badge }),
+    ]);
+    const title = el('h2', {
+      class: 'card-title hatch-title',
+      id: 'hatch-title',
+      tabindex: '-1',
+      text: es.hatch.heading(info.name),
+    });
+    const body = el('p', { class: 'hatch-body', text: es.hatch.body(info.name, info.nickname) });
+    const heading = el('div', { class: 'hatch-heading', hidden: true }, [badge, title, body]);
+    const waiting = el('p', { class: 'hatch-waiting', text: es.hatch.waiting });
     const toNursery = this.makeButton('btn-primary', es.hatch.toNursery, () => this.showNursery());
     const playAgain = this.makeButton('btn-secondary', es.hatch.playAgain, () => this.startSession());
-    const card = el('section', { class: 'card screen-hatch', 'aria-labelledby': 'hatch-title' }, [
-      el('span', { class: 'hatch-badge' }, [createIcon('sparkle', 20), el('span', { text: es.hatch.dragonName })]),
-      title,
-      el('p', { class: 'hatch-body', text: es.hatch.body }),
-      el('div', { class: 'stack-actions' }, [toNursery, playAgain]),
+    const actions = el('div', { class: 'stack-actions hatch-actions', hidden: true }, [toNursery, playAgain]);
+    const sparks = el('div', { class: 'hatch-sparks', 'aria-hidden': 'true' }, [
+      ...Array.from({ length: 10 }, () => el('i', { class: 'hatch-spark' })),
     ]);
+    const skipBtn = el('button', {
+      class: 'btn btn-ghost btn-small hatch-skip',
+      id: 'hatch-skip',
+      type: 'button',
+      text: es.hatch.skip,
+      'aria-label': es.hatch.skipAria,
+    });
+    const skipWrap = el('div', { class: 'hatch-skip-wrap' }, [skipBtn]);
+    const card = el(
+      'section',
+      {
+        class: 'card screen-hatch is-waiting',
+        'aria-labelledby': 'hatch-title',
+        'aria-busy': 'true',
+      },
+      [sparks, heading, waiting, actions, skipWrap],
+    );
     this.render(card);
-    title.focus({ preventScroll: true });
+
+    const reveal = (withSound: boolean): void => {
+      if (revealed) return;
+      revealed = true;
+      card.classList.remove('is-waiting');
+      card.classList.add('is-celebrating');
+      card.removeAttribute('aria-busy');
+      heading.hidden = false;
+      waiting.hidden = true;
+      skipWrap.hidden = true;
+      actions.hidden = false;
+      if (withSound) {
+        this.audio.sfx('hatch');
+        this.audio.speak(es.hatch.speak(info.name, info.nickname));
+      }
+      const rect = card.getBoundingClientRect();
+      this.spawnDomBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 26, true);
+      try {
+        title.focus({ preventScroll: true });
+      } catch {
+        // sin foco
+      }
+    };
+
+    skipBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.resetTimers();
+      try {
+        this.stage?.finishHatch();
+      } catch {
+        // sin 3D
+      }
+      reveal(true);
+    });
+
+    if (reduce) {
+      reveal(true);
+      return;
+    }
+    this.audio.unlock();
+    this.audio.sfx('wobble');
+    this.schedule(HATCH_TIMING.crackMs, () => this.audio.sfx('crack'));
+    this.schedule(HATCH_TIMING.popMs, () => reveal(true));
   }
 
   // ------------------------------------------------------------- Resumen
@@ -1055,8 +1195,13 @@ export class App {
     const mastered = countMastered((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
     const hatched = isHatched(this.progress, ACTIVE_TABLE);
 
-    this.audio.sfx('chime');
+    this.audio.sfx('complete');
     this.audio.speak(es.resumen.speak);
+    try {
+      this.stage?.burst('sparkle');
+    } catch {
+      // sin 3D
+    }
 
     const backHome = this.makeButton('btn-primary', es.nursery.backHome, () => this.showHome(), {
       ariaLabel: es.nursery.backHomeAria,
@@ -1092,70 +1237,15 @@ export class App {
     }
     this.syncNest();
 
-    const hatched = isHatched(this.progress, ACTIVE_TABLE);
-    const ready = countReady((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
-    const mastered = countMastered((fact) => boxOf(this.progress, fact), ACTIVE_TABLE);
-
-    const heroCopy = hatched
-      ? [
-          el('p', { class: 'nursery-name', text: es.nursery.dragonName }),
-          el('p', { class: 'nursery-status', text: es.nursery.hatched }),
-        ]
-      : [
-          el('p', { class: 'nursery-name', text: es.nursery.eggName }),
-          el('p', { class: 'nursery-status', text: es.nursery.notHatched(ready) }),
-          el('p', { class: 'nursery-hint', text: es.nursery.notHatchedHint }),
-        ];
-
-    const hero = el('div', { class: 'nursery-hero' }, [
-      el('span', { class: 'nursery-icon', 'aria-hidden': 'true' }, [createIcon(hatched ? 'sparkle' : 'egg', 30)]),
-      el('div', { class: 'nursery-copy' }, heroCopy),
-    ]);
-
-    const radius = 34;
-    const circumference = 2 * Math.PI * radius;
-    const offset = circumference * (1 - Math.max(0, Math.min(1, mastered / TOTAL_TABLE_FACTS)));
-    const ring = el('div', { class: 'ring', role: 'img', 'aria-label': es.nursery.masteryAria(mastered) }, [
-      el('div', { class: 'ring-visual', html: '' }),
-      el('span', { class: 'ring-label', 'aria-hidden': 'true', text: `${mastered}/10` }),
-    ]);
-    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ringSvg.setAttribute('viewBox', '0 0 84 84');
-    ringSvg.setAttribute('aria-hidden', 'true');
-    const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    track.setAttribute('class', 'ring-track');
-    track.setAttribute('cx', '42');
-    track.setAttribute('cy', '42');
-    track.setAttribute('r', String(radius));
-    const value = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    value.setAttribute('class', 'ring-value');
-    value.setAttribute('cx', '42');
-    value.setAttribute('cy', '42');
-    value.setAttribute('r', String(radius));
-    value.setAttribute('stroke-dasharray', circumference.toFixed(2));
-    value.setAttribute('stroke-dashoffset', offset.toFixed(2));
-    ringSvg.append(track, value);
-    ring.querySelector('.ring-visual')?.append(ringSvg);
-
-    const mastery = el('div', { class: 'nursery-mastery' }, [
-      ring,
-      el('div', { class: 'mastery-copy' }, [
-        el('h3', { text: es.nursery.masteryTitle }),
-        el('p', { text: `${es.nursery.masteryValue(mastered)} ${es.nursery.masteryCaption}` }),
-      ]),
-    ]);
-
-    const lockedTables = [1, 2, 4, 5, 6, 7, 8, 9, 10];
-    const lockedGrid = el(
+    const collection = deriveCollection(this.progress);
+    const grid = el(
       'div',
-      { class: 'locked-grid', role: 'list', 'aria-label': es.nursery.locked },
-      lockedTables.map((table) =>
-        el('div', { class: 'lock-tile', role: 'listitem', 'aria-label': es.nursery.lockedAria(table) }, [
-          createIcon('lock', 16),
-          el('span', { 'aria-hidden': 'true', text: `×${table}` }),
-          el('small', { 'aria-hidden': 'true', text: es.nursery.locked }),
-        ]),
-      ),
+      {
+        class: 'collection-grid',
+        role: 'list',
+        'aria-label': es.nursery.collectionAria(collection.hatchedCount),
+      },
+      collection.slots.map((slot) => this.renderSlot(slot)),
     );
 
     const playBtn = this.makeButton('btn-primary', es.nursery.playTable3, () => this.startSession(), {
@@ -1169,16 +1259,347 @@ export class App {
 
     const card = el('section', { class: 'card screen-guarderia', 'aria-labelledby': 'guarderia-title' }, [
       el('div', { class: 'card-head' }, [
-        el('span', { class: 'step-pill', text: es.nursery.table3Title }),
-        el('span', { class: 'progress-pill', text: es.nursery.table3Sub }),
+        el('span', { class: 'step-pill', text: es.nursery.collectionPill }),
+        el('span', {
+          class: 'progress-pill',
+          text: es.nursery.dragonsCount(collection.hatchedCount),
+        }),
       ]),
       el('h2', { class: 'card-title', id: 'guarderia-title', text: es.nursery.title }),
-      hero,
-      mastery,
-      lockedGrid,
-      el('div', { class: 'stack-actions' }, [playBtn, backBtn]),
+      grid,
+      el('div', { class: 'nursery-actions' }, [playBtn, backBtn]),
     ]);
     this.render(card);
+  }
+
+  /** Anillo de progreso SVG reutilizable (mini para ranuras, mediano para la ficha). */
+  private makeRing(
+    value: number,
+    total: number,
+    label: string,
+    ariaLabel: string,
+    extraClass = '',
+  ): HTMLElement {
+    const radius = 34;
+    const circumference = 2 * Math.PI * radius;
+    const ratio = total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
+    const offset = circumference * (1 - ratio);
+    const visual = el('div', { class: 'ring-visual' });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 84 84');
+    svg.setAttribute('aria-hidden', 'true');
+    const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    track.setAttribute('class', 'ring-track');
+    track.setAttribute('cx', '42');
+    track.setAttribute('cy', '42');
+    track.setAttribute('r', String(radius));
+    const valueCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    valueCircle.setAttribute('class', 'ring-value');
+    valueCircle.setAttribute('cx', '42');
+    valueCircle.setAttribute('cy', '42');
+    valueCircle.setAttribute('r', String(radius));
+    valueCircle.setAttribute('stroke-dasharray', circumference.toFixed(2));
+    valueCircle.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    svg.append(track, valueCircle);
+    visual.append(svg);
+    return el('div', { class: `ring ${extraClass}`.trim(), role: 'img', 'aria-label': ariaLabel }, [
+      visual,
+      el('span', { class: 'ring-label', 'aria-hidden': 'true', text: label }),
+    ]);
+  }
+
+  /** Una ranura de la colección (huevo, dragón o silueta bloqueada). */
+  private renderSlot(slot: CollectionSlot): HTMLElement {
+    const btn = el('button', {
+      class: `slot slot-${slot.state}`,
+      type: 'button',
+      'data-table': String(slot.table),
+      'data-state': slot.state,
+    });
+    applyEggVars(btn, slot.info);
+
+    if (slot.state === 'hatched') {
+      btn.setAttribute('aria-label', es.nursery.slotAriaHatched(slot.info.name, slot.table, slot.mastered));
+    } else if (slot.state === 'egg') {
+      btn.setAttribute('aria-label', es.nursery.slotAriaEgg(slot.info.name, slot.table, slot.ready));
+    } else {
+      btn.setAttribute('aria-label', es.nursery.slotAriaLocked(slot.info.name, slot.table));
+    }
+
+    const top = el('span', { class: 'slot-top' }, [
+      el('span', { class: 'slot-table', text: es.nursery.slotTable(slot.table) }),
+    ]);
+    const art = el('span', { class: 'slot-art', 'aria-hidden': 'true' });
+    let stateLine: string;
+
+    if (slot.state === 'hatched') {
+      const url = getDragonPortrait(slot.table);
+      if (url) {
+        art.append(el('img', { class: 'slot-dragon', src: url, alt: '', draggable: 'false' }));
+      } else {
+        art.append(
+          el('span', { class: 'slot-dragon-fallback' }, [createIcon('sparkle', 30)]),
+        );
+      }
+      art.append(
+        this.makeRing(
+          slot.mastered,
+          slot.total,
+          `${slot.mastered}/${slot.total}`,
+          es.nursery.masteryAria(slot.table, slot.mastered),
+          'ring-mini is-teal',
+        ),
+      );
+      stateLine = es.nursery.stateHatched;
+    } else if (slot.state === 'egg') {
+      art.append(
+        el('span', {
+          class: 'egg egg-variant egg-big slot-egg',
+          'data-pattern': slot.info.eggPattern,
+        }),
+      );
+      art.append(
+        this.makeRing(
+          slot.ready,
+          slot.total,
+          `${slot.ready}/${slot.total}`,
+          es.nursery.stateEgg(slot.ready),
+          'ring-mini is-warm',
+        ),
+      );
+      stateLine = es.nursery.stateEgg(slot.ready);
+    } else {
+      art.append(el('span', { class: 'slot-silhouette' }, [createIcon('lock', 18)]));
+      stateLine = es.nursery.stateLocked;
+    }
+
+    btn.append(
+      top,
+      art,
+      el('span', { class: 'slot-name', text: slot.info.name }),
+      el('span', { class: 'slot-state', text: stateLine }),
+    );
+    btn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.sfx('tap');
+      this.openSlotModal(slot.table);
+    });
+    return el('div', { class: 'slot-item', role: 'listitem' }, [btn]);
+  }
+
+  // --------------------------------------------------- ficha de la guardería
+
+  private disposeSlotShowcase(): void {
+    if (!this.slotShowcase) return;
+    try {
+      this.slotShowcase.dispose();
+    } catch {
+      // sin 3D
+    }
+    this.slotShowcase = null;
+  }
+
+  private openSlotModal(table: number): void {
+    if (this.modalOpen) return;
+    const slot = deriveSlotForTable(this.progress, table);
+    if (!slot) return;
+    this.modalOpen = true;
+    this.modalKind = 'slot';
+    this.slotReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (slot.state === 'hatched') this.audio.sfx('sparkle');
+    else if (slot.state === 'egg') this.audio.sfx('pop');
+    this.ui.toggleAttribute('inert', true);
+    this.ui.setAttribute('aria-hidden', 'true');
+    this.renderSlotModal(slot);
+    this.announce(es.live.slotOpen(slot.info.name));
+  }
+
+  private closeSlotModal(announce = true): void {
+    if (this.modalKind !== 'slot') return;
+    this.disposeSlotShowcase();
+    this.modalOpen = false;
+    this.modalKind = null;
+    clear(this.modalRoot);
+    this.ui.removeAttribute('inert');
+    this.ui.removeAttribute('aria-hidden');
+    if (announce) this.announce(es.live.slotClosed);
+    this.slotReturnFocus?.focus({ preventScroll: true });
+    this.slotReturnFocus = null;
+  }
+
+  private renderSlotModal(slot: CollectionSlot): void {
+    this.disposeSlotShowcase();
+    clear(this.modalRoot);
+    const backdrop = el('div', { class: 'modal-backdrop' });
+    const modal = el('section', {
+      class: `modal slot-modal slot-modal-${slot.state}`,
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'slot-title',
+      tabindex: '-1',
+    });
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) this.closeSlotModal();
+    });
+    this.modalRoot.append(backdrop);
+    backdrop.append(modal);
+
+    const closeX = el(
+      'button',
+      { class: 'icon-btn', id: 'slot-x', type: 'button', 'aria-label': es.common.close },
+      [createIcon('close', 22)],
+    );
+    closeX.addEventListener('click', () => {
+      this.audio.sfx('tap');
+      this.closeSlotModal();
+    });
+
+    const head = el('div', { class: 'modal-head slot-head' }, [
+      el('div', { class: 'slot-heading' }, [
+        el('span', { class: 'slot-table', text: es.nursery.slotTable(slot.table) }),
+        el('h2', { id: 'slot-title', text: slot.info.name }),
+      ]),
+      closeX,
+    ]);
+
+    const stageBox = el('div', { class: `slot-stage is-${slot.state}` });
+    applyEggVars(stageBox, slot.info);
+    const canvas = el('canvas', { class: 'slot-canvas', 'aria-hidden': 'true' });
+    stageBox.append(canvas);
+
+    const copy = el('div', { class: 'slot-copy' }, [
+      el('p', { class: 'slot-nickname', text: slot.info.nickname }),
+      el('p', { class: 'slot-description', text: slot.info.description }),
+    ]);
+
+    const statusRow = el('div', { class: 'slot-status' });
+    if (slot.state === 'hatched') {
+      statusRow.append(
+        this.makeRing(
+          slot.mastered,
+          slot.total,
+          `${slot.mastered}/${slot.total}`,
+          es.nursery.masteryAria(slot.table, slot.mastered),
+          'ring-md is-teal',
+        ),
+        el('div', { class: 'slot-status-copy' }, [
+          el('strong', { text: es.nursery.stateHatched }),
+          el('span', {
+            text: `${es.nursery.mastered(slot.mastered)} ${es.nursery.masteredCaption}`,
+          }),
+        ]),
+      );
+    } else if (slot.state === 'egg') {
+      statusRow.append(
+        this.makeRing(
+          slot.ready,
+          slot.total,
+          `${slot.ready}/${slot.total}`,
+          es.nursery.stateEgg(slot.ready),
+          'ring-md is-warm',
+        ),
+        el('div', { class: 'slot-status-copy' }, [
+          el('strong', { text: es.nursery.detailEgg(slot.ready) }),
+          el('span', { text: es.nursery.detailEggHint }),
+        ]),
+      );
+    } else {
+      statusRow.append(
+        el('span', { class: 'slot-lock-badge', 'aria-hidden': 'true' }, [createIcon('lock', 18)]),
+        el('div', { class: 'slot-status-copy' }, [
+          el('strong', { text: es.nursery.detailLocked }),
+          el('span', { text: es.nursery.detailLockedHint }),
+        ]),
+      );
+    }
+
+    modal.append(head, stageBox, copy, statusRow);
+
+    // Tabla del dragón para repasar en familia (solo si ya nació).
+    if (slot.state === 'hatched') {
+      const tableGrid = el('div', { class: 'table-grid' });
+      for (const fact of factsForTable(slot.table)) {
+        const mastered = boxOf(this.progress, fact) >= MASTERED_BOX;
+        tableGrid.append(
+          el('div', { class: `table-fact${mastered ? ' is-mastered' : ''}` }, [
+            el('span', { text: `${slot.table} × ${fact.b}` }),
+            el('strong', { text: `= ${fact.product}` }),
+          ]),
+        );
+      }
+      const tablePanel = el(
+        'div',
+        {
+          class: 'table-panel',
+          id: 'slot-table-panel',
+          role: 'group',
+          'aria-label': es.nursery.tableAria(slot.table),
+          hidden: true,
+        },
+        [tableGrid],
+      );
+      const tableLabel = el('span', { text: es.nursery.seeTable });
+      const tableBtn = el(
+        'button',
+        {
+          class: 'btn btn-secondary slot-table-btn',
+          id: 'slot-table-btn',
+          type: 'button',
+          'aria-expanded': 'false',
+          'aria-controls': 'slot-table-panel',
+        },
+        [createIcon('sparkle', 18), tableLabel],
+      );
+      tableBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.sfx('tap');
+        const open = tablePanel.hidden;
+        tablePanel.hidden = !open;
+        tableBtn.setAttribute('aria-expanded', String(open));
+        tableLabel.textContent = open ? es.nursery.hideTable : es.nursery.seeTable;
+        if (open) tablePanel.scrollIntoView({ block: 'nearest' });
+      });
+      modal.append(tableBtn, tablePanel);
+    }
+
+    const footerClose = el('button', {
+      class: 'btn btn-primary',
+      id: 'slot-close',
+      type: 'button',
+      text: es.common.close,
+    });
+    footerClose.addEventListener('click', () => {
+      this.audio.sfx('tap');
+      this.closeSlotModal();
+    });
+    modal.append(el('div', { class: 'modal-footer' }, [footerClose]));
+
+    modal.addEventListener('keydown', (event) => this.trapModalFocus(event));
+
+    // El visor 3D necesita el modal ya en el DOM para medir el lienzo.
+    const mode = slot.state === 'hatched' ? 'dragon' : slot.state === 'egg' ? 'egg' : 'silhouette';
+    const showcase = createShowcase(canvas, { table: slot.table, mode });
+    if (showcase) {
+      this.slotShowcase = showcase;
+    } else {
+      canvas.remove();
+      const fallback = el('div', { class: 'slot-stage-fallback', 'aria-hidden': 'true' });
+      if (slot.state === 'hatched') {
+        const url = getDragonPortrait(slot.table);
+        if (url) fallback.append(el('img', { class: 'slot-fallback-dragon', src: url, alt: '' }));
+        else fallback.append(createIcon('sparkle', 48));
+      } else {
+        fallback.append(
+          el('span', {
+            class: 'egg egg-variant egg-xl',
+            'data-pattern': slot.info.eggPattern,
+          }),
+        );
+      }
+      stageBox.append(fallback);
+    }
+
+    modal.focus({ preventScroll: true });
   }
 
   // -------------------------------------------------------------- Ajustes
@@ -1186,6 +1607,7 @@ export class App {
   private openSettings(): void {
     if (this.modalOpen) return;
     this.modalOpen = true;
+    this.modalKind = 'settings';
     this.resetConfirmOpen = false;
     this.settingsReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.ui.toggleAttribute('inert', true);
@@ -1195,8 +1617,9 @@ export class App {
   }
 
   private closeSettings(announce = true): void {
-    if (!this.modalOpen) return;
+    if (!this.modalOpen || this.modalKind !== 'settings') return;
     this.modalOpen = false;
+    this.modalKind = null;
     this.resetConfirmOpen = false;
     clear(this.modalRoot);
     this.ui.removeAttribute('inert');

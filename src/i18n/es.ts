@@ -52,6 +52,80 @@ function countList(to: number): string {
   return numberWords.slice(1, upTo + 1).join(', ');
 }
 
+export interface DragonCopy {
+  /** Nombre corto del dragón, ligado a su tabla (p. ej. "Trío"). */
+  name: string;
+  /** Cómo se presenta al dragón (p. ej. "el de los tríos"). */
+  nickname: string;
+  eggName: string;
+  /** Una línea para la ficha de la guardería. */
+  description: string;
+}
+
+/** Los diez dragones, uno por tabla ×1..×10. */
+export const dragonCopies: Record<number, DragonCopy> = {
+  1: {
+    name: 'Unito',
+    nickname: 'el de los unos',
+    eggName: 'Huevo de los unos',
+    description: 'Un dragón pequeñito que siempre va de uno en uno.',
+  },
+  2: {
+    name: 'Dosito',
+    nickname: 'el de los doses',
+    eggName: 'Huevo de los doses',
+    description: 'Dos cuernos, dos alas y muchas ganas de jugar en parejas.',
+  },
+  3: {
+    name: 'Trío',
+    nickname: 'el de los tríos',
+    eggName: 'Huevo de los tríos',
+    description: 'Le encanta agrupar sus huevos de tres en tres.',
+  },
+  4: {
+    name: 'Cuatrito',
+    nickname: 'el de los cuatros',
+    eggName: 'Huevo de los cuatros',
+    description: 'Cuatro púas en el lomo y un corazón enorme.',
+  },
+  5: {
+    name: 'Cinquito',
+    nickname: 'el de los cincos',
+    eggName: 'Huevo de los cincos',
+    description: 'Su cola brilla como una estrella de cinco puntas.',
+  },
+  6: {
+    name: 'Seisito',
+    nickname: 'el de los seises',
+    eggName: 'Huevo de los seises',
+    description: 'Tiene seis lunares y cuenta de seis en seis.',
+  },
+  7: {
+    name: 'Sietito',
+    nickname: 'el de los sietes',
+    eggName: 'Huevo de los sietes',
+    description: 'Unas alas enormes para planear por siete colinas.',
+  },
+  8: {
+    name: 'Ochito',
+    nickname: 'el de los ochos',
+    eggName: 'Huevo de los ochos',
+    description: 'Dos orejas redondas que todo lo escuchan.',
+  },
+  9: {
+    name: 'Nuevito',
+    nickname: 'el de los nueves',
+    eggName: 'Huevo de los nueves',
+    description: 'Su cuerno en espiral brilla como una nube.',
+  },
+  10: {
+    name: 'Diezito',
+    nickname: 'el de los dieces',
+    eggName: 'Huevo de los dieces',
+    description: 'Lleva una corona dorada y cuenta hasta diez.',
+  },
+};
+
 export const es = {
   meta: {
     title: 'Multiplica Aventura',
@@ -80,10 +154,12 @@ export const es = {
     playAriaLabel: 'Jugar: empezar una sesión de la tabla del 3',
     playSub: 'Tabla del 3',
     nursery: 'Mi guardería',
-    nurseryAriaLabel: 'Abrir mi guardería',
+    nurseryAriaLabel: (dragons: number) => `Abrir mi guardería: ${dragons} de 10 dragones`,
+    nurseryCount: (dragons: number) => `${dragons} de 10 dragones`,
     readyBadge: (ready: number) => (ready > 0 ? `${ready} de 10 huevos listos` : 'Empieza con el dragón de los tríos'),
     hatchedBadge: 'Tu dragón ya está en la guardería',
   },
+  dragons: dragonCopies,
   steps: {
     ver: 'Mira y cuenta',
     construir: 'Coloca los huevos',
@@ -164,11 +240,15 @@ export const es = {
   },
   hatch: {
     title: '¡Nació un dragón!',
-    dragonName: 'Dragón de los Tríos',
-    body: 'Es el Dragón de los Tríos. ¡Lo has cuidado genial!',
-    speak: '¡Nació un dragón! Es el Dragón de los Tríos.',
-    toNursery: 'Volver a la guardería',
+    badge: 'Nuevo en la guardería',
+    waiting: 'El huevo se está abriendo…',
+    heading: (name: string) => `¡Nació ${name}!`,
+    body: (name: string, nickname: string) => `Es ${name}, ${nickname}. ¡Lo has cuidado genial!`,
+    speak: (name: string, nickname: string) => `¡Nació ${name}! Es ${nickname}. ¡Lo has cuidado genial!`,
+    toNursery: 'Ver mi guardería',
     playAgain: 'Jugar otra vez',
+    skip: 'Saltar fiesta',
+    skipAria: 'Saltar la fiesta de eclosión',
   },
   resumen: {
     title: '¡Genial!',
@@ -182,20 +262,32 @@ export const es = {
   },
   nursery: {
     title: 'Mi guardería',
-    dragonName: 'Dragón de los Tríos',
-    eggName: 'Huevo de los Tríos',
-    hatched: '¡Ya nació!',
-    notHatched: (ready: number) => `${ready} de 10 huevos listos`,
-    notHatchedHint: 'Cuando los 10 huevos estén listos, nacerá tu dragón.',
-    masteryTitle: 'Maestría de la tabla del 3',
-    masteryValue: (mastered: number) => `${mastered} de 10`,
-    masteryCaption: 'dominadas',
-    masteryAria: (mastered: number) => `Maestría de la tabla del 3: ${mastered} de 10`,
-    table3Title: 'Tabla del 3',
-    table3Sub: 'Dragón de los Tríos',
-    lockedTitle: (table: number) => `Tabla del ${table}`,
-    locked: 'Próximamente',
-    lockedAria: (table: number) => `Tabla del ${table}: próximamente`,
+    collectionPill: 'Colección',
+    dragonsCount: (dragons: number) => `${dragons} de 10 dragones`,
+    collectionAria: (dragons: number) => `Colección de dragones: ${dragons} de 10`,
+    slotTable: (table: number) => `× ${table}`,
+    slotAriaHatched: (name: string, table: number, mastered: number) =>
+      `${name}, tabla del ${table}: dragón nacido, ${mastered} de 10 dominadas. Toca para verlo.`,
+    slotAriaEgg: (name: string, table: number, ready: number) =>
+      `${name}, tabla del ${table}: huevo con ${ready} de 10 huevos listos. Toca para verlo.`,
+    slotAriaLocked: (name: string, table: number) =>
+      `${name}, tabla del ${table}: próximamente. Toca para ver la ficha.`,
+    stateHatched: '¡Ya nació!',
+    stateEgg: (ready: number) => `${ready} de 10 huevos listos`,
+    stateLocked: 'Próximamente',
+    mastered: (mastered: number) => `${mastered} de 10`,
+    masteredCaption: 'dominadas',
+    masteryAria: (table: number, mastered: number) => `Maestría de la tabla del ${table}: ${mastered} de 10`,
+    detailAria: (name: string) => `Ficha de ${name}`,
+    detailTable: (table: number) => `Tabla del ${table}`,
+    detailHatched: (mastered: number) => `¡Ya nació! ${mastered} de 10 dominadas`,
+    detailEgg: (ready: number) => `${ready} de 10 huevos listos`,
+    detailEggHint: 'Cuando los 10 huevos estén listos, nacerá tu dragón.',
+    detailLocked: 'Muy pronto',
+    detailLockedHint: 'Este dragoncito aún duerme en su huevo. Muy pronto podrás jugar con su tabla.',
+    seeTable: 'Ver su tabla',
+    hideTable: 'Ocultar tabla',
+    tableAria: (table: number) => `Tabla del ${table} del 1 al 10`,
     playTable3: 'Jugar con el 3',
     playTable3Aria: 'Jugar una sesión de la tabla del 3',
     backHome: 'Volver al inicio',
@@ -225,5 +317,7 @@ export const es = {
     eggRemoved: (crate: number, count: number) => `Caja ${crate}: ${count} huevos`,
     settingsOpen: 'Ajustes abiertos',
     settingsClosed: 'Ajustes cerrados',
+    slotOpen: (name: string) => `Ficha de ${name} abierta`,
+    slotClosed: 'Ficha cerrada',
   },
 } as const;

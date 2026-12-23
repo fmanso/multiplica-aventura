@@ -6,7 +6,17 @@
  * Nada suena antes del primer gesto del jugador (`unlock`).
  */
 
-export type SfxName = 'tap' | 'plop' | 'pop' | 'chime' | 'retry' | 'sparkle' | 'hatch';
+export type SfxName =
+  | 'tap'
+  | 'plop'
+  | 'pop'
+  | 'chime'
+  | 'retry'
+  | 'sparkle'
+  | 'wobble'
+  | 'crack'
+  | 'hatch'
+  | 'complete';
 
 export interface AudioPrefs {
   sound: boolean;
@@ -32,36 +42,73 @@ interface Note {
   peak: number;
 }
 
+/** Volumen general suave: sumas de notas quedan muy por debajo de saturar. */
+const MASTER_VOLUME = 0.85;
+
 const SFX: Record<SfxName, Note[]> = {
-  tap: [{ from: 520, to: 420, at: 0, duration: 0.05, type: 'sine', peak: 0.03 }],
+  tap: [{ from: 520, to: 450, at: 0, duration: 0.05, type: 'sine', peak: 0.026 }],
+  // Huevo que cae en la caja: "plop" redondito.
   plop: [
-    { from: 380, to: 170, at: 0, duration: 0.09, type: 'sine', peak: 0.11 },
-    { from: 760, to: 480, at: 0, duration: 0.035, type: 'triangle', peak: 0.035 },
+    { from: 400, to: 170, at: 0, duration: 0.1, type: 'sine', peak: 0.1 },
+    { from: 780, to: 470, at: 0, duration: 0.04, type: 'triangle', peak: 0.032 },
   ],
-  pop: [{ from: 400, to: 640, at: 0, duration: 0.07, type: 'sine', peak: 0.06 }],
+  // Huevo que se quita: "pop" cortito y amable.
+  pop: [
+    { from: 360, to: 620, at: 0, duration: 0.07, type: 'sine', peak: 0.055 },
+    { from: 620, to: 720, at: 0.05, duration: 0.05, type: 'triangle', peak: 0.02 },
+  ],
+  // Campanita cálida de acierto.
   chime: [
-    { from: 659.25, to: 659.25, at: 0, duration: 0.3, type: 'sine', peak: 0.055 },
-    { from: 880, to: 880, at: 0.07, duration: 0.3, type: 'sine', peak: 0.05 },
-    { from: 1318.51, to: 1318.51, at: 0.14, duration: 0.34, type: 'sine', peak: 0.04 },
+    { from: 329.63, to: 329.63, at: 0, duration: 0.34, type: 'triangle', peak: 0.03 },
+    { from: 659.25, to: 659.25, at: 0, duration: 0.32, type: 'sine', peak: 0.05 },
+    { from: 880, to: 880, at: 0.07, duration: 0.32, type: 'sine', peak: 0.045 },
+    { from: 1318.51, to: 1318.51, at: 0.14, duration: 0.36, type: 'sine', peak: 0.036 },
   ],
+  // Reintento: dos notas suaves que suben, nunca regañan.
   retry: [
-    { from: 392, to: 330, at: 0, duration: 0.14, type: 'sine', peak: 0.05 },
-    { from: 349.23, to: 293.66, at: 0.15, duration: 0.2, type: 'sine', peak: 0.045 },
+    { from: 440, to: 392, at: 0, duration: 0.13, type: 'sine', peak: 0.05 },
+    { from: 392, to: 493.88, at: 0.14, duration: 0.2, type: 'sine', peak: 0.042 },
   ],
   sparkle: [
-    { from: 1046.5, to: 1046.5, at: 0, duration: 0.22, type: 'sine', peak: 0.04 },
-    { from: 1318.51, to: 1318.51, at: 0.06, duration: 0.22, type: 'sine', peak: 0.04 },
-    { from: 1567.98, to: 1567.98, at: 0.12, duration: 0.24, type: 'sine', peak: 0.035 },
-    { from: 2093, to: 2093, at: 0.18, duration: 0.28, type: 'sine', peak: 0.028 },
+    { from: 1046.5, to: 1046.5, at: 0, duration: 0.22, type: 'sine', peak: 0.038 },
+    { from: 1318.51, to: 1318.51, at: 0.06, duration: 0.22, type: 'sine', peak: 0.038 },
+    { from: 1567.98, to: 1567.98, at: 0.12, duration: 0.24, type: 'sine', peak: 0.034 },
+    { from: 2093, to: 2093, at: 0.18, duration: 0.28, type: 'sine', peak: 0.026 },
   ],
+  // El huevo se menea dentro del nido: toquecitos bajitos.
+  wobble: [
+    { from: 240, to: 180, at: 0, duration: 0.16, type: 'triangle', peak: 0.055 },
+    { from: 180, to: 250, at: 0.17, duration: 0.2, type: 'triangle', peak: 0.05 },
+    { from: 110, to: 150, at: 0.36, duration: 0.18, type: 'sine', peak: 0.055 },
+    { from: 260, to: 190, at: 0.52, duration: 0.14, type: 'triangle', peak: 0.05 },
+    { from: 200, to: 280, at: 0.66, duration: 0.18, type: 'triangle', peak: 0.048 },
+  ],
+  // La cáscara se agrieta: dos crujidos breves y suaves.
+  crack: [
+    { from: 1300, to: 620, at: 0, duration: 0.045, type: 'triangle', peak: 0.06 },
+    { from: 880, to: 430, at: 0.09, duration: 0.055, type: 'triangle', peak: 0.05 },
+    { from: 1500, to: 760, at: 0.2, duration: 0.04, type: 'triangle', peak: 0.045 },
+  ],
+  // Fanfarria de eclosión: arpegio cálido que sube y brilla.
   hatch: [
+    { from: 261.63, to: 261.63, at: 0.3, duration: 0.9, type: 'triangle', peak: 0.03 },
     { from: 523.25, to: 523.25, at: 0, duration: 0.5, type: 'triangle', peak: 0.055 },
     { from: 659.25, to: 659.25, at: 0.1, duration: 0.5, type: 'triangle', peak: 0.05 },
-    { from: 783.99, to: 783.99, at: 0.2, duration: 0.5, type: 'triangle', peak: 0.045 },
-    { from: 1046.5, to: 1046.5, at: 0.3, duration: 0.6, type: 'sine', peak: 0.045 },
-    { from: 1318.51, to: 1318.51, at: 0.42, duration: 0.5, type: 'sine', peak: 0.035 },
-    { from: 1567.98, to: 1567.98, at: 0.52, duration: 0.42, type: 'sine', peak: 0.03 },
-    { from: 2093, to: 2093, at: 0.62, duration: 0.36, type: 'sine', peak: 0.025 },
+    { from: 783.99, to: 783.99, at: 0.2, duration: 0.5, type: 'triangle', peak: 0.048 },
+    { from: 1046.5, to: 1046.5, at: 0.32, duration: 0.65, type: 'sine', peak: 0.05 },
+    { from: 1318.51, to: 1318.51, at: 0.46, duration: 0.55, type: 'sine', peak: 0.038 },
+    { from: 1567.98, to: 1567.98, at: 0.58, duration: 0.48, type: 'sine', peak: 0.032 },
+    { from: 2093, to: 2093, at: 0.7, duration: 0.42, type: 'sine', peak: 0.024 },
+  ],
+  // Melodía suave de sesión completada.
+  complete: [
+    { from: 523.25, to: 523.25, at: 0, duration: 0.24, type: 'triangle', peak: 0.052 },
+    { from: 659.25, to: 659.25, at: 0.11, duration: 0.24, type: 'triangle', peak: 0.048 },
+    { from: 783.99, to: 783.99, at: 0.22, duration: 0.26, type: 'triangle', peak: 0.048 },
+    { from: 261.63, to: 261.63, at: 0.34, duration: 0.8, type: 'triangle', peak: 0.028 },
+    { from: 1046.5, to: 1046.5, at: 0.36, duration: 0.5, type: 'sine', peak: 0.05 },
+    { from: 1318.51, to: 1318.51, at: 0.5, duration: 0.6, type: 'sine', peak: 0.036 },
+    { from: 1567.98, to: 1567.98, at: 0.64, duration: 0.7, type: 'sine', peak: 0.03 },
   ],
 };
 
@@ -79,7 +126,9 @@ function getAudioContextCtor(): AudioContextCtor | null {
 export function createAudio(initial: AudioPrefs): AudioController {
   let prefs: AudioPrefs = { ...initial };
   let ctx: AudioContext | null = null;
+  let master: GainNode | null = null;
   let ctxFailed = false;
+  let lastPlayedAt = 0;
 
   const ensureContext = (): AudioContext | null => {
     if (ctx || ctxFailed) return ctx;
@@ -90,9 +139,13 @@ export function createAudio(initial: AudioPrefs): AudioController {
     }
     try {
       ctx = new Ctor();
+      master = ctx.createGain();
+      master.gain.setValueAtTime(MASTER_VOLUME, ctx.currentTime);
+      master.connect(ctx.destination);
     } catch {
       ctxFailed = true;
       ctx = null;
+      master = null;
     }
     return ctx;
   };
@@ -111,6 +164,7 @@ export function createAudio(initial: AudioPrefs): AudioController {
 
   const playNote = (context: AudioContext, note: Note, start: number): void => {
     try {
+      const output = master ?? context.destination;
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       const t0 = start + note.at;
@@ -124,7 +178,7 @@ export function createAudio(initial: AudioPrefs): AudioController {
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, note.peak), t0 + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.0001, t1);
       oscillator.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(output);
       oscillator.start(t0);
       oscillator.stop(t1 + 0.03);
       oscillator.onended = (): void => {
@@ -146,6 +200,10 @@ export function createAudio(initial: AudioPrefs): AudioController {
     if (!context) return;
     try {
       if (context.state === 'suspended') void context.resume().catch(() => undefined);
+      const now = performance.now();
+      // Evita ráfagas de efectos duplicados en el mismo instante (p. ej. doble toque).
+      if (name === 'tap' && now - lastPlayedAt < 30) return;
+      lastPlayedAt = now;
       const start = context.currentTime + 0.01;
       for (const note of SFX[name]) playNote(context, note, start);
     } catch {
