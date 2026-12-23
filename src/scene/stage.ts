@@ -481,14 +481,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage | null {
       } else {
         const backCount = Math.ceil(n / 2);
         const frontCount = n - backCount;
-        const spacing = 0.78;
-        const scale = 0.72;
+        const spacing = 0.74;
+        const scale = 0.68;
         if (c < backCount) {
-          rig.group.position.set((c - (backCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.5);
+          rig.group.position.set((c - (backCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.4);
           rig.group.rotation.y = c % 2 === 0 ? 0.06 : -0.06;
         } else {
           const i = c - backCount;
-          rig.group.position.set((i - (frontCount - 1) / 2) * spacing, CRATE_BASE_Y, 2.2);
+          rig.group.position.set((i - (frontCount - 1) / 2) * spacing, CRATE_BASE_Y, 1.94);
           rig.group.rotation.y = i % 2 === 0 ? -0.05 : 0.05;
         }
         rig.group.scale.setScalar(scale);

@@ -6,7 +6,7 @@ A browser (WebGL) game **in Spanish** that teaches 7-year-olds multiplication: t
 - **Target devices:** phones and tablets, touch-first (portrait and landscape); also fine on desktop
 - **Stack:** Vite + TypeScript + Three.js, static build → GitHub Pages
 - **Live URL:** https://fmanso.github.io/multiplica-aventura/
-- **Status:** M2 world, collection & juice live — a cozy low-poly island, ten collectible dragons (×1..×10), **Mi guardería** collection screen and a hatch celebration. The **×3** table (Trío) is the playable one end-to-end: **Ver → Construir → Dominar → eclosión del dragón**; the other nine tables are visible as locked slots ("Próximamente").
+- **Status:** M3 progression, settings & multi-device polish live — **all ten tables ×1..×10 are playable** through **Ver → Construir → Dominar → eclosión**, with a table map (**Elige tu dragón**), per-table progress (schema v2 with lossless v1 migration), real progress for every Guardería slot, reduced-motion setting, responsive portrait/landscape/tablet layouts and automatic quality scaling.
 
 ## Docs
 
@@ -26,13 +26,17 @@ npm run preview   # serve the production build locally
 npm run deploy    # build and publish dist/ to the gh-pages branch
 ```
 
-## Playing (M2)
+## Playing (M3)
 
-- **Jugar** starts a short ×3 session: **Mira y cuenta** (groups → array, spoken aloud), **Coloca los huevos** (tap a crate to add an egg, tap an egg to remove it, or drag eggs from the tray), and **¿Cuánto es?** (4 big answers with a gentle hint ladder: groups → counting together → solution).
-- When all ten ×3 facts have been answered correctly at least once (Leitner box ≥ 2), the egg wobbles, cracks and hatches into **Trío**, the ×3 dragon. The moment plays once (skippable, reduced-motion friendly); Trío then lives in **Mi guardería**.
-- **Mi guardería** (from Home, with a dragon counter) shows ten slots, one per table: hatched dragons with a mastery ring (facts mastered at box ≥ 4), the ×3 egg with its ready-egg progress, and the other nine tables as dark egg silhouettes marked *Próximamente*. Tapping a slot opens a small card with the dragon or egg in 3D, its name and description; for a hatched dragon, **Ver su tabla** lists its ×1..×10 facts to review together (read-only, no new gameplay).
-- **Ajustes** (gear) toggles voice and sounds and resets progress (with confirmation). The speaker button mutes/unmutes voice and sounds in one tap.
-- Progress lives under one versioned `localStorage` key (`multiplica-aventura/progress/v1`, unchanged from M1); corrupt or missing data falls back to a fresh state.
+- **Jugar** opens the table map **Elige tu dragón**: all ten tables are playable from the start in the recommended order **×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9**, with the **Siguiente recomendado** card highlighted (first table in that order not yet hatched). Each card shows the egg or hatched dragon, its name, egg progress and mastery.
+- Each table plays a short session: **Mira y cuenta** (groups of `a` crates of `b` eggs → array of `a` rows × `b` columns, spoken aloud, skippable), **Coloca los huevos** (build `a` crates of `b` eggs; tap a crate to add an egg, tap an egg to remove it, or drag eggs between the tray and crates), and **¿Cuánto es?** (7 adaptive questions with 4 big answers and a gentle hint ladder: groups picture → counting together → solution).
+- **Construir scaling rule:** only facts with `a × b ≤ 36` are built egg-by-egg (`a` crates of `b` eggs, up to 10 crates laid out in a wrap grid: up to 5 per row on phones, up to 10 on tablets). Bigger facts skip Construir and are taught in Dominar through the picture hint ladder.
+- When all ten facts of a table reach Leitner box ≥ 2 (answered correctly at least once without a hint), that table's egg wobbles, cracks and hatches into its own dragon (×1 Unito … ×10 Diezito), with that table's pre-generated voice lines. The celebration plays once (skippable, reduced-motion friendly).
+- **Mi guardería** (from Home, with a dragon counter) shows ten slots, one per table: hatched dragons with a mastery ring (facts mastered at box ≥ 4), and eggs with their ready-egg progress ("Por nacer" / "N de 10 huevos listos"). Tapping a slot opens a 3D viewer card with the dragon or egg, its name and description; **Ver su tabla** lists its ×1..×10 facts for every table, and **Jugar su tabla** starts that table's session.
+- **Resumen** shows the table's ready/mastered progress, a shortcut to the next recommended table (or replay), back to the map and back home.
+- **Ajustes** (gear) toggles voice, sounds and **reduced motion** (defaults to the OS `prefers-reduced-motion`, persisted), previews the voice, and resets all progress (with confirmation). The speaker button mutes/unmutes voice and sounds in one tap.
+- Progress lives under one versioned `localStorage` key (`multiplica-aventura/progress/v2`) with per-table state (facts, attempts/correct, sessions, hatched). Existing `v1` (×3) data under `multiplica-aventura/progress/v1` is migrated losslessly on load; corrupt or missing data falls back to a fresh state.
+- Rendering quality scales automatically: DPR is capped at 2, and if sustained FPS drops below 40 the pixel ratio and particle counts step down smoothly (with conservative recovery); reduced motion is respected by the 3D scene, DOM effects and timers.
 - Sound effects are procedural with the Web Audio API (egg plop, chime, gentle retry, hatch fanfare, session-complete melody) after the first tap. Voice lines are small mp3 clips generated with a warm es-ES neural voice, listed in `public/voice/es/manifest.json`, lazy-loaded on first use and played through the same `AudioContext` (queued, cancellable, cached). If the manifest is empty or a clip is missing/fails, the game silently falls back to `speechSynthesis` (es-ES), and to no voice if the device has no Spanish voice.
 - **Ajustes** includes an **Escuchar voz** preview button (disabled when voice is off).
 
