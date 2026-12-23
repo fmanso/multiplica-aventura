@@ -1,0 +1,41 @@
+{
+  "name": "Multiplica Aventura",
+  "short_name": "Multiplica",
+  "description": "Un juego tranquilo para aprender las tablas de multiplicar cuidando huevos de dragón.",
+  "lang": "es",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "/multiplica-aventura/",
+  "scope": "/multiplica-aventura/",
+  "id": "/multiplica-aventura/",
+  "theme_color": "#ffd9b8",
+  "background_color": "#fff7e8",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
