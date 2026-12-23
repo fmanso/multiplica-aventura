@@ -56,7 +56,7 @@ Static site, no backend. One repo, milestones sized for short supervised worker 
 ### M3 — Progression, settings & multi-device polish
 *Owner: WebGL UI + WebGL Dev*
 
-- [ ] Table map ×1–×10 with recommended starting order (×2, ×5, ×10 first); unlock rule agreed with designer.
+- [ ] Table map ×1–×10 in recommended order ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start with the "siguiente recomendado" highlighted (owner decision 2026-12-23).
 - [ ] Settings: voice, sound, reduced motion, reset progress; accessible labels.
 - [ ] Portrait + landscape + tablet layouts; safe areas; hit targets ≥ 48 px.
 - [ ] Automatic quality scaling (DPR cap, lower particles if FPS drops).
@@ -83,12 +83,12 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4
 - UI review (touch targets, Spanish copy) is needed at the end of **M1** and throughout **M3**.
 - Debugger/Optimizer joins at the end of **M2** for an early perf check, then **M4**.
 
-## Open decisions for the owner
+## Decisions
 
-1. **Tables:** all of ×1–×10, or start with ×2, ×5, ×10? (Plan assumes 1–10, easy ones first.)
-2. **Title/theme:** keep working title "Multiplica Aventura" with the dragon nursery? (Repo name matches it.)
-3. **Voice on by default:** yes, with a mute toggle? (Plan assumes yes.)
-4. **Public repo** so GitHub Pages is free: OK?
+1. **Tables (owner, 2026-12-23):** all tables ×1–×10, easy ones first. Recommended route on the map: ×2, ×5, ×10, ×1, ×3, ×4, ×6, ×7, ×8, ×9; all playable from the start, with the "siguiente recomendado" highlighted (no hard locks).
+2. **Title/theme:** "Multiplica Aventura" with the dragon nursery (repo matches; owner has not objected).
+3. **Voice:** on by default with a mute toggle; owner asked for a natural, interesting voice instead of robotic device TTS → M2.5 neural voice clips.
+4. **Repo:** public, so GitHub Pages is free.
 
 ## Risks / notes
 

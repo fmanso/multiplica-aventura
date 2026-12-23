@@ -25,7 +25,7 @@ Three steps for every fact, in order:
 
 **Mastery:** each fact family (×2, ×3, …) has a small progress ring. Completing it hatches that table's dragon (e.g. "Dragón de los Tríos" for ×3). The collection lives in the **Guardería**.
 
-**Scope of tables:** default **×1 to ×10**, with ×2, ×5 and ×10 first (easiest and most useful). **Owner decision still open:** confirm 1–10 vs starting with just 2, 5 and 10.
+**Scope of tables (v1 decision):** **all tables ×1 to ×10**, with the easy ones first. Recommended route: ×2, ×5, ×10, ×1, ×3, ×4, then ×6, ×7, ×8, ×9. All tables are playable from the start (no hard locks — avoids frustration and lets a kid follow their class); the map highlights the "siguiente recomendado".
 
 ## 4. Core loop
 
