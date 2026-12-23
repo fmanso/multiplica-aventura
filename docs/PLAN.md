@@ -1,0 +1,90 @@
+# Multiplica Aventura — Work Plan
+
+Static site, no backend. One repo, milestones sized for short supervised worker runs. Each milestone ends with something the owner (or a 7-year-old tester) can open on a phone.
+
+## Team & ownership
+
+| Role | Bot | Owns |
+|---|---|---|
+| Design & plan | WebGL Game Designer | specs, Spanish copy, prioritisation, final review |
+| Architecture | WebGL Architect | tech design, module boundaries, data model for progress, deployment setup |
+| Implementation | WebGL Dev | game loop, Three.js scene, learning logic, persistence |
+| UI / touch / accessibility | WebGL UI | HUD, menus, touch targets, responsive layout, Spanish strings, audio/voice UX |
+| QA & performance | WebGL Debugger Optimizer | device testing, frame rate, memory, bug triage, release sign-off |
+
+## Milestones
+
+### M0 — Scaffold & live on GitHub Pages
+*Owner: WebGL Dev (Architect to check the plan first if needed)*
+
+- [ ] Vite + TypeScript + Three.js project, `npm run dev` and `npm run build` work.
+- [ ] Mobile viewport, safe areas, touch-enabled canvas, no scroll-bounce during play.
+- [ ] First screen in Spanish: title **Multiplica Aventura**, tappable **Jugar** button, placeholder 3D stage.
+- [ ] Deploy: `npm run build` → `dist/` → published to `gh-pages` branch via `gh-pages` npm package (GitHub token has no `workflow` scope, so no Actions workflow). Pages enabled on that branch.
+- [ ] **Done means:** https://fmanso.github.io/multiplica-aventura/ loads on a phone and a tablet without console errors, shows the Spanish title screen, respects viewport.
+
+### M1 — Vertical slice: one table end to end
+*Owner: WebGL Dev + WebGL UI; logic design reviewed by Architect*
+
+- [ ] Learning model module: facts (a × b), Leitner-style boxes, adaptive selection, mastery per table.
+- [ ] Progress persistence in `localStorage` (versioned schema, reset works).
+- [ ] **Ver**: animated groups → array for `a × b`, spoken in Spanish.
+- [ ] **Construir**: drag eggs into crates/rows to match the target, with gentle hints.
+- [ ] **Dominar**: recall question, 4 big answer buttons, hint that fades, no punishing timer.
+- [ ] Table ×3 playable start-to-finish → egg hatches → dragon appears.
+- [ ] All text in a single `i18n/es.ts`; speech via `speechSynthesis` with toggle; Web Audio sounds.
+- [ ] Unit tests for fact selection / mastery / persistence.
+- [ ] **Done means:** a 7-year-old can complete ×3 alone on a phone in under 10 minutes.
+
+### M2 — World, collection & juice
+*Owner: WebGL Dev + WebGL UI*
+
+- [ ] Cozy island scene: nest, crates, sky, particles; low-poly and cheap to render.
+- [ ] 10 dragons (one per table) + egg variants, procedural or simple GLB models.
+- [ ] Guardería screen: collection grid, locked silhouettes, per-table mastery ring.
+- [ ] Hatch celebration and gentle failure/retry feedback; polish sound design.
+- [ ] **Done means:** hatching feels rewarding and the collection is legible without reading much.
+
+### M3 — Progression, settings & multi-device polish
+*Owner: WebGL UI + WebGL Dev*
+
+- [ ] Table map ×1–×10 with recommended starting order (×2, ×5, ×10 first); unlock rule agreed with designer.
+- [ ] Settings: voice, sound, reduced motion, reset progress; accessible labels.
+- [ ] Portrait + landscape + tablet layouts; safe areas; hit targets ≥ 48 px.
+- [ ] Automatic quality scaling (DPR cap, lower particles if FPS drops).
+- [ ] **Done means:** flawless touch play on phone portrait, phone landscape and tablet.
+
+### M4 — QA, performance & v1.0 launch
+*Owner: WebGL Debugger Optimizer, release approved by WebGL Game Designer*
+
+- [ ] Test matrix run: iOS Safari, Android Chrome, desktop Chrome/Firefox; real devices if available.
+- [ ] Performance budget met on a mid-range phone (≥ 50 fps typical, fast first load, no leaks across a full session).
+- [ ] Accessibility pass: contrast, no flashing, reduced-motion, voice fallback when no es-ES voice exists.
+- [ ] PWA/offline (manifest + service worker) if time allows.
+- [ ] README with play link + screenshots; tag `v1.0`.
+- [ ] **Done means:** owner can share the GitHub Pages URL with parents and it just works.
+
+## Sequencing & dependencies
+
+```
+M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4
+        (needs: scaffold)   (needs: art choices)   (needs: all screens)
+```
+
+- Architect's input is most useful **before M1** (progress schema + module boundaries) and **before M3** (quality scaling).
+- UI review (touch targets, Spanish copy) is needed at the end of **M1** and throughout **M3**.
+- Debugger/Optimizer joins at the end of **M2** for an early perf check, then **M4**.
+
+## Open decisions for the owner
+
+1. **Tables:** all of ×1–×10, or start with ×2, ×5, ×10? (Plan assumes 1–10, easy ones first.)
+2. **Title/theme:** keep working title "Multiplica Aventura" with the dragon nursery? (Repo name matches it.)
+3. **Voice on by default:** yes, with a mute toggle? (Plan assumes yes.)
+4. **Public repo** so GitHub Pages is free: OK?
+
+## Risks / notes
+
+- **Token scope:** the local GitHub token lacks `workflow`, so GitHub Actions YAML can't be pushed. Use branch-based Pages deploy (`gh-pages` branch) instead.
+- **Speech on iOS:** `speechSynthesis` needs a user gesture to start; voices load asynchronously — always start audio from the first tap ("Jugar").
+- **Performance on low-end phones:** keep assets procedural/low-poly, particles modest, DPR capped.
+- **No external assets with unclear licenses:** all art procedural or original.
