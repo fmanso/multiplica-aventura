@@ -1,6 +1,6 @@
 {
   "name": "multiplica-aventura",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Juego web (WebGL) en español para aprender las tablas de multiplicar cuidando huevos de dragón.",
   "type": "module",
@@ -12,6 +12,7 @@
     "voice:generate": "node scripts/generate-voice.mjs",
     "voice:samples": "node scripts/generate-voice.mjs --samples",
     "voice:check": "node scripts/generate-voice.mjs --check",
+    "icons:generate": "node scripts/generate-icons.mjs",
     "deploy": "npm run build && gh-pages -d dist --dotfiles --remove assets"
   },
   "dependencies": {
