@@ -77,35 +77,18 @@ describe('Construir: elegibilidad a × b ≤ 36', () => {
     expect(buildableFactsForTable(10).map((fact) => fact.id)).toEqual(['10x1', '10x2', '10x3']);
   });
 
-  it('plan de Construir de ×3 primera sesión: 5 hechos en orden amigable (3×1 … 3×5)', () => {
+  it('plan de Construir de ×3 primera sesión: 3 hechos en orden amigable (3×1 … 3×3)', () => {
     const state = createFreshProgress();
-    expect(planBuildFacts(state, 3, seededRng(1)).map((f) => f.id)).toEqual([
-      '3x1',
-      '3x2',
-      '3x3',
-      '3x4',
-      '3x5',
-    ]);
+    expect(BUILD_COUNT).toBe(3);
+    expect(planBuildFacts(state, 3, seededRng(1)).map((f) => f.id)).toEqual(['3x1', '3x2', '3x3']);
   });
 
-  it('plan de Construir por tabla: nunca incluye hechos > 36 y usa como máximo 5', () => {
+  it('plan de Construir por tabla: nunca incluye hechos > 36 y usa como máximo 3', () => {
     const state = createFreshProgress();
-    expect(planBuildFacts(state, 2, seededRng(1)).map((f) => f.id)).toEqual([
-      '2x1',
-      '2x2',
-      '2x3',
-      '2x4',
-      '2x5',
-    ]);
+    expect(planBuildFacts(state, 2, seededRng(1)).map((f) => f.id)).toEqual(['2x1', '2x2', '2x3']);
     expect(planBuildFacts(state, 10, seededRng(1)).map((f) => f.id)).toEqual(['10x1', '10x2', '10x3']);
-    expect(planBuildFacts(state, 7, seededRng(1)).map((f) => f.id)).toEqual([
-      '7x1',
-      '7x2',
-      '7x3',
-      '7x4',
-      '7x5',
-    ]);
-    expect(planBuildFacts(state, 8, seededRng(1)).map((f) => f.id)).toEqual(['8x1', '8x2', '8x3', '8x4']);
+    expect(planBuildFacts(state, 7, seededRng(1)).map((f) => f.id)).toEqual(['7x1', '7x2', '7x3']);
+    expect(planBuildFacts(state, 8, seededRng(1)).map((f) => f.id)).toEqual(['8x1', '8x2', '8x3']);
     for (let table = 1; table <= 10; table += 1) {
       const plan = planBuildFacts(state, table, seededRng(table + 10));
       expect(plan.length).toBe(Math.min(BUILD_COUNT, buildableFactsForTable(table).length));
@@ -113,6 +96,24 @@ describe('Construir: elegibilidad a × b ≤ 36', () => {
         expect(fact.a).toBe(table);
         expect(fact.product).toBeLessThanOrEqual(36);
       }
+    }
+  });
+
+  it('las 3 por sesión rotan y acaban cubriendo todos los hechos construibles de la tabla', () => {
+    for (let table = 1; table <= 10; table += 1) {
+      const state = createFreshProgress();
+      const buildable = buildableFactsForTable(table);
+      const seen = new Set<string>();
+      const sessionsNeeded = Math.ceil(buildable.length / BUILD_COUNT);
+      for (let round = 0; round < sessionsNeeded; round += 1) {
+        const plan = planBuildFacts(state, table, seededRng(100 + table * 7 + round));
+        expect(plan).toHaveLength(Math.min(BUILD_COUNT, buildable.length));
+        for (const fact of plan) seen.add(fact.id);
+        // Simula que esta sesión salió bien: los hechos construidos suben de caja.
+        for (const fact of plan) state.facts[fact.id].box = Math.min(5, state.facts[fact.id].box + 1);
+        recordSession(state, table);
+      }
+      expect([...seen].sort(), `tabla ×${table}`).toEqual(buildable.map((fact) => fact.id).sort());
     }
   });
 
@@ -129,20 +130,12 @@ describe('Construir: elegibilidad a × b ≤ 36', () => {
     expect(plan).toHaveLength(BUILD_COUNT);
     expect(plan.slice(0, 2).map((f) => f.id).sort()).toEqual(['3x2', '3x8']);
     expect(plan[2].id).toBe('3x9');
-    // los dos restantes salen de caja 3 (3x1, 3x5) antes que caja 4
-    expect(plan.slice(3).map((f) => f.id).sort()).toEqual(['3x1', '3x5']);
   });
 
   it('la primera sesión es por tabla: ×2 nueva no hereda las sesiones de ×3', () => {
     const state = createFreshProgress();
     recordSession(state, 3);
-    expect(planBuildFacts(state, 2, seededRng(1)).map((f) => f.id)).toEqual([
-      '2x1',
-      '2x2',
-      '2x3',
-      '2x4',
-      '2x5',
-    ]);
+    expect(planBuildFacts(state, 2, seededRng(1)).map((f) => f.id)).toEqual(['2x1', '2x2', '2x3']);
   });
 
   it('es determinista con la misma semilla', () => {
@@ -194,7 +187,7 @@ describe('makeOptions (4 botones de respuesta) para todas las tablas', () => {
 });
 
 describe('SessionEngine: flujo Ver → Construir → Dominar → fin (cualquier tabla)', () => {
-  it('×3 recorre las fases y hace 5 construcciones y 7 preguntas', () => {
+  it('×3 recorre las fases y hace 3 construcciones y 7 preguntas', () => {
     const state = createFreshProgress();
     const engine = new SessionEngine(state, 3, seededRng(10));
     expect(engine.table).toBe(3);

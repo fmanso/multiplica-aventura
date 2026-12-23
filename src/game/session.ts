@@ -18,7 +18,8 @@ import { selectFact, shuffle } from './selection';
 
 export const TABLES_MIN = 1;
 export const TABLES_MAX = 10;
-export const BUILD_COUNT = 5;
+/** Hechos de Construir por sesión (M3.6: sesiones cortas y frescas). */
+export const BUILD_COUNT = 3;
 /** Preguntas de Dominar por sesión (dentro del rango 6–8 del diseño). */
 export const RECALL_COUNT = 7;
 /** Niveles de pista en Dominar: 0 = ninguna, 1 = grupos, 2 = contar, 3 = solución. */
@@ -55,7 +56,7 @@ export interface FinishResult {
 }
 
 /**
- * Plan de Construir (y Ver): hasta 5 hechos construibles (a × b ≤ 36) de la
+ * Plan de Construir (y Ver): hasta 3 hechos construibles (a × b ≤ 36) de la
  * tabla, con las cajas más bajas primero. En la primera sesión de la tabla
  * (sin sesiones completadas) los empates van en orden amigable (a×1, a×2, …);
  * en sesiones posteriores los empates se barajan con el rng inyectado.
